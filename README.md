@@ -41,6 +41,7 @@ These projects are kept separate from the weekly exercise folders.
 | Project | What it practises | Link |
 |---|---|---|
 | Memory Match | JavaScript, DOM events, game state and keyboard accessibility | [Open project](teamproject/index.html) |
+| Floodline | Three-chapter WebGL campaign with checkpoints and time trials | [Open project](teamproject/floodline/index.html) |
 | StudyHub | DOM events, task management and local storage | [Open project](studyhub/index.html) |
 | JokeLab | Fetch requests, loading states and saved jokes | [Open project](week6-1/jokelab/index.html) |
 | BookFinder | Open Library API search and result rendering | [Open project](bookfinder/index.html) |
