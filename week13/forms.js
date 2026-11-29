@@ -208,7 +208,8 @@
 
   const majors = ['Computer Engineering', 'Software', 'Artificial Intelligence', 'Design'];
   function Profile({ registeredName, selectedSkills, onSaved }) {
-    const [values, change] = useFields({ name: registeredName || '', id: '', major: '', year: '', bio: '' });
+    const [values, change, , setValues] = useFields({ name: registeredName || '', id: '', major: '', year: '', bio: '' });
+    useEffect(() => { if (registeredName) setValues(previous => ({ ...previous, name: registeredName })); }, [registeredName]);
     const [photo, setPhoto] = useState(null);
     const [photoUrl, setPhotoUrl] = useState('');
     const [errors, setErrors] = useState({});
@@ -252,7 +253,8 @@
       const next = Object.fromEntries(rules.filter(rule => !rule[2]).map(([key, , , message]) => [key, message]));
       setErrors(next);
       if (Object.keys(next).length) {
-        requestAnimationFrame(() => event.currentTarget.querySelector('[aria-invalid="true"]')?.focus());
+        const form = event.currentTarget;
+        requestAnimationFrame(() => form.querySelector('[aria-invalid="true"]')?.focus());
         return;
       }
       setSaved({ ...values, skills: [...skills], url: URL.createObjectURL(photo) });
