@@ -84,13 +84,13 @@
       sent && h(Status, null, 'Thanks, ' + sent + '! Your practice message was accepted.'));
   }
 
-  function Skills() {
-    const [selected, setSelected] = useState([]);
+  function Skills({ selected, setSelected }) {
     return h(React.Fragment, null,
       h(Group, { title: 'Pick your skills', options: ['HTML', 'CSS', 'JavaScript', 'React', 'Python', 'Git'],
         selected, onSelect: item => setSelected(previous => toggle(previous, item)) }),
       h(Status, null, selected.length + ' of 6 selected'),
-      selected.length > 3 && h('p', { className: 'error', role: 'alert' }, 'You selected more than three skills.'));
+      selected.length > 3 && h('p', { className: 'error', role: 'alert' }, 'You selected more than three skills.'),
+      selected.length > 0 && h('p', { className: 'preview' }, 'Your selected skills can now be imported into the Student Profile Editor.'));
   }
 
   function Feedback() {
@@ -150,15 +150,18 @@
         h('div', null, h('dt', null, 'Newsletter'), h('dd', null, values.subscribe ? 'Subscribed' : 'Off'))));
   }
 
-  function Registration() {
-    const [values, change, reset] = useFields({ name: '', email: '', username: '', password: '', confirm: '', role: 'Student', subscribe: false });
+  function Registration({ onOpenProfile, demo }) {
+    const initial = demo
+      ? { name: 'Mina Park', email: 'mina@example.com', username: 'minapark', password: 'Practice123', confirm: 'Practice123', role: 'Student', subscribe: true }
+      : { name: '', email: '', username: '', password: '', confirm: '', role: 'Student', subscribe: false };
+    const [values, change, reset] = useFields(initial);
     const [step, setStep] = useState(0);
     const [touched, setTouched] = useState({});
     const [done, setDone] = useState(false);
     const errors = {
       name: values.name.trim().length < 2 ? 'Enter at least 2 characters.' : '',
       email: !emailPattern.test(values.email.trim()) ? 'Enter a valid email address.' : '',
-      username: !/^\S{3,}$/.test(values.username) ? 'Use at least 3 characters with no spaces.' : '',
+      username: !/^\\S{3,}$/.test(values.username) ? 'Use at least 3 characters with no spaces.' : '',
       password: values.password.length < 8 ? 'Use at least 8 characters.' : '',
       confirm: !values.confirm || values.confirm !== values.password ? 'Passwords must match.' : '',
     };
@@ -166,50 +169,51 @@
     const valid = current.every(([name]) => !errors[name]);
     function submit(event) {
       event.preventDefault();
-      if (step < 2) {
-        if (valid) setStep(step + 1);
-        return;
-      }
+      setTouched(previous => ({ ...previous, ...Object.fromEntries(current.map(([name]) => [name, true])) }));
+      if (!valid) return;
+      if (step < 2) { setStep(step + 1); return; }
       if (Object.values(errors).some(Boolean)) return;
-      const { name, email, username, role, subscribe } = values;
-      console.log('Week 13 practice registration', { name, email, username, role, subscribe });
       setDone(true);
     }
     if (done) return h('div', { className: 'registration-layout' },
       h('div', null,
-        h(Status, null, 'Practice registration complete.'),
-        h('button', { onClick: () => { reset(); setStep(0); setTouched({}); setDone(false); } }, 'Start again')),
+        h(Status, null, 'Practice registration complete. Your campus pass is ready.'),
+        h('p', null, 'Continue to the profile editor to complete your student profile.'),
+        h('button', { type: 'button', onClick: () => onOpenProfile(values.name.trim()) }, 'Continue to profile'),
+        h('button', { type: 'button', className: 'secondary', onClick: () => { reset(); setStep(0); setTouched({}); setDone(false); } }, 'Start again')),
       h(CampusPass, { values, complete: true }));
     return h('div', { className: 'registration-layout' },
       h('form', { noValidate: true, onSubmit: submit },
-      h('ol', { className: 'registration-stages', 'aria-label': 'Registration steps' },
-        registrationStages.map((label, index) => h('li', {
-          key: label, 'aria-current': step === index ? 'step' : undefined,
-          'data-complete': index < step,
-        }, h('span', { 'aria-hidden': true }, index < step ? '✓' : '0' + (index + 1)), ' ', label))),
-      h('p', { className: 'registration-step' }, 'Step ' + (step + 1) + ' of 3'),
-      ...current.map(([name, label, type]) => h(Field, { key: name, name, label, type, value: values[name], onChange: change,
-        onBlur: () => setTouched(previous => ({ ...previous, [name]: true })), error: touched[name] ? errors[name] : '', required: true })),
-      step === 2 && h(React.Fragment, null,
-        h(Group, { title: 'Role', options: ['Student', 'TA', 'Instructor'], name: 'role',
-          type: 'radio', selected: [values.role], onSelect: value => change({ target: { name: 'role', value } }) }),
-        h('label', null, h('input', { name: 'subscribe', type: 'checkbox', checked: values.subscribe, onChange: change }), 'Subscribe to the newsletter'),
-        h('div', { className: 'preview' }, h('h3', null, 'Review'),
-          ...[['Name', values.name], ['Email', values.email], ['Username', values.username], ['Password', '•'.repeat(values.password.length)], ['Role', values.role], ['Newsletter', values.subscribe ? 'Yes' : 'No']]
-            .map(([label, value]) => h('p', { key: label }, h('strong', null, label + ' · '), value)))),
-      h('div', { className: 'actions' },
-        step > 0 && h('button', { type: 'button', className: 'secondary', onClick: () => setStep(step - 1) }, 'Previous'),
-        h('button', { type: 'submit', disabled: !valid }, step < 2 ? 'Next' : 'Issue practice pass'))),
+        demo && h('p', { className: 'preview' }, 'Demo data is prefilled. Review each step, then continue to the profile editor.'),
+        h('ol', { className: 'registration-stages', 'aria-label': 'Registration steps' },
+          registrationStages.map((label, index) => h('li', {
+            key: label, 'aria-current': step === index ? 'step' : undefined, 'data-complete': index < step,
+          }, h('span', { 'aria-hidden': true }, index < step ? '✓' : '0' + (index + 1)), ' ', label))),
+        h('p', { className: 'registration-step' }, 'Step ' + (step + 1) + ' of 3'),
+        ...current.map(([name, label, type]) => h(Field, { key: name, name, label, type, value: values[name], onChange: change,
+          onBlur: () => setTouched(previous => ({ ...previous, [name]: true })),
+          error: touched[name] ? errors[name] : '', required: true })),
+        step === 2 && h(React.Fragment, null,
+          h(Group, { title: 'Role', options: ['Student', 'TA', 'Instructor'], name: 'role',
+            type: 'radio', selected: [values.role], onSelect: value => change({ target: { name: 'role', value } }) }),
+          h('label', null, h('input', { name: 'subscribe', type: 'checkbox', checked: values.subscribe, onChange: change }), 'Subscribe to the newsletter'),
+          h('div', { className: 'preview' }, h('h3', null, 'Review your details'),
+            ...[['Name', values.name], ['Email', values.email], ['Username', values.username], ['Password', '•'.repeat(values.password.length)], ['Role', values.role], ['Newsletter', values.subscribe ? 'Yes' : 'No']]
+              .map(([label, value]) => h('p', { key: label }, h('strong', null, label + ' · '), value)))),
+        h('div', { className: 'actions' },
+          step > 0 && h('button', { type: 'button', className: 'secondary', onClick: () => setStep(step - 1) }, 'Previous'),
+          h('button', { type: 'submit' }, step < 2 ? 'Next' : 'Issue practice pass'))),
       h(CampusPass, { values }));
   }
 
   const majors = ['Computer Engineering', 'Software', 'Artificial Intelligence', 'Design'];
-  function Profile() {
-    const [values, change] = useFields({ name: '', id: '', major: '', year: '', bio: '' });
+  function Profile({ registeredName, selectedSkills, onSaved }) {
+    const [values, change] = useFields({ name: registeredName || '', id: '', major: '', year: '', bio: '' });
     const [photo, setPhoto] = useState(null);
     const [photoUrl, setPhotoUrl] = useState('');
     const [errors, setErrors] = useState({});
     const [saved, setSaved] = useState(null);
+    const [showSaved, setShowSaved] = useState(false);
     const [draftSkill, setDraftSkill] = useState('');
     const [skills, setSkills] = useState([]);
     const fileInput = useRef(null);
@@ -222,28 +226,59 @@
     useEffect(() => {
       if (saved) return () => URL.revokeObjectURL(saved.url);
     }, [saved]);
+    function importSkills() {
+      setSkills(previous => {
+        const existing = new Set(previous.map(skill => skill.toLowerCase()));
+        return [...previous, ...selectedSkills.filter(skill => !existing.has(skill.toLowerCase()))];
+      });
+    }
     function addSkill() {
       const skill = draftSkill.trim();
-      if (skill && !skills.some(value => value.toLowerCase() === skill.toLowerCase())) {
-        setSkills([...skills, skill]);
-      }
+      if (skill && !skills.some(value => value.toLowerCase() === skill.toLowerCase())) setSkills(previous => [...previous, skill]);
       setDraftSkill('');
     }
+    const rules = [
+      ['name', 'Name', Boolean(values.name.trim()), 'Enter your name.'],
+      ['id', '10-digit student ID', /^\\d{10}$/.test(values.id), 'Enter exactly 10 digits.'],
+      ['major', 'Major', majors.includes(values.major), 'Choose your major.'],
+      ['year', 'Year', ['1', '2', '3', '4'].includes(values.year), 'Choose your year.'],
+      ['bio', 'Bio under 200 characters', Boolean(values.bio.trim()) && values.bio.length < 200, 'Enter a bio between 1 and 199 characters.'],
+      ['photo', 'Profile photo', Boolean(photo && photo.type.startsWith('image/') && photo.size <= 5 * 1024 * 1024), 'Choose an image file smaller than 5 MB.'],
+    ];
+    const ready = rules.filter(rule => rule[2]).length;
+    const preview = showSaved && saved ? saved : { ...values, skills, url: photoUrl };
     function submit(event) {
       event.preventDefault();
-      const next = {};
-      if (!values.name.trim()) next.name = 'Enter your name.';
-      if (!/^\d{10}$/.test(values.id)) next.id = 'Enter exactly 10 digits.';
-      if (!values.major) next.major = 'Choose your major.';
-      if (!values.year) next.year = 'Choose your year.';
-      if (!values.bio.trim() || values.bio.length >= 200) next.bio = 'Enter a bio between 1 and 199 characters.';
-      if (!photo) next.photo = 'Choose an image file.';
+      const next = Object.fromEntries(rules.filter(rule => !rule[2]).map(([key, , , message]) => [key, message]));
       setErrors(next);
-      if (Object.keys(next).length) return;
+      if (Object.keys(next).length) {
+        requestAnimationFrame(() => event.currentTarget.querySelector('[aria-invalid="true"]')?.focus());
+        return;
+      }
       setSaved({ ...values, skills: [...skills], url: URL.createObjectURL(photo) });
+      setShowSaved(true);
+      onSaved();
+    }
+    function downloadCard() {
+      if (!saved) return;
+      const escape = value => String(value).replace(/[&<>"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]);
+      const details = [saved.name, saved.major + ' · Year ' + saved.year, saved.bio, saved.skills.join(' · ')]
+        .flatMap(line => line.match(/.{1,48}/gu) || []);
+      const lines = details.map((line, index) => '<text x="32" y="' + (104 + index * 28) + '">' + escape(line) + '</text>').join('');
+      const height = 130 + details.length * 28;
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="' + height + '" viewBox="0 0 720 ' + height + '"><rect width="720" height="' + height + '" rx="20" fill="#202b36"/><rect x="32" y="28" width="42" height="4" fill="#c65f45"/><text x="90" y="38" fill="#f3efe6" font-family="sans-serif" font-size="15">ABINASH / STUDENT PROFILE</text><g fill="#fffdf8" font-family="sans-serif" font-size="20">' + lines + '</g></svg>';
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      const link = document.createElement('a');
+      link.href = url; link.download = 'week13-student-profile.svg'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
     return h('div', { className: 'profile-grid' },
       h('form', { noValidate: true, onSubmit: submit },
+        registeredName && h('div', { className: 'preview' },
+          h('h3', null, 'Registration details'),
+          h('p', null, 'Registered as ' + registeredName),
+          h('button', { type: 'button', className: 'secondary', disabled: values.name === registeredName,
+            onClick: () => change({ target: { name: 'name', value: registeredName } }) }, 'Use registered name')),
         ...[['name', 'Name', {}], ['id', 'Student ID (10 digits)', { inputMode: 'numeric' }],
           ['major', 'Major', { options: [['', 'Choose a major'], ...majors.map(major => [major, major])] }],
         ].map(([name, label, extra]) => h(Field, { key: name, name, label, ...extra, value: values[name], onChange: change, error: errors[name], required: true })),
@@ -251,30 +286,45 @@
           selected: [values.year], onSelect: value => change({ target: { name: 'year', value } }) }),
         errors.year && h('p', { className: 'error', role: 'alert' }, errors.year),
         h(Field, { name: 'bio', label: 'Bio (under 200 characters)', type: 'textarea', value: values.bio, onChange: change, error: errors.bio, maxLength: 199, required: true }),
-        h(Status, null, values.bio.length + ' / 200'),
+        h(Status, null, values.bio.length + ' / 199 characters'),
         h('div', { className: 'field' },
-          h('label', { htmlFor: 'profile-photo' }, 'Profile photo'),
+          h('label', { htmlFor: 'profile-photo' }, 'Profile photo (maximum 5 MB)'),
           h('input', { id: 'profile-photo', type: 'file', accept: 'image/*', ref: fileInput, required: true,
             'aria-invalid': Boolean(errors.photo), 'aria-describedby': errors.photo ? 'photo-error' : undefined,
-            onChange: () => { const file = fileInput.current.files[0]; setPhoto(file?.type.startsWith('image/') ? file : null); } }),
+            onChange: () => { const file = fileInput.current.files[0]; setPhoto(file?.type.startsWith('image/') && file.size <= 5 * 1024 * 1024 ? file : null); } }),
           errors.photo && h('small', { className: 'error', id: 'photo-error', role: 'alert' }, errors.photo),
           photoUrl && h('img', { className: 'avatar', src: photoUrl, alt: 'Selected profile photo' })),
-        h(Field, { label: 'Skill tag (optional)', name: 'skill', value: draftSkill, maxLength: 30,
-          onChange: event => setDraftSkill(event.target.value),
-          onKeyDown: event => { if (event.key === 'Enter') { event.preventDefault(); addSkill(); } } }),
-        h('button', { type: 'button', className: 'secondary', onClick: addSkill }, 'Add skill'),
-        h('div', { className: 'tags' }, skills.map(skill => h('button', {
-          key: skill, type: 'button', 'aria-label': 'Remove ' + skill, className: 'secondary',
-          onClick: () => setSkills(skills.filter(item => item !== skill)),
-        }, skill + ' ×'))),
+        h('div', { className: 'field' },
+          h('label', { htmlFor: 'skill-tag' }, 'Skill tag (optional)'),
+          h('input', { id: 'skill-tag', value: draftSkill, maxLength: 30, onChange: event => setDraftSkill(event.target.value),
+            onKeyDown: event => { if (event.key === 'Enter') { event.preventDefault(); addSkill(); } } })),
+        h('div', { className: 'actions' },
+          h('button', { type: 'button', className: 'secondary', onClick: addSkill, disabled: !draftSkill.trim() }, 'Add skill'),
+          h('button', { type: 'button', className: 'secondary', onClick: importSkills,
+            disabled: !selectedSkills.some(skill => !skills.some(item => item.toLowerCase() === skill.toLowerCase())) },
+            'Import checklist skills (' + selectedSkills.length + ')')),
+        h('div', { className: 'tags' }, skills.map(skill => h('button', { key: skill, type: 'button',
+          'aria-label': 'Remove ' + skill, className: 'secondary', onClick: () => setSkills(previous => previous.filter(item => item !== skill)) }, skill + ' ×'))),
         h('button', null, 'Save profile')),
-      h('aside', { className: 'preview', 'aria-live': 'polite' }, h('h3', null, 'Profile Preview'),
-        saved ? h(React.Fragment, null,
-          h('img', { className: 'avatar', src: saved.url, alt: 'Photo for ' + saved.name }),
-          h('h4', null, saved.name), h('p', null, 'ID ' + saved.id + ' · Year ' + saved.year),
-          h('p', null, saved.major), h('p', { className: 'bio' }, saved.bio),
-          saved.skills.length > 0 && h('p', null, saved.skills.join(' · '))) :
-          h('p', null, 'Save a valid profile to see it here.')));
+      h('aside', { className: 'profile-studio', 'aria-label': 'Profile preview and completion' },
+        h('div', { className: 'profile-card-shell' },
+          h('div', { className: 'profile-card-top' }, h('p', null, 'STUDENT PROFILE'), h('span', null, showSaved && saved ? 'Saved snapshot' : 'Live draft')),
+          preview.url ? h('img', { className: 'avatar', src: preview.url, alt: 'Profile photo' }):
+            h('div', { className: 'profile-monogram', 'aria-hidden': true }, Array.from(preview.name.trim())[0]?.toUpperCase() || '—'),
+          h('h3', null, preview.name || 'Your name'),
+          h('p', null, [preview.major, preview.year && 'Year ' + preview.year].filter(Boolean).join(' · ') || 'Major and year'),
+          preview.id && h('p', null, 'ID ' + preview.id),
+          h('p', { className: 'bio' }, preview.bio || 'Your bio appears here as you type.'),
+          h('div', { className: 'profile-chip-list' }, preview.skills.map(skill => h('span', { key: skill }, skill)))),
+        saved && h('div', { className: 'actions' },
+          h('button', { type: 'button', className: 'secondary', onClick: () => setShowSaved(previous => !previous) }, showSaved ? 'View live draft' : 'View saved card'),
+          h('button', { type: 'button', onClick: downloadCard }, 'Download profile card'),
+          h('small', null, 'The downloadable card contains profile text and skills, not your photo or student ID.')),
+        h('div', { className: 'profile-checks' },
+          h('h3', null, 'Profile completion'),
+          h(Status, null, ready + ' of ' + rules.length + ' requirements met'),
+          h('progress', { max: rules.length, value: ready, 'aria-label': 'Profile completion' }),
+          h('ul', null, rules.map(([key, label, valid]) => h('li', { key, 'data-ready': valid }, (valid ? '✓ ' : '○ ') + label))))));
   }
 
   const components = [Counter, Contact, Skills, Feedback, Registration, Profile];
@@ -285,23 +335,62 @@
 
   function Lab() {
     const [active, setActive] = useState(activeExercise);
-
+    const [selectedSkills, setSelectedSkills] = useState([]);
+    const [registeredName, setRegisteredName] = useState('');
+    const [demoRun, setDemoRun] = useState(0);
+    const [demoMode, setDemoMode] = useState(false);
+    const [profileSaved, setProfileSaved] = useState(false);
+    function openExercise(id) {
+      setActive(id);
+      location.hash = id;
+      requestAnimationFrame(() => document.getElementById(id + '-title')?.focus());
+    }
+    function startDemo() {
+      setDemoMode(true);
+      setDemoRun(value => value + 1);
+      setRegisteredName('');
+      setProfileSaved(false);
+      setSelectedSkills(['React', 'Git']);
+      openExercise('registration');
+    }
+    function openProfile(name) { setRegisteredName(name); openExercise('profile'); }
+    const exerciseProps = {
+      skills: { selected: selectedSkills, setSelected: setSelectedSkills },
+      registration: { onOpenProfile: openProfile, demo: demoMode },
+      profile: { registeredName, selectedSkills, onSaved: () => setProfileSaved(true) },
+    };
     useEffect(() => {
       const sync = () => setActive(activeExercise());
       window.addEventListener('hashchange', sync);
       return () => window.removeEventListener('hashchange', sync);
     }, []);
-
-    return h('div', { className: 'lab-layout' },
-      h('nav', { className: 'lab-nav', 'aria-label': 'Exercises' },
-        [['Practice', tasks.slice(0, 3)], ['Challenges', tasks.slice(3, 5)], ['Homework', tasks.slice(5)]]
-          .map(([title, exercises]) => h('div', { className: 'exercise-group', key: title },
-            h('h2', null, title),
-            h('ul', null, exercises.map(([id, label]) =>
-              h('li', { key: id }, h('a', { href: '#' + id, 'aria-current': id === active ? 'location' : undefined }, label))))))),
-      h('div', { className: 'exercise-workspace' }, tasks.map(([id, label], index) =>
-        h('section', { key: id, id, hidden: id !== active, className: 'card', 'aria-labelledby': id + '-title' },
-          h('h2', { id: id + '-title' }, label), h(components[index])))));
+    return h(React.Fragment, null,
+      h('section', { className: 'week13-workflow', 'aria-labelledby': 'workflow-title' },
+        h('div', null,
+          h('span', { className: 'eyebrow' }, 'Guided practice'),
+          h('h2', { id: 'workflow-title' }, 'Registration to profile'),
+          h('p', null, 'Complete registration, carry your name into the profile, import checklist skills, and save a student profile.')),
+        h('div', { className: 'workflow-actions' },
+          h('button', { type: 'button', onClick: startDemo }, 'Try guided demo'),
+          demoMode && h('button', { type: 'button', className: 'secondary', onClick: () => {
+            setDemoMode(false); setDemoRun(value => value + 1); setRegisteredName(''); setProfileSaved(false);
+            setSelectedSkills([]); openExercise('registration');
+          } }, 'Exit demo')),
+        h('div', { className: 'workflow-status' },
+          h('p', null, 'Registration: ', h('strong', null, registeredName ? 'Complete' : 'Not completed')),
+          h('p', null, 'Checklist skills: ', h('strong', null, String(selectedSkills.length))),
+          h('p', null, 'Profile: ', h('strong', null, profileSaved ? 'Saved' : 'Not saved')))),
+      h('div', { className: 'lab-layout' },
+        h('nav', { className: 'lab-nav', 'aria-label': 'Exercises' },
+          [['Practice', tasks.slice(0, 3)], ['Challenges', tasks.slice(3, 5)], ['Homework', tasks.slice(5)]]
+            .map(([title, exercises]) => h('div', { className: 'exercise-group', key: title },
+              h('h2', null, title),
+              h('ul', null, exercises.map(([id, label]) =>
+                h('li', { key: id }, h('a', { href: '#' + id, 'aria-current': id === active ? 'location' : undefined }, label))))))),
+        h('div', { className: 'exercise-workspace' }, tasks.map(([id, label], index) =>
+          h('section', { key: id, id, hidden: id !== active, className: 'card', 'aria-labelledby': id + '-title' },
+            h('h2', { id: id + '-title', tabIndex: -1 }, label),
+            h(components[index], { ...exerciseProps[id], key: id === 'profile' || id === 'registration' ? demoRun : id }))))));
   }
 
   function HomepagePicker() {
