@@ -161,7 +161,7 @@
     const errors = {
       name: values.name.trim().length < 2 ? 'Enter at least 2 characters.' : '',
       email: !emailPattern.test(values.email.trim()) ? 'Enter a valid email address.' : '',
-      username: !/^\\S{3,}$/.test(values.username) ? 'Use at least 3 characters with no spaces.' : '',
+      username: !/^\S{3,}$/.test(values.username) ? 'Use at least 3 characters with no spaces.' : '',
       password: values.password.length < 8 ? 'Use at least 8 characters.' : '',
       confirm: !values.confirm || values.confirm !== values.password ? 'Passwords must match.' : '',
     };
@@ -240,7 +240,7 @@
     }
     const rules = [
       ['name', 'Name', Boolean(values.name.trim()), 'Enter your name.'],
-      ['id', '10-digit student ID', /^\\d{10}$/.test(values.id), 'Enter exactly 10 digits.'],
+      ['id', '10-digit student ID', /^\d{10}$/.test(values.id), 'Enter exactly 10 digits.'],
       ['major', 'Major', majors.includes(values.major), 'Choose your major.'],
       ['year', 'Year', ['1', '2', '3', '4'].includes(values.year), 'Choose your year.'],
       ['bio', 'Bio under 200 characters', Boolean(values.bio.trim()) && values.bio.length < 200, 'Enter a bio between 1 and 199 characters.'],
