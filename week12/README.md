@@ -11,7 +11,8 @@ This page practises React state through six interactive exercises:
 5. **React Quick Tips** — reveal short reminders about state and component updates.
 6. **Study Queue** — add tasks, mark them complete and remove finished items.
 
-The page uses React `useState` for interactive values. The visual layout and styling are custom to this coursework page.
+The Monday page uses React `useState`; the Friday page practises `useEffect`, async requests, and cleanup. Both pages use their own coursework styling.
 
-- [Open the Week 12 exercise](index.html)
+- [Open Monday — React State](index.html)
+- [Open Friday — React Effects Studio](friday/)
 - [Coursework homepage](../index.html)
