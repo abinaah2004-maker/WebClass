@@ -194,7 +194,8 @@ if (!window.React || !window.ReactDOM) {
 
   window.PortfolioGalleryChecks = {
     projects,
-    filterProjects: (items, selectedCategory) => selectedCategory === "All" ? items : items.filter((item) => item.category === selectedCategory)
+    filterProjects: window.PortfolioGalleryUtils.filterPortfolioProjects,
+    filterByCategory: (items, selectedCategory) => selectedCategory === "All" ? items : items.filter((item) => item.category === selectedCategory)
   };
 
   const mount = document.getElementById("react-project-gallery");
