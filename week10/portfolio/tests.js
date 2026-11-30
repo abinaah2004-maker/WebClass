@@ -64,18 +64,18 @@
     categoryButtons.find((button) => button.textContent.trim() === "All projects")?.click();
     await pause();
     const search = doc.querySelector('.explorer-search input[type="search"]');
-    search.value = "Open Library";
+    Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value").set.call(search, "Open Library");
     search.dispatchEvent(new win.Event("input", { bubbles: true }));
     await pause();
     test("Search finds a project by technology", () => doc.querySelectorAll(".explorer-card").length === 1 && doc.querySelector(".explorer-card h3")?.textContent === "Book Search");
 
-    search.value = "";
+    Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, "value").set.call(search, "");
     search.dispatchEvent(new win.Event("input", { bubbles: true }));
     await pause();
-    const saveButton = doc.querySelector('.explorer-card button[aria-label^="Save"]');
-    saveButton?.click();
+    const saveButton = doc.querySelector(".explorer-card .save-project");
+    if (saveButton?.getAttribute("aria-pressed") !== "true") saveButton?.click();
     await pause();
-    test("Save control marks a project as a favourite", () => Boolean(doc.querySelector('.explorer-card .save-project.is-saved')));
+    test("Save control marks a project as a favourite", () => doc.querySelector(".explorer-card .save-project")?.getAttribute("aria-pressed") === "true");
 
     const detailsButton = doc.querySelector(".explorer-card-actions button");
     detailsButton?.click();
