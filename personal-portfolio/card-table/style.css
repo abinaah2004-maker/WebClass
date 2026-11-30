@@ -168,3 +168,86 @@ body{background:radial-gradient(ellipse at 50% 0%,#273b42 0,#111a20 48%,#080e13 
  .game-heading h1{font-size:39px}
 }
 @media(prefers-reduced-motion:reduce){.trick-play .playing-card{animation:none}}
+
+
+/* Dhumbal gameplay board: four visible seats around the shared felt */
+.dhumbal-arena{padding:clamp(14px,2.5vw,28px)}
+.dh-matchbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.dh-matchbar span{font-size:10px;font-weight:900;letter-spacing:.16em;color:#e8d5a4;padding:7px 12px;border:1px solid #c5a66c55;border-radius:999px;background:#061b16a8}
+.dh-table-layout{display:grid;grid-template-columns:minmax(110px,1fr) minmax(250px,2.2fr) minmax(110px,1fr);grid-template-rows:auto minmax(220px,auto) auto;grid-template-areas:"top top top" "left centre right" "bottom bottom bottom";gap:13px;align-items:center;max-width:1050px;margin:18px auto}
+.dh-seat{min-width:0;position:relative;padding:12px 9px;border:1px solid #c5a66c55;border-radius:17px;background:linear-gradient(145deg,#1a3d32,#0b261f);box-shadow:0 9px 22px #0005,inset 0 1px #ffffff12;text-align:center;transition:transform .25s,border-color .25s,box-shadow .25s}
+.dh-seat.active,.dh-seat-bottom.active{border-color:#f2d58e;box-shadow:0 0 0 2px #f2d58e24,0 0 25px #eac87822;transform:translateY(-2px)}
+.dh-seat-top{grid-area:top;display:flex;justify-content:center}
+.dh-seat-top .dh-seat{width:min(360px,90%)}
+.dh-seat-left{grid-area:left}
+.dh-seat-right{grid-area:right}
+.dh-seat-head{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#fff0ca;font-size:12px}
+.dh-seat-head b{font-weight:900;letter-spacing:.08em}
+.dh-seat-head span{color:#d4c6a4;font-size:10px;white-space:nowrap}
+.dh-seat small{display:block;color:#c5d7c5;margin-top:7px;font-size:10px}
+.dh-opponent-cards{display:flex;justify-content:center;align-items:center;margin:10px 0 2px;min-height:52px}
+.dh-opponent-cards .playing-card{width:31px;height:46px;flex:0 0 31px;margin-left:-8px;border-radius:6px}
+.dh-opponent-cards .playing-card:first-child{margin-left:0}
+.dh-opponent-cards .playing-card.back:before{inset:3px}
+.dh-felt-centre{grid-area:centre;position:relative;min-height:230px;padding:13px 10px;border:9px solid #765034;border-radius:48% / 40%;background:radial-gradient(ellipse at 50% 40%,#27865e,#0d573d 67%,#073a2a);box-shadow:inset 0 0 0 2px #e4c77f8c,inset 0 0 0 8px #0b4a35,inset 0 0 42px #001b12a8,0 16px 30px #0007;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px}
+.dh-felt-centre:after{content:"DHUMBAL";position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#e6d6aa28;font:900 10px Georgia,serif;letter-spacing:.35em;pointer-events:none}
+.dhumbal-arena .dh-piles{width:100%;margin:0;padding:9px 6px;border:0;border-radius:0;background:none;box-shadow:none;gap:clamp(18px,4vw,50px);min-height:0}
+.dhumbal-arena .pile{padding:4px 8px;background:#032c1f5c}
+.dhumbal-arena .pile small{font-size:9px}
+.dhumbal-arena .deck-stack{width:54px;height:75px;border-radius:8px}
+.dhumbal-arena .deck-stack span{font-size:21px}
+.dhumbal-arena .playing-card.small{width:43px;height:63px}
+.dh-last-action{z-index:1;display:flex;flex-direction:column;align-items:center;gap:5px;max-width:100%;padding:8px 12px;border:1px solid #e7d29b35;border-radius:12px;background:#042d20a8;color:#f5e8c7}
+.dh-last-action>span{font-size:9px;font-weight:900;letter-spacing:.18em;color:#efd99e}
+.dh-last-action>small{font-size:9px;color:#c6dfc9;text-align:center}
+.dh-last-action.empty{font-size:10px;color:#d2e4d4;background:#073c2a70}
+.dh-move-cards{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+.dh-move-cards .playing-card{animation:premiumDeal .35s ease both}
+.dh-seat-bottom{grid-area:bottom;min-width:0;padding:13px 15px;border:1px solid #c5a66c66;border-radius:18px;background:linear-gradient(145deg,#1b4033,#0b251e);box-shadow:0 10px 25px #0005}
+.dh-you-backs{display:flex;align-items:center;gap:14px;margin-top:6px}
+.dh-you-backs>span{font-size:9px;font-weight:900;letter-spacing:.18em;color:#e4cf9a;white-space:nowrap}
+.dhumbal-arena .dh-hand{justify-content:center;gap:clamp(3px,1vw,10px);overflow-x:auto;flex-wrap:nowrap;padding:15px 6px 9px}
+.dhumbal-arena .dh-hand .playing-card{flex:0 0 58px;width:58px;height:84px;cursor:pointer}
+.dhumbal-arena .dh-hand .playing-card:disabled{opacity:1}
+.dhumbal-arena .dh-hand .playing-card.selected{transform:translateY(-13px);border:2px solid #ffe3a0;box-shadow:0 0 0 3px #e8c77c35,0 12px 25px #0008}
+.dh-control-row{display:flex;justify-content:center;min-height:58px;margin:10px auto 0}
+.dh-turn-controls{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border:1px solid #d7bd7655;border-radius:16px;background:#071d16a8;width:100%}
+.dh-turn-controls>span{font-size:12px;color:#e6d8b8;text-align:center}
+.dh-turn-controls .action:disabled{opacity:.35}
+.dh-turn-controls.opponent-turn{border-color:#b9d8a255;background:#9bc89b0d}
+.dh-history{margin-top:16px;padding:14px;border:1px solid #d6bd7840;border-radius:16px;background:#061b16a6}
+.dh-history>b{font-size:10px;letter-spacing:.2em;color:#e8d39e}
+.dh-history-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.dh-history-item{display:grid;grid-template-columns:auto 1fr;gap:4px 9px;align-items:center;padding:8px 10px;border-radius:10px;background:#ffffff08}
+.dh-history-item strong{color:#f3e1b8;font-size:11px}
+.dh-history-item span{color:#e0e8d8;font-size:11px;overflow-wrap:anywhere}
+.dh-history-item small{grid-column:2;color:#a8c7b2;font-size:9px}
+.dh-result{margin-top:18px}
+.dh-reveal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.dh-reveal-player{padding:10px;border:1px solid #d7bd7640;border-radius:12px;background:#061c16a8;min-width:0}
+.dh-reveal-player>b{font-size:11px;color:#f1dca9}
+.dh-reveal-player .hand{display:flex;gap:4px;overflow-x:auto;padding:10px 0 3px}
+.dh-reveal-player .playing-card.small{flex:0 0 38px;width:38px;height:55px}
+.dhumbal-arena .how-card p{margin:7px 0}
+@media(max-width:700px){
+ .dh-table-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(205px,auto) auto;grid-template-areas:"top top" "left right" "centre centre" "bottom bottom";gap:9px}
+ .dh-seat-top .dh-seat{width:min(300px,100%)}
+ .dh-seat{padding:10px 7px}
+ .dh-opponent-cards .playing-card{width:28px;height:41px;flex-basis:28px;margin-left:-9px}
+ .dh-felt-centre{min-height:210px;border-width:7px;border-radius:42% / 35%}
+ .dhumbal-arena .dh-piles{gap:22px}
+ .dhumbal-arena .deck-stack{width:48px;height:68px}
+ .dhumbal-arena .playing-card.small{width:39px;height:57px}
+ .dhumbal-arena .dh-hand .playing-card{flex-basis:49px;width:49px;height:72px}
+ .dh-you-backs{display:block}
+ .dhumbal-arena .dh-hand{justify-content:flex-start}
+ .dh-history-list{grid-template-columns:1fr}
+ .dh-reveal-grid{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+ .dh-seat-head{flex-direction:column;gap:3px}
+ .dh-opponent-cards .playing-card{width:24px;height:36px;flex-basis:24px}
+ .dh-felt-centre{min-height:190px;padding:8px 5px}
+ .dhumbal-arena .dh-piles{gap:12px}
+ .dhumbal-arena .dh-hand .playing-card{flex-basis:44px;width:44px;height:66px}
+}
