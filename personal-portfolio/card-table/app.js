@@ -117,9 +117,8 @@ function validDiscard(cards){return cards.length>0&&(cards.length===1||cards.eve
 function dhBotTurn(g,p){
   let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],selected:[]};
   if(dhTotal(x.hands[p])<=4)return dhResolve(x,p);
-  let drawn;
-  if(x.discard.length&&dhValue(x.discard[x.discard.length-1])<=5&&Math.random()<.7)drawn=x.discard.pop();
-  else drawn=x.stock.pop();
+  let drawn;const tookPile=Boolean(x.discard.length&&dhValue(x.discard[x.discard.length-1])<=5&&Math.random()<.7);
+  if(tookPile)drawn=x.discard.pop();else drawn=x.stock.pop();
   if(!drawn){x.phase="done";return dhResolve(x,p);}
   x.hands[p].push(drawn);
   const groups={};x.hands[p].forEach(c=>(groups[c.rank]??=[]).push(c));
