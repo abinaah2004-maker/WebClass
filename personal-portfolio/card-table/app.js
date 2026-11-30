@@ -290,7 +290,7 @@ function App(){
     const action=dh.lastAction;
     screen=h("main",{className:"shell game-screen"},header("Dhumbal","NEPALI LOW-COUNT CARD GAME · 4 PLAYERS",()=>setMode("home")),
       h("section",{className:"table-panel dhumbal-arena"},
-        h("div",{className:"dh-matchbar"},h("span",null,"ROUND 1"),h("span",null,"TURN "+(dh.throws+1)),h("span",null,"LOWEST TOTAL WINS")),
+        h("div",{className:"dh-matchbar"},h("span",null,"ROUND "+dh.round),h("span",null,"TURN "+(dh.throws+1)),h("span",null,"LOWEST TOTAL WINS")),h("div",{className:"dh-scoreline"},dh.totals.map((v,i)=>h("span",{key:i},NAMES[i]+" · "+v+" pts"))),
         h("p",{className:"notice",role:"status"},dh.message),
         h("div",{className:"dh-table-layout"},
           h("div",{className:"dh-seat-top"},opponentSeats[0]),
@@ -323,7 +323,7 @@ function App(){
           dh.phase==="draw"&&dh.turn!==0?h("div",{className:"dh-turn-controls opponent-turn"},h("span",null,NAMES[dh.turn]+" is thinking…"),h(Action,{onClick:()=>setDh(dhBots(dh))},"Reveal "+NAMES[dh.turn]+"'s turn →")):null
         ),
         dh.history&&dh.history.length?h("div",{className:"dh-history"},h("b",null,"ROUND PLAY-BY-PLAY"),h("div",{className:"dh-history-list"},dh.history.slice(-8).reverse().map((m,i)=>h("div",{className:"dh-history-item",key:i},h("strong",null,NAMES[m.player]),h("span",null,m.type+" · "+m.thrown.map(cardText).join(" ")),h("small",null,m.draw==="discard"&&m.drawn?"Picked "+cardText(m.drawn):"Drew blind"))))):null,
-        dh.phase==="done"?h("div",{className:"result-box dh-result"},h("h2",null,NAMES[dh.winner]+" wins the round"),h("p",null,dh.message),h("div",{className:"dh-reveal-grid"},dh.hands.map((hand,i)=>h("div",{className:"dh-reveal-player",key:i},h("b",null,NAMES[i]+" · "+dh.finalTotals[i]+" pts"),h("div",{className:"hand"},hand.map(c=>h(Card,{key:c.id,card:c,small:true}))))))),h(Action,{onClick:nextDh},"Deal again")):null
+        dh.phase==="done"?h("div",{className:"result-box dh-result"},h("h2",null,NAMES[dh.winner]+" wins the round"),h("p",null,dh.message),h("div",{className:"dh-reveal-grid"},dh.hands.map((hand,i)=>h("div",{className:"dh-reveal-player",key:i},h("b",null,NAMES[i]+" · hand "+dh.finalTotals[i]+" · round "+(dh.roundPoints[i]>0?"+":"")+dh.roundPoints[i]),h("div",{className:"hand"},hand.map(c=>h(Card,{key:c.id,card:c,small:true}))))))),h("h3",{className:"dh-total-heading"},"MATCH SCORE"),h("div",{className:"dh-scoreline result-scores"},dh.matchTotals.map((v,i)=>h("span",{key:i},NAMES[i]+" · "+v+" pts"))),h(Action,{onClick:nextDh},"Next round →")):null
       ),
       h("div",{className:"how-card"},h("b",null,"DHUMBAL RULES AT THIS TABLE"),
         h("p",null,"Goal: finish with the lowest hand total. A = 1, 2–10 = face value, J/Q/K = 10. At the start of your turn, call Dhumbal if your total is 5 or less; otherwise draw one card, then throw a valid group."),
