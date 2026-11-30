@@ -142,7 +142,7 @@ function dhResolve(g,caller=null){
 function dhCall(g,p=0){return dhResolve(g,p);}
 function dhStartTurn(g,p){
   const x={...g,turn:p,phase:"draw",selected:[],drawn:null,drawSource:null};
-  if(dhTotal(x.hands[p])<=5)return dhResolve(x,p);
+  if(p!==0&&dhTotal(x.hands[p])<=5)return dhResolve(x,p);
   return x;
 }
 function dhTakeStock(x){
@@ -308,7 +308,7 @@ function App(){
               h("div",{className:"pile"},h("small",null,"DRAW DECK"),h("button",{className:"deck-stack",disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,false))},h("span",null,"✦"),h("b",null,dh.stock.length+" left"))),
               h("div",{className:"pile"},h("small",null,"DISCARD PILE"),dh.discard.length?h(Card,{card:dh.discard[dh.discard.length-1],small:true,disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,true))}):h("span",null,"Empty"),h("small",null,"TOP CARD"))
             ),
-            action?h("div",{className:"dh-last-action"},h("span",null,"LAST MOVE · "+NAMES[action.player]),h("div",{className:"dh-move-cards"},action.thrown.map(c=>h(Card,{key:c.id,card:c,small:true}))),h("small",null,(action.type||"Move")+" · "+action.thrown.length+" card"+(action.thrown.length===1?"":"s")+(action.draw==="discard"&&action.drawn?" · picked up "+cardText(action.drawn):" · blind draw"))):h("div",{className:"dh-last-action empty"}, "Cards thrown by each player appear here")
+            action?h("div",{className:"dh-last-action"},h("span",null,"LAST MOVE · "+NAMES[action.player]),action.draw==="discard"&&action.drawn?h("div",{className:"dh-drawn-card"},h("small",null,"PICKED UP"),h(Card,{card:action.drawn,small:true})):null,h("div",{className:"dh-move-cards"},action.thrown.map(c=>h(Card,{key:c.id,card:c,small:true}))),h("small",null,(action.type||"Move")+" · "+action.thrown.length+" card"+(action.thrown.length===1?"":"s")+(action.draw==="discard"&&action.drawn?" · from discard":" · blind draw"))):h("div",{className:"dh-last-action empty"}, "Cards thrown by each player appear here")
           ),
           h("div",{className:"dh-seat-bottom "+(dh.turn===0&&activeTurn?"active":"")},
             h("div",{className:"dh-seat-head"},h("b",null,"YOU"),h("span",null,dh.hands[0].length+" cards · "+dhTotal(dh.hands[0])+" points")),
