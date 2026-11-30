@@ -199,7 +199,7 @@ function App(){
   if(mode==="call"&&call){
     const playable=call.phase==="play"&&call.current===0?legalCall(call.hands[0],call.trick):[];
     screen=h("main",{className:"shell game-screen"},header("Call Break","TRICK-TAKING · SPADE TRUMP",()=>setMode("home")),
-      h("section",{className:"table-panel"},
+      h("section",{className:"table-panel call-arena"},
         h("div",{className:"score-strip"},call.totals.map((v,i)=>h("span",{key:i},NAMES[i]+" · "+v.toFixed(1)))),
         h("p",{className:"notice",role:"status"},call.message),
         call.phase==="bid"?h("div",{className:"bid-box"},h("p",null,"How many tricks can you win?"),h("div",{className:"bid-controls"},h("input",{type:"range",min:1,max:13,value:bid,onChange:e=>setBid(Number(e.target.value))}),h("strong",null,bid)),h("button",{className:"action primary",onClick:()=>setCall(callBots({...call,bids:[bid,...call.bids.slice(1)],phase:"play",current:0,message:"Your lead. Play any card."}))},"Confirm bid · "+bid)):null,
@@ -217,7 +217,7 @@ function App(){
     const alive=teen.active.map((v,i)=>v?i:-1).filter(i=>i>=0);
     const other=alive.find(i=>i!==0);
     screen=h("main",{className:"shell game-screen"},header("Teen Patti","THREE-CARD SHOWDOWN · PRACTICE CHIPS",()=>setMode("home")),
-      h("section",{className:"table-panel"},
+      h("section",{className:"table-panel teen-arena"},
         h("div",{className:"pot-pill"},"PRACTICE POT · "+teen.pot+" chips"),
         h("p",{className:"notice",role:"status"},teen.message),
         h("div",{className:"players teen-players"},teen.active.map((active,i)=>h("div",{className:"player-seat"+(i===0?" you":"")+(active?"":" folded")},h("b",null,NAMES[i]),h("small",null,active?(teen.seen[i]?"SEEN":"BLIND")+" · "+teen.contrib[i]+" in":"PACKED"),i===0&&active?h("div",{className:"teen-hand"},teen.hands[0].map(c=>h(Card,{card:c,hidden:!teen.seen[0],small:true}))):h("div",{className:"back-row"},active?Array.from({length:3},(_,j)=>h(Card,{card:{rank:"?",suit:"♠"},hidden:true,small:true})):h("span",null,"Folded"))))),
@@ -229,7 +229,7 @@ function App(){
   }
   if(mode==="dh"&&dh){
     screen=h("main",{className:"shell game-screen"},header("Dhumbal","NEPALI LOW-COUNT CARD GAME",()=>setMode("home")),
-      h("section",{className:"table-panel"},
+      h("section",{className:"table-panel dhumbal-arena"},
         h("div",{className:"score-strip"},dh.hands.map((hand,i)=>h("span",null,NAMES[i]+" · "+(i===0||dh.phase==="done"?dhTotal(hand):hand.length+" cards")))),
         h("p",{className:"notice",role:"status"},dh.message),
         h("div",{className:"dh-piles"},h("div",{className:"pile"},h("small",null,"DRAW DECK"),h("button",{className:"deck-stack",disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,false))},h("span",null,"✦"),h("b",null,dh.stock.length+" cards"))),h("div",{className:"pile"},h("small",null,"DISCARD PILE"),dh.discard.length?h(Card,{card:dh.discard[dh.discard.length-1],small:true,disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,true))}):h("span",null,"Empty"))),
