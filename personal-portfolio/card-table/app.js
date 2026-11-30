@@ -27,7 +27,7 @@ function callWinner(trick){
   for(const p of trick.slice(1)){const a=p.card,b=best.card;const beats=(a.suit==="♠"&&b.suit!=="♠")||(a.suit===b.suit&&value(a.rank)>value(b.rank));if(beats)best=p;}
   return best.player;
 }
-function legalCall(hand,trick){if(!trick.length)return hand;const suit=trick[0].card.suit;const follow=hand.filter(c=>c.suit===suit);return follow.length?follow:hand;}
+function legalCall(hand,trick){if(!trick.length)return hand;const suit=trick[0].card.suit;const follow=hand.filter(c=>c.suit===suit);if(follow.length)return follow;const trumps=trick.filter(p=>p.card.suit==="♠").map(p=>value(p.card.rank));const highest=trumps.length?Math.max(...trumps):0;const spades=hand.filter(c=>c.suit==="♠");const winningSpades=spades.filter(c=>value(c.rank)>highest);return winningSpades.length?winningSpades:hand;}
 function callBots(g){
   let x={...g,hands:g.hands.map(a=>[...a]),trick:[...g.trick],won:[...g.won],totals:[...g.totals]};
   let guard=0;
@@ -123,7 +123,7 @@ function dhBotTurn(g,p){
   if(!drawn){x.phase="done";return dhResolve(x,p);}
   x.hands[p].push(drawn);
   const groups={};x.hands[p].forEach(c=>(groups[c.rank]??=[]).push(c));
-  const pairs=Object.values(groups).filter(a=>a.length>=2).sort((a,b)=>b.reduce((s,c)=>s+dhValue(c),0)-a.reduce((s,c)=>s+dhValue(c),0));
+  const pairs=Object.values(groups).filter(a=>a.length>=2&&(!tookPile||!a.some(c=>c.id===drawn.id))).sort((a,b)=>b.reduce((s,c)=>s+dhValue(c),0)-a.reduce((s,c)=>s+dhValue(c),0));
   let discardSet=pairs[0]||[x.hands[p].reduce((a,b)=>dhValue(a)>dhValue(b)?a:b)];
   if(discardSet.length===1&&discardSet[0].id===drawn.id&&x.hands[p].length>1){discardSet=[x.hands[p].filter(c=>c.id!==drawn.id).reduce((a,b)=>dhValue(a)>dhValue(b)?a:b)];}
   const ids=new Set(discardSet.map(c=>c.id));x.hands[p]=x.hands[p].filter(c=>!ids.has(c.id));discardSet.forEach(c=>x.discard.push(c));
@@ -164,7 +164,7 @@ function App(){
   const top=h("header",{className:"topbar"},h("a",{href:"../index.html#projects",className:"back"},"← Portfolio"),h("div",{className:"brand"},"✦ CARD TABLE"),h("button",{className:"help-toggle",onClick:()=>setHelp(v=>!v)},help?"Close guide":"How to play"));
   const home=()=>h("main",{className:"shell"},h("section",{className:"welcome"},
     h("p",{className:"eyebrow"},"THREE CLASSIC GAMES · ONE TABLE"),
-    h("h1",null,"Pick a game.<br/>","Play your way."),
+    h("h1",null,"Pick a game.",h("br"),"Play your way."),
     h("p",{className:"intro"},"Learn the rules as you go, practise against friendly computer players, and enjoy smooth card animations. No real money, no pressure."),
     h("div",{className:"game-grid"},
       gameTile("♠","Call Break","Bid tricks, follow suits and use spades as trump.","4 players · 13 cards",startCall,"01"),
@@ -193,7 +193,7 @@ function App(){
         call.phase==="between"?h(Action,{onClick:()=>{const x={...call,trick:[],phase:"play",current:call.leader,message:NAMES[call.leader]+" leads this trick."};setCall(callBots(x));}},"Next trick →"):null,
         call.phase==="roundDone"?h("div",{className:"result-box"},h("h2",null,"Round "+call.round+" complete"),call.points.map((p,i)=>h("p",null,NAMES[i]+": "+call.won[i]+" tricks · "+(p>0?"+":"")+p.toFixed(1)+" points")),call.round<5?h(Action,{onClick:nextCall},"Next deal · "+(call.round+1)+"/5"):h("h2",null,"Match winner: "+NAMES[call.totals.indexOf(Math.max(...call.totals))]),call.round>=5?h(Action,{onClick:startCall,kind:"secondary"},"New match"):null):null
       ),
-      h("div",{className:"how-card"},h("b",null,"HOW TO PLAY")," Each player gets 13 cards. Bid your trick target, then follow the suit that was led if you can. If nobody leads a spade, the highest card of the led suit wins; a spade beats any other suit. The trick winner leads next. Meet your bid to score points; extra tricks add 0.1 each.")
+      h("div",{className:"how-card"},h("b",null,"HOW TO PLAY")," Each player gets 13 cards. Bid your trick target, then follow the suit that was led if you can. If you cannot follow suit, play a spade when you can; the highest spade wins. A spade beats any other suit. The trick winner leads next. Meet your bid to score points; extra tricks add 0.1 each.")
     );
   }
   if(mode==="teen"&&teen){
@@ -205,7 +205,7 @@ function App(){
         h("p",{className:"notice",role:"status"},teen.message),
         h("div",{className:"players teen-players"},teen.active.map((active,i)=>h("div",{className:"player-seat"+(i===0?" you":"")+(active?"":" folded")},h("b",null,NAMES[i]),h("small",null,active?(teen.seen[i]?"SEEN":"BLIND")+" · "+teen.contrib[i]+" in":"PACKED"),i===0&&active?h("div",{className:"teen-hand"},teen.hands[0].map(c=>h(Card,{card:c,hidden:!teen.seen[0],small:true}))):h("div",{className:"back-row"},active?Array.from({length:3},(_,j)=>h(Card,{card:{rank:"?",suit:"♠"},hidden:true,small:true})):h("span",null,"Folded"))))),
         teen.phase==="play"?h("div",{className:"teen-actions"},!teen.seen[0]?h(Action,{kind:"secondary",onClick:()=>setTeen(teenAct(teen,"look"))},"👁 Look at cards"):null,h(Action,{onClick:()=>setTeen(teenAct(teen,"play"))},"Stay in · "+(teen.seen[0]?20:10)+" chips"),h(Action,{kind:"danger",onClick:()=>setTeen(teenAct(teen,"pack"))},"Pack / Fold"),alive.length===2?h(Action,{kind:"secondary",onClick:()=>setTeen(teenAct(teen,"show"))},"Show cards"):null):null,
-        teen.phase==="done"?h("div",{className:"result-box"},h("h2",null,NAMES[teen.lastWinner]+" wins!"),h("p",null,"Pot: "+teen.pot+" practice chips"),teen.hands.map((hand,i)=>h("div",{className:"reveal-hand"},h(b,null,NAMES[i]+(teen.active[i]?"":" · folded")),hand.map(c=>h(Card,{card:c,small:true})),h("small",null,HAND_NAMES[teenRank(hand)[0]]))),h(Action,{onClick:()=>setTeen(newTeen())},"Deal next hand")):null
+        teen.phase==="done"?h("div",{className:"result-box"},h("h2",null,NAMES[teen.lastWinner]+" wins!"),h("p",null,"Pot: "+teen.pot+" practice chips"),teen.hands.map((hand,i)=>h("div",{className:"reveal-hand"},h("b",null,NAMES[i]+(teen.active[i]?"":" · folded")),hand.map(c=>h(Card,{card:c,small:true})),h("small",null,HAND_NAMES[teenRank(hand)[0]]))),h(Action,{onClick:()=>setTeen(newTeen())},"Deal next hand")):null
       ),
       h("div",{className:"how-card"},h("b",null,"HAND RANKINGS · STRONGEST FIRST")," Trail (three same rank) → Pure sequence (same suit, consecutive) → Sequence → Colour (same suit) → Pair → High card. Blind means you have not looked. Seen means you have. Stay in to add practice chips, or pack to leave. This is a simplified friendly version; house rules can differ.")
     );
