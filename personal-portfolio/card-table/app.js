@@ -79,9 +79,10 @@ function newTeen(){
 }
 function teenAdvance(g){
   let x={...g,active:[...g.active],seen:[...g.seen],contrib:[...g.contrib],hands:g.hands.map(a=>[...a])},guard=0;
-  while(x.phase==="play"&&x.turn!==0&&guard++<12){
+  while(x.phase==="play"&&(x.turn!==0||!x.active[0])&&guard++<40){
     const p=x.turn,alive=x.active.map((v,i)=>v?i:-1).filter(i=>i>=0);
     if(alive.length<=1){x.phase="done";x.lastWinner=alive[0];break;}
+    if(!x.active[p]){x.turn=(p+1)%4;continue;}
     if(alive.length===2&&Math.random()<.13){const other=alive.find(i=>i!==p);x.phase="done";x.lastWinner=cmpRank(x.hands[p],x.hands[other])>0?p:other;x.showdown=true;break;}
     if(Math.random()<.2&&alive.length>2){x.active[p]=false;x.message=NAMES[p]+" packed."; }
     else {const cost=x.seen[p]?20:10;x.contrib[p]+=cost;x.pot+=cost;x.message=NAMES[p]+" continued "+(x.seen[p]?"seen":"blind")+".";
