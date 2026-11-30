@@ -277,17 +277,55 @@ function App(){
     );
   }
   if(mode==="dh"&&dh){
-    screen=h("main",{className:"shell game-screen"},header("Dhumbal","NEPALI LOW-COUNT CARD GAME",()=>setMode("home")),
+    const activeTurn=dh.phase!=="done";
+    const opponentSeats=[1,2,3].map(i=>h("div",{className:"dh-seat "+(dh.turn===i&&activeTurn?"active":"") ,key:i},
+      h("div",{className:"dh-seat-head"},h("b",null,NAMES[i]),h("span",null,dh.hands[i].length+" cards")),
+      h("div",{className:"dh-opponent-cards"},Array.from({length:Math.min(dh.hands[i].length,5)},(_,j)=>h(Card,{key:j,card:dh.hands[i][j],hidden:true,small:true}))),
+      h("small",null,dh.phase==="done"?"Total: "+dh.finalTotals[i]:"Hand hidden")
+    ));
+    const action=dh.lastAction;
+    screen=h("main",{className:"shell game-screen"},header("Dhumbal","NEPALI LOW-COUNT CARD GAME · 4 PLAYERS",()=>setMode("home")),
       h("section",{className:"table-panel dhumbal-arena"},
-        h("div",{className:"score-strip"},dh.hands.map((hand,i)=>h("span",null,NAMES[i]+" · "+(i===0||dh.phase==="done"?dhTotal(hand):hand.length+" cards")))),
+        h("div",{className:"dh-matchbar"},h("span",null,"ROUND 1"),h("span",null,"TURN "+(dh.throws+1)),h("span",null,"LOWEST TOTAL WINS")),
         h("p",{className:"notice",role:"status"},dh.message),
-        h("div",{className:"dh-piles"},h("div",{className:"pile"},h("small",null,"DRAW DECK"),h("button",{className:"deck-stack",disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,false))},h("span",null,"✦"),h("b",null,dh.stock.length+" cards"))),h("div",{className:"pile"},h("small",null,"DISCARD PILE"),dh.discard.length?h(Card,{card:dh.discard[dh.discard.length-1],small:true,disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,true))}):h("span",null,"Empty"))),
-        h("div",{className:"hand-area"},h("div",{className:"hand-title"},h("h3",null,"Your cards"),h("strong",null,"Total: "+dhTotal(dh.hands[0])+" points")),h("div",{className:"hand"},dh.hands[0].map(c=>h(Card,{key:c.id,card:c,selected:dh.selected.includes(c.id),disabled:dh.phase!=="discard",onClick:()=>setDh({...dh,selected:dh.selected.includes(c.id)?dh.selected.filter(id=>id!==c.id):[...dh.selected,c.id]})}))),
-        dh.phase==="discard"?h("div",{className:"teen-actions"},h(Action,{onClick:()=>setDh(dhThrow(dh))},"Throw selected cards"),h(Action,{kind:"secondary",onClick:()=>setDh({...dh,selected:[]})},"Clear selection")):null,
-        dh.phase==="draw"&&dh.turn===0&&dhTotal(dh.hands[0])<=5?h(Action,{onClick:()=>setDh(dhCall(dh))},"Call Dhumbal · "+dhTotal(dh.hands[0])):null),
-        dh.phase==="done"?h("div",{className:"result-box"},h("h2",null,NAMES[dh.winner]+" wins the round"),h("p",null,dh.message),dh.finalTotals.map((v,i)=>h("p",null,NAMES[i]+": "+v+" points")),h(Action,{onClick:nextDh},"Play another round")):null
+        h("div",{className:"dh-table-layout"},
+          h("div",{className:"dh-seat-top"},opponentSeats[0]),
+          h("div",{className:"dh-seat-left"},opponentSeats[1]),
+          h("div",{className:"dh-seat-right"},opponentSeats[2]),
+          h("div",{className:"dh-felt-centre"},
+            h("div",{className:"dh-piles"},
+              h("div",{className:"pile"},h("small",null,"DRAW DECK"),h("button",{className:"deck-stack",disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,false))},h("span",null,"✦"),h("b",null,dh.stock.length+" left"))),
+              h("div",{className:"pile"},h("small",null,"DISCARD PILE"),dh.discard.length?h(Card,{card:dh.discard[dh.discard.length-1],small:true,disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,true))}):h("span",null,"Empty"),h("small",null,"TOP CARD"))
+            ),
+            action?h("div",{className:"dh-last-action"},h("span",null,"LAST MOVE · "+NAMES[action.player]),h("div",{className:"dh-move-cards"},action.thrown.map(c=>h(Card,{key:c.id,card:c,small:true}))),h("small",null,(action.type||"Move")+" · "+action.thrown.length+" card"+(action.thrown.length===1?"":"s")+(action.draw==="discard"&&action.drawn?" · picked up "+cardText(action.drawn):" · blind draw"))):h("div",{className:"dh-last-action empty"}, "Cards thrown by each player appear here")
+          ),
+          h("div",{className:"dh-seat-bottom "+(dh.turn===0&&activeTurn?"active":"")},
+            h("div",{className:"dh-seat-head"},h("b",null,"YOU"),h("span",null,dh.hands[0].length+" cards · "+dhTotal(dh.hands[0])+" points")),
+            h("div",{className:"dh-you-backs"},h("span",null,"YOUR HAND"),
+              h("div",{className:"hand dh-hand"},dh.hands[0].map(c=>h(Card,{key:c.id,card:c,selected:dh.selected.includes(c.id),disabled:dh.phase!=="discard",onClick:()=>setDh({...dh,selected:dh.selected.includes(c.id)?dh.selected.filter(id=>id!==c.id):[...dh.selected,c.id]})})))
+            )
+          )
+        ),
+        h("div",{className:"dh-control-row"},
+          dh.phase==="draw"&&dh.turn===0? h("div",{className:"dh-turn-controls"},
+            dhTotal(dh.hands[0])<=5?h(Action,{onClick:()=>setDh(dhCall(dh,0))},"Call Dhumbal · "+dhTotal(dh.hands[0])):null,
+            h("span",null,"Choose the face-down deck or the face-up discard card to draw.")
+          ):null,
+          dh.phase==="discard"&&dh.turn===0?h("div",{className:"dh-turn-controls"},
+            h("span",{className:"selection-hint"},dh.selected.length?dhGroupType(dh.hands[0].filter(c=>dh.selected.includes(c.id)))||"Invalid group": "Select a card, a same-rank set, or a suited run of 3+"),
+            h(Action,{onClick:()=>setDh(dhThrow(dh)),disabled:!validDiscard(dh.hands[0].filter(c=>dh.selected.includes(c.id)))},"Throw selected · "+dh.selected.length),
+            h(Action,{kind:"secondary",onClick:()=>setDh({...dh,selected:[]})},"Clear")
+          ):null,
+          dh.phase==="draw"&&dh.turn!==0?h("div",{className:"dh-turn-controls opponent-turn"},h("span",null,NAMES[dh.turn]+" is thinking…"),h(Action,{onClick:()=>setDh(dhBots(dh))},"Reveal "+NAMES[dh.turn]+"'s turn →")):null
+        ),
+        dh.history&&dh.history.length?h("div",{className:"dh-history"},h("b",null,"ROUND PLAY-BY-PLAY"),h("div",{className:"dh-history-list"},dh.history.slice(-8).reverse().map((m,i)=>h("div",{className:"dh-history-item",key:i},h("strong",null,NAMES[m.player]),h("span",null,m.type+" · "+m.thrown.map(cardText).join(" ")),h("small",null,m.draw==="discard"&&m.drawn?"Picked "+cardText(m.drawn):"Drew blind"))))):null,
+        dh.phase==="done"?h("div",{className:"result-box dh-result"},h("h2",null,NAMES[dh.winner]+" wins the round"),h("p",null,dh.message),h("div",{className:"dh-reveal-grid"},dh.hands.map((hand,i)=>h("div",{className:"dh-reveal-player",key:i},h("b",null,NAMES[i]+" · "+dh.finalTotals[i]+" pts"),h("div",{className:"hand"},hand.map(c=>h(Card,{key:c.id,card:c,small:true}))))))),h(Action,{onClick:nextDh},"Deal again")):null
       ),
-      h("div",{className:"how-card"},h("b",null,"HOW TO PLAY")," The aim is to hold the fewest points: Ace = 1, number cards = their number, J/Q/K = 10. On your turn, draw from the deck or take the top discard, then throw one card or a group of the same rank. When your total is 5 or less, you may call Dhumbal before drawing. If another player has an equal or lower total, your call is caught.")
+      h("div",{className:"how-card"},h("b",null,"DHUMBAL RULES AT THIS TABLE"),
+        h("p",null,"Goal: finish with the lowest hand total. A = 1, 2–10 = face value, J/Q/K = 10. At the start of your turn, call Dhumbal if your total is 5 or less; otherwise draw one card, then throw a valid group."),
+        h("p",null,"Valid throws: one card; a pair, three or four cards of the same rank; or a run of 3+ consecutive cards in the same suit (A-2-3 is valid; Q-K-A is not)."),
+        h("p",null,"The next player can see the cards thrown and may take the top discard card instead of drawing blind. A card taken from the discard pile cannot be thrown back in that same turn. The other players' turns are revealed one at a time.")
+      )
     );
   }
   return h(React.Fragment,null,top,guide,screen);
