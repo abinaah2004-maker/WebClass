@@ -28,8 +28,8 @@ filterButtons.forEach(button=>button.addEventListener('click',()=>{
  filterStatus.textContent='Showing '+(filter==='all'?'all':filter==='interactive'?'interactive':'API & data')+' '+count+' projects';
 }));
 const skillData={
-web:{eyebrow:'FOUNDATIONS / 01',title:'Building clear, responsive interfaces.',description:'I use HTML to structure content and CSS to create layouts that adapt to different screens. I am learning to make each page easier to navigate and understand.',chips:['HTML5','CSS3','Responsive design','Accessibility']},
-javascript:{eyebrow:'PROGRAMMING / 02',title:'Making pages respond to people.',description:'I practise JavaScript through forms, event handling, filtering, browser storage and API requests. These ideas power the small applications in this portfolio.',chips:['JavaScript','DOM events','Local storage','Fetch API']},
+web:{eyebrow:'FOUNDATIONS / 01',title:'Building clear, responsive interfaces.',description:'I use HTML, CSS and React to build responsive interfaces with reusable components. I focus on clear structure, accessible controls and layouts that work across screen sizes.',chips:['HTML5','CSS3','React components','Responsive design','Accessibility']},
+javascript:{eyebrow:'PROGRAMMING / 02',title:'Making pages respond to people.',description:'I use JavaScript and React to build interactive interfaces. I practise components, props, state, hooks, search, filtering, browser storage and API requests.',chips:['JavaScript','React','Components & props','useState & useEffect','Local storage']},
 workflow:{eyebrow:'PROCESS / 03',title:'Learning a reliable development workflow.',description:'I use Git and GitHub to track changes, organize coursework and publish projects. I also practise testing pages with keyboard navigation and browser tools.',chips:['Git','GitHub','GitHub Pages','Browser testing']}
 };
 const skillButtons=[...document.querySelectorAll('[data-skill]')];
