@@ -1,1 +1,249 @@
-const{useState}=React;const suits=["♠","♥","♦","♣"],ranks=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];const val=r=>ranks.indexOf(r),red=c=>c.s==="♥"||c.s==="♦";const deck=()=>suits.flatMap(s=>ranks.map(r=>({s,r,id:r+s}))).sort(()=>Math.random()-.5);function App(){const[hand,H]=useState([]),[bots,B]=useState([[],[],[]]),[trick,T]=useState([]),[won,W]=useState([0,0,0,0]),[score,S]=useState([0,0,0,0]),[bid,D]=useState(3),[bids,BD]=useState([]),[phase,P]=useState("ready"),[msg,M]=useState("Deal the cards, choose your call, and play 13 tricks.");function deal(){const d=deck(),all=Array.from({length:4},(_,i)=>d.slice(i*13,(i+1)*13).sort((a,b)=>suits.indexOf(a.s)-suits.indexOf(b.s)||val(a.r)-val(b.r)));H(all[0]);B(all.slice(1));T([]);W([0,0,0,0]);BD([bid,2+Math.floor(Math.random()*4),2+Math.floor(Math.random()*4),2+Math.floor(Math.random()*4)]);P("play");M("Your call: "+bid+". You lead each trick in this simplified demo. Spades are trump.");}function legal(cards,t){if(!t.length)return cards;const suit=t[0].card.s;return cards.some(c=>c.s===suit)?cards.filter(c=>c.s===suit):cards;}function power(c,lead){return(c.s==="♠"?100:c.s===lead?50:0)+val(c.r);}function play(card){if(phase!=="play")return;const allowed=legal(hand,trick);if(!allowed.some(c=>c.id===card.id)){M("Follow the leading suit if you have a card in that suit.");return;}const nextHand=hand.filter(c=>c.id!==card.id),t=[...trick,{player:0,card}],nextBots=bots.map(x=>[...x]);for(let p=0;p<3;p++){const options=legal(nextBots[p],t),chosen=options[Math.floor(Math.random()*options.length)];nextBots[p]=nextBots[p].filter(c=>c.id!==chosen.id);t.push({player:p+1,card:chosen});}const lead=t[0].card.s,winner=t.reduce((a,x)=>power(x.card,lead)>power(a.card,lead)?x:a,t[0]).player,nextWon=[...won];nextWon[winner]++;H(nextHand);B(nextBots);W(nextWon);T(t);if(nextHand.length===0){const final=score.map((s,i)=>s+(nextWon[i]>=bids[i]?bids[i]+(nextWon[i]-bids[i])*.1:-bids[i]));S(final);P("done");M("Round complete! You won "+nextWon[0]+" tricks against a bid of "+bids[0]+".");}else{M(["You","Bot 1","Bot 2","Bot 3"][winner]+" won this trick. Press Next trick when ready.");P("next");}}function next(){T([]);P("play");M("Your turn — lead the next trick.");}function again(){P("ready");M("Ready for another deal?");}return React.createElement("main",{className:"app"},React.createElement("div",{className:"top"},React.createElement("div",null,React.createElement("p",{className:"muted"},"CARD GAME · REACT MINI DEMO"),React.createElement("h1",null,"Call Break ♠")),React.createElement("a",{href:"../../index.html#projects"},"← Back to portfolio")),React.createElement("section",{className:"panel"},React.createElement("div",{className:"score"},score.map((s,i)=>React.createElement("span",{key:i},["You","Bot 1","Bot 2","Bot 3"][i]+": "+s.toFixed(1)))),React.createElement("p",{className:"message"},msg),phase==="ready"?React.createElement("div",{className:"actions"},React.createElement("label",null,"Your bid: ",React.createElement("select",{value:bid,onChange:e=>D(+e.target.value)},Array.from({length:13},(_,i)=>i+1).map(n=>React.createElement("option",{key:n,value:n},n)))),React.createElement("button",{className:"btn",onClick:deal},"Deal cards")):React.createElement(React.Fragment,null,React.createElement("div",{className:"score"},won.map((n,i)=>React.createElement("span",{key:i},["You","Bot 1","Bot 2","Bot 3"][i]+": "+n+" tricks"))),phase==="next"&&React.createElement("button",{className:"btn",onClick:next},"Next trick →"),phase==="done"&&React.createElement("button",{className:"btn",onClick:again},"New round")))),phase!=="ready"&&React.createElement("section",{className:"panel"},React.createElement("div",{className:"table"},React.createElement("div",{className:"seat",style:{gridColumn:2}},"Bot 1",React.createElement("strong",null,"Cards: "+bots[0].length)),React.createElement("div",{className:"seat"},"Bot 2",React.createElement("strong",null,"Cards: "+bots[1].length)),React.createElement("div",{className:"center"},trick.length?trick.map(x=>React.createElement("span",{key:x.player,className:"trick-card "+(red(x.card)?"red":"")},x.card.r+x.card.s)):"Trick table"),React.createElement("div",{className:"seat"},"Bot 3",React.createElement("strong",null,"Cards: "+bots[2].length)),React.createElement("div",{className:"seat you"},"YOU",React.createElement("strong",null,"Cards: "+hand.length)))),React.createElement("section",{className:"panel"},React.createElement("strong",null,"Your hand — select a card"),React.createElement("div",{className:"hand"},hand.map(c=>React.createElement("button",{key:c.id,className:"card "+(red(c)?"red":""),onClick:()=>play(c),disabled:phase!=="play"||!legal(hand,trick).some(x=>x.id===c.id),title:c.r+c.s},c.r,React.createElement("br"),c.s)))),React.createElement("p",{className:"rules"},"How to play: choose a bid from 1–13. Each trick, play a card; you must follow the suit led if possible. Highest card in the lead suit wins unless a spade (trump) is played. Beat your bid to score points. The three bots use simple random card choices. This is a simplified playable learning version of Call Break."));}ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+const { useState } = React;
+
+const SUITS = ["♠", "♥", "♦", "♣"];
+const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+const NAMES = ["You", "Bot 1", "Bot 2", "Bot 3"];
+const rankValue = (rank) => RANKS.indexOf(rank);
+const isRed = (card) => card.suit === "♥" || card.suit === "♦";
+
+function shuffledDeck() {
+  const cards = SUITS.flatMap((suit) =>
+    RANKS.map((rank) => ({ suit, rank, id: rank + suit })),
+  );
+  for (let i = cards.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  return cards;
+}
+
+function legalCards(hand, trick) {
+  if (!trick.length) return hand;
+  const leadSuit = trick[0].card.suit;
+  const matching = hand.filter((card) => card.suit === leadSuit);
+  return matching.length ? matching : hand;
+}
+
+function winningPlayer(trick) {
+  const leadSuit = trick[0].card.suit;
+  let best = trick[0];
+  for (const play of trick.slice(1)) {
+    const card = play.card;
+    const bestCard = best.card;
+    const beatsBest =
+      (card.suit === "♠" && bestCard.suit !== "♠") ||
+      (card.suit === bestCard.suit && rankValue(card.rank) > rankValue(bestCard.rank));
+    if (beatsBest) best = play;
+  }
+  return best.player;
+}
+
+function finishTrick(game) {
+  const winner = winningPlayer(game.trick);
+  game.tricksWon[winner] += 1;
+  game.leader = winner;
+  game.currentPlayer = winner;
+  const roundFinished = game.hands.every((hand) => hand.length === 0);
+  if (roundFinished) {
+    const roundPoints = game.tricksWon.map((won, i) => {
+      const bid = game.bids[i];
+      return Number((won >= bid ? bid + (won - bid) / 10 : -bid).toFixed(1));
+    });
+    game.totals = game.totals.map((total, i) =>
+      Number((total + roundPoints[i]).toFixed(1)),
+    );
+    game.roundPoints = roundPoints;
+    game.phase = "done";
+    game.message = "All 13 tricks are complete. Check the round scores below.";
+  } else {
+    game.phase = "between";
+    game.message = NAMES[winner] + " won the trick and will lead the next one.";
+  }
+  return game;
+}
+
+// Bots play in order until it is the human player's turn or the trick ends.
+function playBots(source) {
+  const game = {
+    ...source,
+    hands: source.hands.map((hand) => [...hand]),
+    tricksWon: [...source.tricksWon],
+    trick: [...source.trick],
+    totals: [...source.totals],
+  };
+  while (game.phase === "play" && game.currentPlayer !== 0) {
+    const player = game.currentPlayer;
+    const options = legalCards(game.hands[player], game.trick);
+    if (!options.length) break;
+    const card = options[Math.floor(Math.random() * options.length)];
+    game.hands[player] = game.hands[player].filter((item) => item.id !== card.id);
+    game.trick.push({ player, card });
+    if (game.trick.length === 4) return finishTrick(game);
+    game.currentPlayer = (player + 1) % 4;
+  }
+  return game;
+}
+
+function makeRound(humanBid, totals) {
+  const deck = shuffledDeck();
+  const hands = Array.from({ length: 4 }, (_, player) =>
+    deck
+      .slice(player * 13, (player + 1) * 13)
+      .sort((a, b) => SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit) || rankValue(a.rank) - rankValue(b.rank)),
+  );
+  const bids = [
+    humanBid,
+    1 + Math.floor(Math.random() * 5),
+    1 + Math.floor(Math.random() * 5),
+    1 + Math.floor(Math.random() * 5),
+  ];
+  return {
+    hands,
+    bids,
+    tricksWon: [0, 0, 0, 0],
+    totals: [...totals],
+    roundPoints: null,
+    trick: [],
+    leader: 0,
+    currentPlayer: 0,
+    phase: "play",
+    message: "Your turn. Play any card to lead the first trick. Spades are trump.",
+  };
+}
+
+function App() {
+  const [bid, setBid] = useState(3);
+  const [game, setGame] = useState(null);
+
+  function deal() {
+    setGame(makeRound(bid, game ? game.totals : [0, 0, 0, 0]));
+  }
+
+  function playCard(card) {
+    setGame((previous) => {
+      if (!previous || previous.phase !== "play" || previous.currentPlayer !== 0) return previous;
+      const allowed = legalCards(previous.hands[0], previous.trick);
+      if (!allowed.some((item) => item.id === card.id)) {
+        return { ...previous, message: "You must follow the suit that was led if you have a card in that suit." };
+      }
+      const next = {
+        ...previous,
+        hands: previous.hands.map((hand, i) =>
+          i === 0 ? hand.filter((item) => item.id !== card.id) : [...hand],
+        ),
+        trick: [...previous.trick, { player: 0, card }],
+      };
+      if (next.trick.length === 4) return finishTrick(next);
+      next.currentPlayer = 1;
+      next.message = "The other players are choosing their cards…";
+      return playBots(next);
+    });
+  }
+
+  function nextTrick() {
+    setGame((previous) => {
+      if (!previous || previous.phase !== "between") return previous;
+      const next = { ...previous, trick: [], phase: "play" };
+      next.currentPlayer = next.leader;
+      next.message = NAMES[next.leader] + " leads this trick.";
+      return playBots(next);
+    });
+  }
+
+  const h = React.createElement;
+  const current = game && game.phase === "play" && game.currentPlayer === 0;
+  const playable = game && current ? legalCards(game.hands[0], game.trick) : [];
+
+  return h("main", { className: "app" },
+    h("div", { className: "top" },
+      h("div", null,
+        h("p", { className: "muted" }, "CARD GAME · FOUR-PLAYER TRICK-TAKING"),
+        h("h1", null, "Call Break ♠"),
+      ),
+      h("a", { href: "../../index.html#projects" }, "← Back to portfolio"),
+    ),
+    h("section", { className: "panel" },
+      h("div", { className: "score" },
+        (game ? game.totals : [0, 0, 0, 0]).map((score, i) =>
+          h("span", { key: i }, NAMES[i] + ": " + score.toFixed(1) + " points"),
+        ),
+      ),
+      h("p", { className: "message", role: "status" },
+        game ? game.message : "Deal the cards, choose your call, and play 13 tricks.",
+      ),
+      !game || game.phase === "done"
+        ? h("div", { className: "actions" },
+            h("label", null, "Your bid: ",
+              h("select", { value: bid, onChange: (event) => setBid(Number(event.target.value)) },
+                Array.from({ length: 13 }, (_, i) =>
+                  h("option", { key: i + 1, value: i + 1 }, String(i + 1)),
+                ),
+              ),
+            ),
+            h("button", { className: "btn", onClick: deal }, game ? "Deal next round" : "Deal cards"),
+          )
+        : null,
+      game && h("div", { className: "score round-info" },
+        game.bids.map((value, i) => h("span", { key: i }, NAMES[i] + " bid: " + value)),
+        game.tricksWon.map((value, i) => h("span", { key: "won-" + i }, NAMES[i] + " tricks: " + value)),
+      ),
+      game && game.phase === "between" && h("button", { className: "btn", onClick: nextTrick }, "Next trick →"),
+      game && game.phase === "done" && h("div", { className: "round-results" },
+        h("h2", null, "Round results"),
+        game.roundPoints.map((points, i) =>
+          h("p", { key: i }, NAMES[i] + ": " + game.tricksWon[i] + " tricks · " +
+            (points > 0 ? "+" : "") + points.toFixed(1) + " points"),
+        ),
+      ),
+    ),
+    game && h("section", { className: "panel" },
+      h("div", { className: "table" },
+        h("div", { className: "seat", style: { gridColumn: 2 } },
+          NAMES[1], h("strong", null, "Cards: " + game.hands[1].length),
+        ),
+        h("div", { className: "seat" },
+          NAMES[2], h("strong", null, "Cards: " + game.hands[2].length),
+        ),
+        h("div", { className: "center" },
+          game.trick.length
+            ? game.trick.map((play) =>
+                h("div", { className: "played-card", key: play.player },
+                  h("small", null, NAMES[play.player]),
+                  h("span", { className: "trick-card " + (isRed(play.card) ? "red" : "") },
+                    play.card.rank + play.card.suit,
+                  ),
+                ),
+              )
+            : "Trick table",
+        ),
+        h("div", { className: "seat" },
+          NAMES[3], h("strong", null, "Cards: " + game.hands[3].length),
+        ),
+        h("div", { className: "seat you" },
+          "YOU", h("strong", null, "Cards: " + game.hands[0].length),
+          h("small", null, current ? "Your turn" : game.phase === "play" ? "Waiting" : ""),
+        ),
+      ),
+    ),
+    game && h("section", { className: "panel" },
+      h("strong", null, "Your hand — select a card"),
+      h("div", { className: "hand" },
+        game.hands[0].map((card) =>
+          h("button", {
+            key: card.id,
+            type: "button",
+            className: "card " + (isRed(card) ? "red" : ""),
+            onClick: () => playCard(card),
+            disabled: !current || !playable.some((item) => item.id === card.id),
+            title: card.rank + card.suit,
+          }, card.rank, h("br"), card.suit),
+        ),
+      ),
+    ),
+    h("p", { className: "rules" },
+      "Rules: four players receive 13 cards each. Each player bids how many tricks they expect to win. The player who wins a trick leads the next one. Follow the leading suit whenever possible; a spade can trump another suit. If you meet your bid, you earn your bid plus 0.1 for each extra trick. If you miss it, you lose your bid. The bots use simple automatic card choices.",
+    ),
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
