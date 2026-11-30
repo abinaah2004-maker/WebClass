@@ -114,13 +114,6 @@ function newDhumbal(totals=[0,0,0,0],round=1){
   const d=deck(),hands=Array.from({length:4},()=>d.splice(0,5)),discard=[d.pop()];
   return {hands,stock:d,discard,turn:0,phase:"draw",selected:[],drawn:null,drawSource:null,throws:0,round,totals:[...totals],history:[],lastAction:null,message:"Your turn. Call Dhumbal before drawing if your total is 5 or less; otherwise draw one card."};
 }
-function dhResolve(g,caller=null){
-  const totals=g.hands.map(dhTotal),others=totals.map((v,i)=>i).filter(i=>i!==caller),caught=caller!==null&&others.some(i=>totals[i]<=totals[caller]);
-  let winner=caller;
-  if(caller===null)winner=totals.indexOf(Math.min(...totals));
-  else if(caught)winner=others.reduce((best,i)=>totals[i]<totals[best]?i:best,others[0]);
-  return {...g,phase:"done",caller,caught,winner,finalTotals:totals,message:caller===null?"The draw pile ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught! "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
-}
 function dhRank(c){return c.rank==="A"?1:RANKS.indexOf(c.rank)+2;}
 function dhIsRun(cards){
   if(cards.length<3||!cards.every(c=>c.suit===cards[0].suit))return false;
