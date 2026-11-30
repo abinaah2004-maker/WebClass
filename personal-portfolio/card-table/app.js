@@ -18,9 +18,15 @@ function Card({card,hidden=false,selected=false,onClick,disabled=false,small=fal
 function Action({children,onClick,kind="primary",disabled=false}) {
   return h("button",{type:"button",className:"action "+kind,onClick,disabled},children);
 }
+function estimateCallBid(hand){
+  const spades=hand.filter(c=>c.suit==="♠"),aces=hand.filter(c=>c.rank==="A").length;
+  const kings=hand.filter(c=>c.rank==="K").length,queens=hand.filter(c=>c.rank==="Q").length;
+  const highSpades=spades.filter(c=>["A","K","Q","J"].includes(c.rank)).length;
+  return Math.max(1,Math.min(8,Math.round(spades.length*.38+aces*.72+kings*.28+queens*.12+highSpades*.2)));
+}
 function freshCall(totals=[0,0,0,0],round=1){
   const d=deck(),hands=Array.from({length:4},(_,i)=>d.slice(i*13,(i+1)*13).sort((a,b)=>SUITS.indexOf(a.suit)-SUITS.indexOf(b.suit)||value(a.rank)-value(b.rank)));
-  return {hands,bids:[3,2+Math.floor(Math.random()*3),2+Math.floor(Math.random()*3),2+Math.floor(Math.random()*3)],won:[0,0,0,0],totals:[...totals],trick:[],leader:0,current:0,phase:"bid",round,message:"Look at your 13 cards and choose how many tricks you think you can win."};
+  return {hands,bids:hands.map(estimateCallBid),won:[0,0,0,0],totals:[...totals],trick:[],leader:0,current:0,phase:"bid",round,message:"Look at your 13 cards and choose how many tricks you think you can win."};
 }
 function callWinner(trick){
   let best=trick[0];const lead=trick[0].card.suit;
@@ -175,10 +181,22 @@ function dhTakeStock(x){
   }
   return x.stock.pop()||null;
 }
+function dhWouldImprove(hand,card){
+  const next=[...hand,card];
+  if(next.some(c=>c.rank===card.rank&&c.id!==card.id))return true;
+  for(const suit of SUITS){
+    const nums=next.filter(c=>c.suit===suit).map(dhRank).sort((a,b)=>a-b);
+    for(let i=0;i<nums.length;i++)for(let j=i+2;j<nums.length;j++){
+      const part=nums.slice(i,j+1);
+      if(part[part.length-1]-part[0]===part.length-1&&part.includes(dhRank(card)))return true;
+    }
+  }
+  return false;
+}
 function dhBotTurn(g,p){
   let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],selected:[],history:[...(g.history||[])]};
   if(dhTotal(x.hands[p])<=5)return dhResolve(x,p);
-  const takeDiscard=x.discard.length>0&&dhValue(x.discard[x.discard.length-1])<=5&&Math.random()<.68;
+  const top=x.discard[x.discard.length-1];const takeDiscard=!!top&&((dhWouldImprove(x.hands[p],top)&&dhValue(top)<=10)||dhValue(top)<=3)&&Math.random()<.82;
   const drawn=takeDiscard?x.discard.pop():dhTakeStock(x);
   if(!drawn)return dhResolve(x,null);
   x.hands[p].push(drawn);
