@@ -83,30 +83,36 @@ function newTeen(){
   const d=deck(),hands=Array.from({length:4},()=>d.splice(0,3));
   return {hands,seen:[false,false,false,false],active:[true,true,true,true],contrib:[10,10,10,10],pot:40,turn:0,round:1,phase:"play",message:"Everyone paid 10 practice chips. Play blind or look at your cards.",lastWinner:null,turns:0};
 }
+function teenFinish(x,winner,showdown=false){
+  x.phase="done";x.lastWinner=winner;x.showdown=showdown;
+  x.message=NAMES[winner]+" wins the pot of "+x.pot+" practice chips.";return x;
+}
 function teenAdvance(g){
-  let x={...g,active:[...g.active],seen:[...g.seen],contrib:[...g.contrib],hands:g.hands.map(a=>[...a])},guard=0;
-  while(x.phase==="play"&&(x.turn!==0||!x.active[0])&&guard++<40){
-    const p=x.turn,alive=x.active.map((v,i)=>v?i:-1).filter(i=>i>=0);
-    if(alive.length<=1){x.phase="done";x.lastWinner=alive[0];break;}
-    if(!x.active[p]){x.turn=(p+1)%4;continue;}
-    if(alive.length===2&&Math.random()<.13){const other=alive.find(i=>i!==p);x.phase="done";x.lastWinner=cmpRank(x.hands[p],x.hands[other])>0?p:other;x.showdown=true;break;}
-    if(Math.random()<.2&&alive.length>2){x.active[p]=false;x.message=NAMES[p]+" packed."; }
-    else {const cost=x.seen[p]?20:10;x.contrib[p]+=cost;x.pot+=cost;x.message=NAMES[p]+" continued "+(x.seen[p]?"seen":"blind")+".";
-      if(!x.seen[p]&&Math.random()<.2)x.seen[p]=true;}
-    x.turn=(p+1)%4;x.turns++;
-    if(x.turns>30){const aliveNow=x.active.map((v,i)=>v?i:-1).filter(i=>i>=0);let best=aliveNow[0];aliveNow.slice(1).forEach(i=>{if(cmpRank(x.hands[i],x.hands[best])>0)best=i;});x.phase="done";x.lastWinner=best;x.showdown=true;}
+  if(g.phase!=="play"||g.turn===0)return g;
+  const x={...g,active:[...g.active],seen:[...g.seen],contrib:[...g.contrib],hands:g.hands.map(a=>[...a])};
+  let p=x.turn,guard=0;while(!x.active[p]&&guard++<4)p=(p+1)%4;
+  const alive=x.active.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  if(alive.length<=1)return teenFinish(x,alive[0]??0);
+  if(p===0){x.turn=0;return x;}
+  if(alive.length===2&&Math.random()<.18){
+    const other=alive.find(i=>i!==p),winner=cmpRank(x.hands[p],x.hands[other])>0?p:other;
+    x.message=NAMES[p]+" called a showdown against "+NAMES[other]+".";return teenFinish(x,winner,true);
   }
-  if(x.phase==="play"&&x.active.filter(Boolean).length===1){x.phase="done";x.lastWinner=x.active.findIndex(Boolean);}
-  if(x.phase==="done")x.message=NAMES[x.lastWinner]+" wins the pot of "+x.pot+" practice chips.";
+  if(alive.length>2&&Math.random()<.16){x.active[p]=false;x.message=NAMES[p]+" packed and left the hand.";}
+  else{const cost=x.seen[p]?20:10;x.contrib[p]+=cost;x.pot+=cost;x.message=NAMES[p]+" stayed "+(x.seen[p]?"seen":"blind")+" and added "+cost+" chips.";if(!x.seen[p]&&Math.random()<.18)x.seen[p]=true;}
+  x.turn=(p+1)%4;x.turns++;
+  const still=x.active.map((v,i)=>v?i:-1).filter(i=>i>=0);if(still.length===1)return teenFinish(x,still[0]);
+  let next=x.turn,skip=0;while(!x.active[next]&&skip++<4)next=(next+1)%4;x.turn=next;
+  if(x.turn===0)x.message+=" Your turn. Choose whether to look, stay in, pack, or show.";
   return x;
 }
 function teenAct(g,action){
   let x={...g,active:[...g.active],seen:[...g.seen],contrib:[...g.contrib],hands:g.hands.map(a=>[...a])};
-  if(action==="look"){x.seen[0]=true;x.message="You looked at your cards. You are now playing seen.";return teenAdvance({...x,turn:1});}
+  if(action==="look"){if(x.seen[0])return x;x.seen[0]=true;x.message="You looked at your cards. Your next stay-in cost is now 20 chips.";return x;}
   if(action==="pack"){x.active[0]=false;x.message="You packed and left this hand.";x.turn=1;return teenAdvance(x);}
-  if(action==="play"){const cost=x.seen[0]?20:10;x.contrib[0]+=cost;x.pot+=cost;x.message="You paid "+cost+" practice chips to stay in.";x.turn=1;return teenAdvance(x);}
-  if(action==="show"){const other=x.active.findIndex((v,i)=>i!==0&&v);if(other<0)return x;x.phase="done";x.lastWinner=cmpRank(x.hands[0],x.hands[other])>=0?0:other;x.showdown=true;x.message="Showdown! "+NAMES[x.lastWinner]+" wins the pot.";return x;}
-  return x;
+  if(action==="play"){const cost=x.seen[0]?20:10;x.contrib[0]+=cost;x.pot+=cost;x.message="You stayed "+(x.seen[0]?"seen":"blind")+" and added "+cost+" chips.";x.turn=1;return teenAdvance(x);}
+  if(action==="show"){const other=x.active.findIndex((v,i)=>i!==0&&v);if(other<0)return x;const winner=cmpRank(x.hands[0],x.hands[other])>=0?0:other;x.message="Showdown against "+NAMES[other]+".";return teenFinish(x,winner,true);}
+  if(action==="next")return teenAdvance(x);return x;
 }
 function dhValue(c){return c.rank==="A"?1:["J","Q","K"].includes(c.rank)?10:Number(c.rank);}
 function dhTotal(hand){return hand.reduce((s,c)=>s+dhValue(c),0);}
