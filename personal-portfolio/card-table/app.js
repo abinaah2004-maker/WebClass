@@ -288,6 +288,20 @@ function App(){
       h("small",null,dh.phase==="done"?"Total: "+dh.finalTotals[i]:"Hand hidden")
     ));
     const action=dh.lastAction;
+    const dhReveal=h("div",{className:"dh-reveal-grid"},dh.hands.map((hand,i)=>
+      h("div",{className:"dh-reveal-player",key:i},
+        h("b",null,NAMES[i]+" · hand "+dh.finalTotals[i]+" · round "+(dh.roundPoints[i]>0?"+":"")+dh.roundPoints[i]),
+        h("div",{className:"hand"},hand.map(c=>h(Card,{key:c.id,card:c,small:true})))
+      )
+    ));
+        dhResult,
+      h("h2",null,NAMES[dh.winner]+" wins the round"),
+      h("p",null,dh.message),
+      dhReveal,
+      h("h3",{className:"dh-total-heading"},"MATCH SCORE"),
+      h("div",{className:"dh-scoreline result-scores"},dh.matchTotals.map((v,i)=>h("span",{key:i},NAMES[i]+" · "+v+" pts"))),
+      h(Action,{onClick:nextDh},"Next round →")
+    ):null;
     screen=h("main",{className:"shell game-screen"},header("Dhumbal","NEPALI LOW-COUNT CARD GAME · 4 PLAYERS",()=>setMode("home")),
       h("section",{className:"table-panel dhumbal-arena"},
         h("div",{className:"dh-matchbar"},h("span",null,"ROUND "+dh.round),h("span",null,"TURN "+(dh.throws+1)),h("span",null,"LOWEST TOTAL WINS")),h("div",{className:"dh-scoreline"},dh.totals.map((v,i)=>h("span",{key:i},NAMES[i]+" · "+v+" pts"))),
