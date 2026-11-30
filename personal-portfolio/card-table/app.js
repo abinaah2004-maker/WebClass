@@ -1,0 +1,229 @@
+const h = React.createElement;
+const SUITS = ["♠", "♥", "♦", "♣"];
+const RANKS = ["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
+const NAMES = ["You","Maya","Arjun","Sam"];
+const value = r => RANKS.indexOf(r) + 2;
+const cardText = c => c.rank + c.suit;
+const red = c => c.suit === "♥" || c.suit === "♦";
+function deck() {
+  const d = SUITS.flatMap(s => RANKS.map(r => ({suit:s,rank:r,id:r+s})));
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
+  return d;
+}
+function Card({card,hidden=false,selected=false,onClick,disabled=false,small=false}) {
+  return h("button",{type:"button",className:"playing-card"+(red(card)?" red":"")+(selected?" selected":"")+(small?" small":"")+(hidden?" back":""),
+    onClick,disabled, "aria-label":hidden?"Hidden card":cardText(card), title:hidden?"Hidden card":cardText(card)},
+    hidden ? h("span",null,"✦") : h(React.Fragment,null,h("b",null,card.rank),h("span",null,card.suit)));
+}
+function Action({children,onClick,kind="primary",disabled=false}) {
+  return h("button",{type:"button",className:"action "+kind,onClick,disabled},children);
+}
+function freshCall(totals=[0,0,0,0],round=1){
+  const d=deck(),hands=Array.from({length:4},(_,i)=>d.slice(i*13,(i+1)*13).sort((a,b)=>SUITS.indexOf(a.suit)-SUITS.indexOf(b.suit)||value(a.rank)-value(b.rank)));
+  return {hands,bids:[3,2+Math.floor(Math.random()*3),2+Math.floor(Math.random()*3),2+Math.floor(Math.random()*3)],won:[0,0,0,0],totals:[...totals],trick:[],leader:0,current:0,phase:"bid",round,message:"Look at your 13 cards and choose how many tricks you think you can win."};
+}
+function callWinner(trick){
+  let best=trick[0];const lead=trick[0].card.suit;
+  for(const p of trick.slice(1)){const a=p.card,b=best.card;const beats=(a.suit==="♠"&&b.suit!=="♠")||(a.suit===b.suit&&value(a.rank)>value(b.rank));if(beats)best=p;}
+  return best.player;
+}
+function legalCall(hand,trick){if(!trick.length)return hand;const suit=trick[0].card.suit;const follow=hand.filter(c=>c.suit===suit);return follow.length?follow:hand;}
+function callBots(g){
+  let x={...g,hands:g.hands.map(a=>[...a]),trick:[...g.trick],won:[...g.won],totals:[...g.totals]};
+  let guard=0;
+  while(x.phase==="play"&&x.current!==0&&guard++<4){
+    const p=x.current,options=legalCall(x.hands[p],x.trick);const card=options[Math.floor(Math.random()*options.length)];
+    x.hands[p]=x.hands[p].filter(c=>c.id!==card.id);x.trick.push({player:p,card});
+    if(x.trick.length===4){
+      const winner=callWinner(x.trick);x.won[winner]++;x.leader=winner;
+      if(x.hands.every(a=>a.length===0)){
+        const points=x.won.map((n,i)=>Number((n>=x.bids[i]?x.bids[i]+(n-x.bids[i])*.1:-x.bids[i]).toFixed(1)));
+        x.totals=x.totals.map((s,i)=>Number((s+points[i]).toFixed(1)));x.points=points;x.phase="roundDone";
+        x.message="The 13 tricks are complete. Review the scores, then continue to the next deal.";
+      }else{x.phase="between";x.message=NAMES[winner]+" won the trick and leads the next one.";}
+      break;
+    }
+    x.current=(p+1)%4;
+  }
+  return x;
+}
+function callPlay(g,card){
+  const allowed=legalCall(g.hands[0],g.trick);if(!allowed.some(c=>c.id===card.id))return {...g,message:"You must follow the suit that was led, if you have one."};
+  let x={...g,hands:g.hands.map((a,i)=>i===0?a.filter(c=>c.id!==card.id):[...a]),trick:[...g.trick,{player:0,card}]};
+  if(x.trick.length===4){const w=callWinner(x.trick);x.won=[...x.won];x.won[w]++;x.leader=w;
+    if(x.hands.every(a=>a.length===0)){const points=x.won.map((n,i)=>Number((n>=x.bids[i]?x.bids[i]+(n-x.bids[i])*.1:-x.bids[i]).toFixed(1)));x.totals=x.totals.map((s,i)=>Number((s+points[i]).toFixed(1)));x.points=points;x.phase="roundDone";x.message="All 13 tricks have been played.";}
+    else{x.phase="between";x.message=NAMES[w]+" won the trick. They will lead the next one.";}return x;
+  }
+  x.current=1;return callBots({...x,phase:"play"});
+}
+function teenValue(c){return c.rank==="A"?14:value(c.rank);}
+function teenRank(hand){
+  const nums=hand.map(teenValue).sort((a,b)=>b-a),sameSuit=hand.every(c=>c.suit===hand[0].suit);
+  const counts={};nums.forEach(n=>counts[n]=(counts[n]||0)+1);
+  const pair=Object.keys(counts).find(k=>counts[k]===2);
+  let seq=0;
+  if(nums[0]===14&&nums[1]===3&&nums[2]===2)seq=13;
+  else if(nums[0]-nums[1]===1&&nums[1]-nums[2]===1)seq=nums[0];
+  if(counts[nums[0]]===3)return [6,nums[0]];
+  if(seq&&sameSuit)return [5,seq];
+  if(seq)return [4,seq];
+  if(sameSuit)return [3,...nums];
+  if(pair){const p=Number(pair),k=nums.find(n=>n!==p);return [2,p,k];}
+  return [1,...nums];
+}
+function cmpRank(a,b){const aa=teenRank(a),bb=teenRank(b);for(let i=0;i<Math.max(aa.length,bb.length);i++){const diff=(aa[i]||0)-(bb[i]||0);if(diff)return diff;}return 0;}
+const HAND_NAMES=["","High card","Pair","Colour","Sequence","Pure sequence","Trail"];
+function newTeen(){
+  const d=deck(),hands=Array.from({length:4},()=>d.splice(0,3));
+  return {hands,seen:[false,false,false,false],active:[true,true,true,true],contrib:[10,10,10,10],pot:40,turn:0,round:1,phase:"play",message:"Everyone paid 10 practice chips. Play blind or look at your cards.",lastWinner:null,turns:0};
+}
+function teenAdvance(g){
+  let x={...g,active:[...g.active],seen:[...g.seen],contrib:[...g.contrib],hands:g.hands.map(a=>[...a])},guard=0;
+  while(x.phase==="play"&&x.turn!==0&&guard++<12){
+    const p=x.turn,alive=x.active.map((v,i)=>v?i:-1).filter(i=>i>=0);
+    if(alive.length<=1){x.phase="done";x.lastWinner=alive[0];break;}
+    if(alive.length===2&&Math.random()<.13){const other=alive.find(i=>i!==p);x.phase="done";x.lastWinner=cmpRank(x.hands[p],x.hands[other])>0?p:other;x.showdown=true;break;}
+    if(Math.random()<.2&&alive.length>2){x.active[p]=false;x.message=NAMES[p]+" packed."; }
+    else {const cost=x.seen[p]?20:10;x.contrib[p]+=cost;x.pot+=cost;x.message=NAMES[p]+" continued "+(x.seen[p]?"seen":"blind")+".";
+      if(!x.seen[p]&&Math.random()<.2)x.seen[p]=true;}
+    x.turn=(p+1)%4;x.turns++;
+    if(x.turns>30){const aliveNow=x.active.map((v,i)=>v?i:-1).filter(i=>i>=0);let best=aliveNow[0];aliveNow.slice(1).forEach(i=>{if(cmpRank(x.hands[i],x.hands[best])>0)best=i;});x.phase="done";x.lastWinner=best;x.showdown=true;}
+  }
+  if(x.phase==="play"&&x.active.filter(Boolean).length===1){x.phase="done";x.lastWinner=x.active.findIndex(Boolean);}
+  if(x.phase==="done")x.message=NAMES[x.lastWinner]+" wins the pot of "+x.pot+" practice chips.";
+  return x;
+}
+function teenAct(g,action){
+  let x={...g,active:[...g.active],seen:[...g.seen],contrib:[...g.contrib],hands:g.hands.map(a=>[...a])};
+  if(action==="look"){x.seen[0]=true;x.message="You looked at your cards. You are now playing seen.";return teenAdvance({...x,turn:1});}
+  if(action==="pack"){x.active[0]=false;x.message="You packed and left this hand.";x.turn=1;return teenAdvance(x);}
+  if(action==="play"){const cost=x.seen[0]?20:10;x.contrib[0]+=cost;x.pot+=cost;x.message="You paid "+cost+" practice chips to stay in.";x.turn=1;return teenAdvance(x);}
+  if(action==="show"){const other=x.active.findIndex((v,i)=>i!==0&&v);if(other<0)return x;x.phase="done";x.lastWinner=cmpRank(x.hands[0],x.hands[other])>=0?0:other;x.showdown=true;x.message="Showdown! "+NAMES[x.lastWinner]+" wins the pot.";return x;}
+  return x;
+}
+function dhValue(c){return c.rank==="A"?1:["J","Q","K"].includes(c.rank)?10:Number(c.rank);}
+function dhTotal(hand){return hand.reduce((s,c)=>s+dhValue(c),0);}
+function newDhumbal(){
+  const d=deck(),hands=Array.from({length:4},()=>d.splice(0,5)),discard=[d.pop()];
+  return {hands,stock:d,discard,turn:0,phase:"draw",selected:[],drawn:null,round:1,totals:[0,0,0,0],message:"Keep your hand total low. Draw one card, then throw one card or a set of the same rank."};
+}
+function dhResolve(g,caller){
+  const totals=g.hands.map(dhTotal),others=totals.map((v,i)=>i).filter(i=>i!==caller),caught=others.some(i=>totals[i]<=totals[caller]);
+  let winner=caller;
+  if(caught)winner=others.reduce((best,i)=>totals[i]<totals[best]?i:best,others[0]);
+  return {...g,phase:"done",caller,caught,winner,finalTotals:totals,message:caught?NAMES[caller]+" was caught! "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
+}
+function validDiscard(cards){return cards.length>0&&(cards.length===1||cards.every(c=>c.rank===cards[0].rank));}
+function dhBotTurn(g,p){
+  let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],selected:[]};
+  if(dhTotal(x.hands[p])<=4)return dhResolve(x,p);
+  let drawn;
+  if(x.discard.length&&dhValue(x.discard[x.discard.length-1])<=5&&Math.random()<.7)drawn=x.discard.pop();
+  else drawn=x.stock.pop();
+  if(!drawn){x.phase="done";return dhResolve(x,p);}
+  x.hands[p].push(drawn);
+  const groups={};x.hands[p].forEach(c=>(groups[c.rank]??=[]).push(c));
+  const pairs=Object.values(groups).filter(a=>a.length>=2).sort((a,b)=>b.reduce((s,c)=>s+dhValue(c),0)-a.reduce((s,c)=>s+dhValue(c),0));
+  let discardSet=pairs[0]||[x.hands[p].reduce((a,b)=>dhValue(a)>dhValue(b)?a:b)];
+  if(discardSet.length===1&&discardSet[0].id===drawn.id&&x.hands[p].length>1){discardSet=[x.hands[p].filter(c=>c.id!==drawn.id).reduce((a,b)=>dhValue(a)>dhValue(b)?a:b)];}
+  const ids=new Set(discardSet.map(c=>c.id));x.hands[p]=x.hands[p].filter(c=>!ids.has(c.id));discardSet.forEach(c=>x.discard.push(c));
+  x.turn=(p+1)%4;return x;
+}
+function dhBots(g){
+  let x=g,guard=0;
+  while(x.phase==="draw"&&x.turn!==0&&guard++<4)x=dhBotTurn(x,x.turn);
+  return x;
+}
+function dhCall(g){return dhResolve(g,0);}
+function dhDraw(g,fromPile){
+  if(g.phase!=="draw"||g.turn!==0)return g;
+  let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],phase:"discard",selected:[]};
+  let card;
+  if(fromPile&&x.discard.length)card=x.discard.pop();else card=x.stock.pop();
+  if(!card){x.message="The draw pile is empty. Start a new round.";return {...x,phase:"done"};}
+  x.hands[0].push(card);x.drawn=fromPile?card.id:null;
+  x.message="Choose one card, or select a matching-rank set, then press Throw cards.";
+  return x;
+}
+function dhThrow(g){
+  if(g.phase!=="discard"||!g.selected.length)return g;
+  const cards=g.hands[0].filter(c=>g.selected.includes(c.id));
+  if(!validDiscard(cards))return {...g,message:"You can throw one card or multiple cards of the same rank."};
+  if(g.drawn&&g.selected.includes(g.drawn))return {...g,message:"You cannot throw away the card you just picked up from the discard pile. Choose another card."};
+  let x={...g,hands:g.hands.map((a,i)=>i===0?a.filter(c=>!g.selected.includes(c.id)):[...a]),discard:[...g.discard,...cards],selected:[],drawn:null,phase:"draw",turn:1};
+  x.message="Your turn is over. The other players are taking their turns…";
+  return dhBots(x);
+}
+function App(){
+  const [mode,setMode]=React.useState("home"),[call,setCall]=React.useState(null),[teen,setTeen]=React.useState(null),[dh,setDh]=React.useState(null),[bid,setBid]=React.useState(3),[help,setHelp]=React.useState(false);
+  function startCall(){setCall(freshCall());setMode("call");}
+  function startTeen(){setTeen(newTeen());setMode("teen");}
+  function startDh(){setDh(newDhumbal());setMode("dh");}
+  function nextCall(){setCall(freshCall(call.totals,call.round+1));}
+  function nextDh(){setDh(newDhumbal());}
+  const top=h("header",{className:"topbar"},h("a",{href:"../index.html#projects",className:"back"},"← Portfolio"),h("div",{className:"brand"},"✦ CARD TABLE"),h("button",{className:"help-toggle",onClick:()=>setHelp(v=>!v)},help?"Close guide":"How to play"));
+  const home=()=>h("main",{className:"shell"},h("section",{className:"welcome"},
+    h("p",{className:"eyebrow"},"THREE CLASSIC GAMES · ONE TABLE"),
+    h("h1",null,"Pick a game.<br/>","Play your way."),
+    h("p",{className:"intro"},"Learn the rules as you go, practise against friendly computer players, and enjoy smooth card animations. No real money, no pressure."),
+    h("div",{className:"game-grid"},
+      gameTile("♠","Call Break","Bid tricks, follow suits and use spades as trump.","4 players · 13 cards",startCall,"01"),
+      gameTile("♥","Teen Patti","Build the strongest three-card hand. Choose blind or seen.","4 players · 3 cards",startTeen,"02"),
+      gameTile("♦","Dhumbal","Keep your points low. Draw a card, discard and call at the right time.","4 players · 5 cards",startDh,"03")
+    ),
+    h("div",{className:"friendly-note"},h("b",null,"NEW TO THESE GAMES?")," Each table includes a short guide and clear turn instructions. All chips and scores are for practice only.")
+  ));
+  function gameTile(symbol,title,desc,meta,onClick,num){return h("button",{className:"game-tile",onClick},h("span",{className:"tile-num"},num),h("span",{className:"tile-suit"},symbol),h("strong",null,title),h("p",null,desc),h("small",null,meta),h("span",{className:"tile-play"},"Play game ↗"));}
+  const guide=help?h("aside",{className:"guide-pop"},h("b",null,"Quick guide"),h("p",null,"Call Break: win the number of tricks you bid. Spades beat other suits."),
+    h("p",null,"Teen Patti: the strongest three-card hand wins. Blind means you have not looked at your cards."),
+    h("p",null,"Dhumbal: lower card totals are better. Draw one, discard one or a same-rank set, and call when your hand is low.")):null;
+  const header=(name,subtitle,onHome)=>h("div",{className:"game-heading"},h("div",null,h("p",{className:"eyebrow"},subtitle),h("h1",null,name)),h("button",{className:"action ghost",onClick:onHome},"← Game lobby"));
+  let screen=null;
+  if(mode==="home")screen=home();
+  if(mode==="call"&&call){
+    const playable=call.phase==="play"&&call.current===0?legalCall(call.hands[0],call.trick):[];
+    screen=h("main",{className:"shell game-screen"},header("Call Break","TRICK-TAKING · SPADE TRUMP",()=>setMode("home")),
+      h("section",{className:"table-panel"},
+        h("div",{className:"score-strip"},call.totals.map((v,i)=>h("span",{key:i},NAMES[i]+" · "+v.toFixed(1)))),
+        h("p",{className:"notice",role:"status"},call.message),
+        call.phase==="bid"?h("div",{className:"bid-box"},h("p",null,"How many tricks can you win?"),h("div",{className:"bid-controls"},h("input",{type:"range",min:1,max:13,value:bid,onChange:e=>setBid(Number(e.target.value))}),h("strong",null,bid)),h("button",{className:"action primary",onClick:()=>setCall(callBots({...call,bids:[bid,...call.bids.slice(1)],phase:"play",current:0,message:"Your lead. Play any card."}))},"Confirm bid · "+bid)):null,
+        call.phase!=="bid"?h("div",{className:"players"},call.hands.map((hand,i)=>h("div",{className:"player-seat"+(call.current===i&&call.phase==="play"?" active":"")},h("b",null,NAMES[i]),h("small",null,"Bid "+call.bids[i]+" · Won "+call.won[i]),h("small",null,hand.length+" cards left"),i===0?null:h("div",{className:"back-row"},Array.from({length:Math.min(hand.length,7)},(_,j)=>h(Card,{key:j,card:hand[j],hidden:true,small:true})))))):null,
+        call.phase!=="bid"?h("div",{className:"trick-zone"},h("span",{className:"zone-label"},"CURRENT TRICK"),call.trick.length?call.trick.map(p=>h("div",{className:"trick-play",key:p.player},h("small",null,NAMES[p.player]),h(Card,{card:p.card,small:true}))):h("span",{className:"empty-table"},"Cards played here")):null,
+        call.phase==="play"&&call.current===0?h("div",{className:"hand-area"},h("h3",null,"Your hand · choose a card"),h("div",{className:"hand"},call.hands[0].map(c=>h(Card,{key:c.id,card:c,disabled:!playable.some(x=>x.id===c.id),onClick:()=>setCall(callPlay(call,c))})))):null,
+        call.phase==="between"?h(Action,{onClick:()=>{const x={...call,trick:[],phase:"play",current:call.leader,message:NAMES[call.leader]+" leads this trick."};setCall(callBots(x));}},"Next trick →"):null,
+        call.phase==="roundDone"?h("div",{className:"result-box"},h("h2",null,"Round "+call.round+" complete"),call.points.map((p,i)=>h("p",null,NAMES[i]+": "+call.won[i]+" tricks · "+(p>0?"+":"")+p.toFixed(1)+" points")),call.round<5?h(Action,{onClick:nextCall},"Next deal · "+(call.round+1)+"/5"):h("h2",null,"Match winner: "+NAMES[call.totals.indexOf(Math.max(...call.totals))]),call.round>=5?h(Action,{onClick:startCall,kind:"secondary"},"New match"):null):null
+      ),
+      h("div",{className:"how-card"},h("b",null,"HOW TO PLAY")," Each player gets 13 cards. Bid your trick target, then follow the suit that was led if you can. If nobody leads a spade, the highest card of the led suit wins; a spade beats any other suit. The trick winner leads next. Meet your bid to score points; extra tricks add 0.1 each.")
+    );
+  }
+  if(mode==="teen"&&teen){
+    const alive=teen.active.map((v,i)=>v?i:-1).filter(i=>i>=0);
+    const other=alive.find(i=>i!==0);
+    screen=h("main",{className:"shell game-screen"},header("Teen Patti","THREE-CARD SHOWDOWN · PRACTICE CHIPS",()=>setMode("home")),
+      h("section",{className:"table-panel"},
+        h("div",{className:"pot-pill"},"PRACTICE POT · "+teen.pot+" chips"),
+        h("p",{className:"notice",role:"status"},teen.message),
+        h("div",{className:"players teen-players"},teen.active.map((active,i)=>h("div",{className:"player-seat"+(i===0?" you":"")+(active?"":" folded")},h("b",null,NAMES[i]),h("small",null,active?(teen.seen[i]?"SEEN":"BLIND")+" · "+teen.contrib[i]+" in":"PACKED"),i===0&&active?h("div",{className:"teen-hand"},teen.hands[0].map(c=>h(Card,{card:c,hidden:!teen.seen[0],small:true}))):h("div",{className:"back-row"},active?Array.from({length:3},(_,j)=>h(Card,{card:{rank:"?",suit:"♠"},hidden:true,small:true})):h("span",null,"Folded"))))),
+        teen.phase==="play"?h("div",{className:"teen-actions"},!teen.seen[0]?h(Action,{kind:"secondary",onClick:()=>setTeen(teenAct(teen,"look"))},"👁 Look at cards"):null,h(Action,{onClick:()=>setTeen(teenAct(teen,"play"))},"Stay in · "+(teen.seen[0]?20:10)+" chips"),h(Action,{kind:"danger",onClick:()=>setTeen(teenAct(teen,"pack"))},"Pack / Fold"),alive.length===2?h(Action,{kind:"secondary",onClick:()=>setTeen(teenAct(teen,"show"))},"Show cards"):null):null,
+        teen.phase==="done"?h("div",{className:"result-box"},h("h2",null,NAMES[teen.lastWinner]+" wins!"),h("p",null,"Pot: "+teen.pot+" practice chips"),teen.hands.map((hand,i)=>h("div",{className:"reveal-hand"},h(b,null,NAMES[i]+(teen.active[i]?"":" · folded")),hand.map(c=>h(Card,{card:c,small:true})),h("small",null,HAND_NAMES[teenRank(hand)[0]]))),h(Action,{onClick:()=>setTeen(newTeen())},"Deal next hand")):null
+      ),
+      h("div",{className:"how-card"},h("b",null,"HAND RANKINGS · STRONGEST FIRST")," Trail (three same rank) → Pure sequence (same suit, consecutive) → Sequence → Colour (same suit) → Pair → High card. Blind means you have not looked. Seen means you have. Stay in to add practice chips, or pack to leave. This is a simplified friendly version; house rules can differ.")
+    );
+  }
+  if(mode==="dh"&&dh){
+    screen=h("main",{className:"shell game-screen"},header("Dhumbal","NEPALI LOW-COUNT CARD GAME",()=>setMode("home")),
+      h("section",{className:"table-panel"},
+        h("div",{className:"score-strip"},dh.hands.map((hand,i)=>h("span",null,NAMES[i]+" · "+(i===0||dh.phase==="done"?dhTotal(hand):hand.length+" cards")))),
+        h("p",{className:"notice",role:"status"},dh.message),
+        h("div",{className:"dh-piles"},h("div",{className:"pile"},h("small",null,"DRAW DECK"),h("button",{className:"deck-stack",disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,false))},h("span",null,"✦"),h("b",null,dh.stock.length+" cards"))),h("div",{className:"pile"},h("small",null,"DISCARD PILE"),dh.discard.length?h(Card,{card:dh.discard[dh.discard.length-1],small:true,disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,true))}):h("span",null,"Empty"))),
+        h("div",{className:"hand-area"},h("div",{className:"hand-title"},h("h3",null,"Your cards"),h("strong",null,"Total: "+dhTotal(dh.hands[0])+" points")),h("div",{className:"hand"},dh.hands[0].map(c=>h(Card,{key:c.id,card:c,selected:dh.selected.includes(c.id),disabled:dh.phase!=="discard",onClick:()=>setDh({...dh,selected:dh.selected.includes(c.id)?dh.selected.filter(id=>id!==c.id):[...dh.selected,c.id]})}))),
+        dh.phase==="discard"?h("div",{className:"teen-actions"},h(Action,{onClick:()=>setDh(dhThrow(dh))},"Throw selected cards"),h(Action,{kind:"secondary",onClick:()=>setDh({...dh,selected:[]})},"Clear selection")):null,
+        dh.phase==="draw"&&dh.turn===0&&dhTotal(dh.hands[0])<=5?h(Action,{onClick:()=>setDh(dhCall(dh))},"Call Dhumbal · "+dhTotal(dh.hands[0])):null),
+        dh.phase==="done"?h("div",{className:"result-box"},h("h2",null,NAMES[dh.winner]+" wins the round"),h("p",null,dh.message),dh.finalTotals.map((v,i)=>h("p",null,NAMES[i]+": "+v+" points")),h(Action,{onClick:nextDh},"Play another round")):null
+      ),
+      h("div",{className:"how-card"},h("b",null,"HOW TO PLAY")," The aim is to hold the fewest points: Ace = 1, number cards = their number, J/Q/K = 10. On your turn, draw from the deck or take the top discard, then throw one card or a group of the same rank. When your total is 5 or less, you may call Dhumbal before drawing. If another player has an equal or lower total, your call is caught.")
+    );
+  }
+  return h(React.Fragment,null,top,guide,screen);
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
