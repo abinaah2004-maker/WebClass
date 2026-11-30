@@ -27,3 +27,144 @@
 .round-score-table .negative{color:#f19a9d;font-weight:800}
 @keyframes cardToTable{from{opacity:0;transform:translateY(-25px) scale(.82) rotate(7deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
 @media(max-width:600px){.trick-zone{min-height:220px;border-width:6px;padding:34px 12px;gap:7px}.trick-play{min-width:47px;padding:5px 2px}.trick-zone .playing-card.small{width:39px;height:57px}.trick-winner{font-size:10px;bottom:12px}.turn-step{flex-direction:column}.round-score-table th,.round-score-table td{padding:9px 6px}}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   PREMIUM TABLE REDESIGN — Call Break / Teen Patti / Dhumbal
+   ═══════════════════════════════════════════════════════════════ */
+:root{--ink:#f8f3e8;--muted:#b7b3a5;--gold:#e8c77c;--gold-bright:#ffe5a0;--felt:#0b6848;--felt-deep:#06452f;--edge:#7b4a2d}
+body{background:radial-gradient(ellipse at 50% 0%,#273b42 0,#111a20 48%,#080e13 100%);color:var(--ink)}
+.topbar{background:#080f14eF;border-bottom:1px solid #d6b66a2b;box-shadow:0 8px 30px #0005}
+.brand{color:var(--gold-bright);letter-spacing:.24em}
+.back:hover,.help-toggle:hover{color:var(--gold-bright)}
+.shell{width:min(1240px,94%);padding-top:42px}
+.welcome{position:relative;isolation:isolate}
+.welcome:before{content:"♠     ♥     ♣     ♦";position:absolute;z-index:-1;top:30px;left:0;right:0;color:#d5b36a0a;font:900 clamp(70px,15vw,190px)/1 Georgia,serif;letter-spacing:.18em;white-space:nowrap;overflow:hidden;pointer-events:none}
+.welcome .eyebrow,.game-heading .eyebrow{color:var(--gold);letter-spacing:.24em}
+.welcome h1{font-size:clamp(48px,8vw,86px);text-shadow:0 8px 35px #0008}
+.intro{font-size:15px;color:#c4c1b6}
+.game-grid{gap:22px}
+.game-tile{min-height:345px;padding:27px;border:1px solid #e6c77a35;border-radius:23px;background:linear-gradient(155deg,#26343a 0%,#141f24 58%,#0d151a 100%);box-shadow:0 18px 40px #0005,inset 0 1px #ffffff12;transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .4s}
+.game-tile:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 10%,#e5c16b1b,transparent 45%);pointer-events:none}
+.game-tile:hover{transform:translateY(-10px) scale(1.012);border-color:#f0d38caa;box-shadow:0 28px 65px #0009,0 0 30px #d8b45a12}
+.tile-num{color:#d4bd81}
+.tile-suit{width:72px;height:72px;border-radius:22px;background:linear-gradient(145deg,#f0d58b,#a97936);color:#18211d!important;box-shadow:0 9px 25px #0005,inset 0 1px #fff9;font-size:39px}
+.game-tile:nth-child(2) .tile-suit{background:linear-gradient(145deg,#ffc0b0,#a74450);color:#341a20!important}
+.game-tile:nth-child(3) .tile-suit{background:linear-gradient(145deg,#b7d7c0,#39775e);color:#102a20!important}
+.game-tile strong{font-size:27px;letter-spacing:-.04em}
+.game-tile p{color:#c0c0b7;line-height:1.7}
+.game-tile small{color:#d5c18f}
+.tile-play{color:var(--gold-bright);letter-spacing:.02em}
+.friendly-note{border-color:#d7b86a36;background:#ffffff08;color:#cbc6b7}
+.friendly-note b{color:var(--gold-bright)}
+.game-heading{margin-bottom:20px}
+.game-heading h1{font-size:clamp(42px,6vw,64px);letter-spacing:-.06em;text-shadow:0 6px 24px #0007}
+.action{border-radius:999px;padding:12px 20px;letter-spacing:.01em}
+.action.primary{background:linear-gradient(135deg,#f5df9e,#c69a4d);color:#21190e;box-shadow:0 5px 18px #c69a4d33}
+.action.secondary{background:linear-gradient(135deg,#f7e7c2,#c4a36b);color:#251b0d}
+.action.danger{background:linear-gradient(135deg,#efaaa1,#a8494d);color:#321416}
+.action.ghost{border-color:#d8bd7655;color:#f4e8c8}
+.action:focus-visible,.playing-card:focus-visible,.game-tile:focus-visible{outline:3px solid var(--gold-bright);outline-offset:4px}
+.table-panel{position:relative;overflow:hidden;padding:clamp(16px,3vw,30px);border:1px solid #e6c77a40;border-radius:28px;background:linear-gradient(145deg,#182329,#0d171b);box-shadow:0 25px 70px #0008,inset 0 1px #ffffff12}
+.table-panel:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#ffffff09,transparent 65%);pointer-events:none}
+.table-panel>*{position:relative;z-index:1}
+.score-strip{justify-content:center;gap:10px}
+.score-strip span{background:#080f14a8;border:1px solid #d8bd7640;color:#e8d9b3;border-radius:999px;padding:8px 15px}
+.notice{background:#e8c77c0d;border:1px solid #e8c77c35;border-left:3px solid var(--gold);color:#f3e8ce;border-radius:12px;text-align:center;padding:12px 18px}
+.players{gap:14px;margin:22px auto;max-width:940px}
+.player-seat{background:linear-gradient(145deg,#26343a,#151f23);border:1px solid #d9bd7840;border-radius:18px;box-shadow:0 9px 25px #0004,inset 0 1px #ffffff0b;padding:14px;text-align:center;transition:transform .25s,border-color .25s,box-shadow .25s}
+.player-seat.active{background:linear-gradient(145deg,#3a3a2a,#1c2925);border-color:var(--gold-bright);box-shadow:0 0 0 2px #e8c77c24,0 0 28px #e8c77c18}
+.player-seat b{color:#fff2d4;font-size:14px}
+.player-seat small{color:#c3bba7}
+.player-seat.you{border-color:#d8bd7688}
+.back-row{justify-content:center}
+.playing-card{width:68px;height:98px;border-radius:11px;padding:8px;background:linear-gradient(145deg,#fffef9,#e7e0d1);border:1px solid #c5bca9;box-shadow:0 8px 18px #0006;color:#1c2525}
+.playing-card:before{content:"";position:absolute;inset:4px;border:1px solid #b9ad97;border-radius:7px;pointer-events:none}
+.playing-card b{font:800 17px Georgia,serif}
+.playing-card span{font:800 25px Georgia,serif}
+.playing-card.red{color:#bd293d}
+.playing-card.small{width:49px;height:70px;padding:6px}
+.playing-card.small b{font-size:13px}
+.playing-card.small span{font-size:18px}
+.playing-card.back{background:repeating-linear-gradient(45deg,#b48b4b 0,#b48b4b 4px,#3b2730 4px,#3b2730 8px);border:2px solid #e1c27d;color:#ffe9ae}
+.playing-card.back:before{border:1px solid #f3dca0;border-radius:5px}
+.playing-card:hover:not(:disabled){transform:translateY(-13px) rotate(-2deg) scale(1.04);box-shadow:0 18px 28px #0008}
+.playing-card.selected{transform:translateY(-18px);border:2px solid #f4d98d;box-shadow:0 0 0 4px #e8c77c35,0 15px 25px #0008}
+.hand-area{padding:17px 15px 8px;border:1px solid #d8bd762b;border-radius:20px;background:linear-gradient(180deg,#ffffff08,#00000012);margin-top:24px}
+.hand-area h3,.hand-title h3{color:#f6e8c7}
+.hand{gap:clamp(4px,1vw,12px);padding:18px 8px 12px}
+.trick-zone{min-height:285px;width:min(820px,100%);border:11px solid #81502e;border-radius:50% / 43%;background:radial-gradient(ellipse at 50% 38%,#27855c 0%,#126441 55%,#073c2b 100%);box-shadow:inset 0 0 0 2px #e0c17b80,inset 0 0 0 9px #0a4b35,inset 0 0 65px #031c13b8,0 22px 40px #0008,0 0 0 3px #d7b56b20;margin:30px auto 25px}
+.trick-zone:before{inset:15px;border:1px solid #f0e3b35c}
+.trick-zone:after{inset:28px;border:1px dashed #e7dbac42}
+.trick-zone .zone-label{color:#e8e5c7;letter-spacing:.25em;text-shadow:0 2px 5px #0008}
+.trick-play{filter:drop-shadow(0 7px 8px #00190f80)}
+.trick-winner{background:linear-gradient(135deg,#ffedb2,#c99c4d);color:#251b0d;padding:8px 17px;border:1px solid #fff1c6}
+.turn-step{background:#d7b45a12;border:1px solid #d7b45a55;border-radius:16px}
+.turn-step p{color:#f8e9c7}
+.bid-box{background:linear-gradient(145deg,#ffffff0b,#00000012);border:1px solid #d8bd7644;border-radius:20px}
+.bid-box p{color:#eee0c0}
+.bid-controls strong{color:var(--gold-bright)}
+.bid-controls input{accent-color:#d9b56b}
+.result-box{background:linear-gradient(145deg,#e8c77c14,#ffffff05);border:1px solid #e8c77c66;border-radius:20px}
+.result-box h2{color:#ffebbd}
+.round-score-table thead th{color:#f0d795}
+.round-score-table th,.round-score-table td{border-bottom-color:#e8c77c25}
+.round-score-table .your-score{background:#e8c77c13}
+.how-card{background:#111a1e;border:1px solid #d8bd7630;border-radius:18px;color:#c8c3b5;line-height:1.8}
+.how-card b{color:#e9cd8c}
+.guide-pop{background:#1d292d;border:1px solid #d8bd7670;box-shadow:0 25px 70px #000b}
+.guide-pop b{color:#f0d795}
+.guide-pop p{color:#d1c8b5}
+
+/* Teen Patti: velvet-red showdown table and glowing centre pot */
+.teen-arena{background:radial-gradient(ellipse at 50% 43%,#55252c 0%,#2c171d 52%,#151316 100%);border-color:#b96b634d}
+.teen-arena .pot-pill{display:block;width:max-content;max-width:100%;margin:0 auto 16px;padding:10px 22px;border:1px solid #e5c47a88;border-radius:999px;background:linear-gradient(135deg,#f3d995,#a97735);color:#2d1b0c;font-size:13px;letter-spacing:.12em;box-shadow:0 0 25px #d6a64b33}
+.teen-arena .players{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:14px;margin:25px auto}
+.teen-arena .player-seat{background:linear-gradient(145deg,#4a2a30,#24191f);border-color:#d69a8248}
+.teen-arena .player-seat.you{border-color:#f1d28a;box-shadow:0 0 22px #e8c77c19}
+.teen-arena .player-seat.folded{filter:grayscale(.8);opacity:.4}
+.teen-arena .playing-card.back{background:repeating-linear-gradient(45deg,#7e3d48 0,#7e3d48 4px,#351e29 4px,#351e29 8px);border-color:#d8a1a0}
+.teen-arena .teen-hand{justify-content:center;gap:5px}
+.teen-arena .teen-actions{padding:17px 10px;border-top:1px solid #f0c98230;margin-top:24px}
+.teen-arena .notice{border-color:#d78d8144;border-left-color:#e6b56e;background:#f3d18b0c}
+.teen-arena .result-box{background:#e8c77c12}
+
+/* Dhumbal: deep jade table with tactile draw/discard stations */
+.dhumbal-arena{background:radial-gradient(ellipse at 50% 45%,#174b3d 0%,#102c27 52%,#101a1b 100%);border-color:#8bc6a14d}
+.dhumbal-arena .dh-piles{width:min(680px,100%);margin:24px auto;padding:24px 15px;border:8px solid #765034;border-radius:50% / 35%;background:radial-gradient(ellipse,#1e7655,#0d4c38 72%);box-shadow:inset 0 0 0 2px #d4b97870,inset 0 0 45px #031d15a8,0 18px 35px #0006;gap:clamp(35px,12vw,120px)}
+.dhumbal-arena .pile{padding:10px 16px;border-radius:16px;background:#051e1766}
+.dhumbal-arena .pile small{color:#e4d9b7;letter-spacing:.18em}
+.dhumbal-arena .deck-stack{width:76px;height:108px;border:2px solid #d9bd78;background:repeating-linear-gradient(45deg,#315d50 0,#315d50 5px,#173c32 5px,#173c32 10px);box-shadow:0 9px 20px #001a12a8}
+.dhumbal-arena .deck-stack span{font-size:28px;color:#f2d99b}
+.dhumbal-arena .hand-area{border-color:#9ad1a533;background:#041c1666}
+.dhumbal-arena .hand-title strong{color:#f2d99b}
+.dhumbal-arena .playing-card.selected{border-color:#f4d98d}
+.dhumbal-arena .notice{border-left-color:#9dd2a8;background:#a0d7ad0c}
+
+/* Shared micro-interactions, motion and responsive table geometry */
+@keyframes premiumDeal{0%{opacity:0;transform:translateY(36px) rotate(8deg) scale(.8)}65%{opacity:1;transform:translateY(-4px) rotate(-2deg) scale(1.04)}100%{transform:translateY(0) rotate(0) scale(1)}}
+.trick-play .playing-card{animation:premiumDeal .48s cubic-bezier(.18,.85,.25,1) both}
+.game-tile:active{transform:translateY(-3px) scale(.99)}
+.action:active:not(:disabled){transform:scale(.97)}
+@media(max-width:760px){
+ .shell{width:min(100% - 22px,700px);padding-top:25px}
+ .game-tile{min-height:280px}
+ .table-panel{border-radius:22px;padding:14px}
+ .players,.teen-arena .players{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .player-seat{padding:10px 6px}
+ .trick-zone{min-height:245px;border-width:7px;width:100%;padding:35px 9px}
+ .trick-zone:before{inset:10px}.trick-zone:after{inset:20px}
+ .playing-card{width:57px;height:83px}
+ .playing-card.small{width:42px;height:62px}
+ .dhumbal-arena .dh-piles{border-width:6px;min-height:175px;gap:25px;padding:15px 8px}
+ .dhumbal-arena .deck-stack{width:62px;height:90px}
+ .teen-arena .teen-actions{gap:5px}
+ .teen-arena .action{padding:10px 13px}
+}
+@media(max-width:390px){
+ .trick-play{min-width:40px;padding:3px 0}
+ .trick-zone .playing-card.small{width:36px;height:54px}
+ .dhumbal-arena .dh-piles{gap:12px}
+ .game-heading h1{font-size:39px}
+}
+@media(prefers-reduced-motion:reduce){.trick-play .playing-card{animation:none}}
