@@ -56,9 +56,9 @@ function callBots(g){
 function callPlay(g,card){
   const allowed=legalCall(g.hands[0],g.trick);if(!allowed.some(c=>c.id===card.id))return {...g,message:"You must follow the suit that was led, if you have one."};
   let x={...g,hands:g.hands.map((a,i)=>i===0?a.filter(c=>c.id!==card.id):[...a]),trick:[...g.trick,{player:0,card}]};
-  if(x.trick.length===4){const w=callWinner(x.trick);x.won=[...x.won];x.won[w]++;x.leader=w;
-    if(x.hands.every(a=>a.length===0)){const points=x.won.map((n,i)=>Number((n>=x.bids[i]?x.bids[i]+(n-x.bids[i])*.1:-x.bids[i]).toFixed(1)));x.totals=x.totals.map((s,i)=>Number((s+points[i]).toFixed(1)));x.points=points;x.phase="roundDone";x.message="All 13 tricks have been played.";}
-    else{x.phase="between";x.message=NAMES[w]+" won the trick. They will lead the next one.";}return x;
+  if(x.trick.length===4){const w=callWinner(x.trick);x.won=[...x.won];x.won[w]++;x.leader=w;x.trickWinner=w;
+    if(x.hands.every(a=>a.length===0)){const points=x.won.map((n,i)=>Number((n>=x.bids[i]?x.bids[i]+(n-x.bids[i])*.1:-x.bids[i]).toFixed(1)));x.totals=x.totals.map((s,i)=>Number((s+points[i]).toFixed(1)));x.points=points;x.phase="roundDone";x.message="All 13 tricks are complete. Here is the updated round scoreboard.";}
+    else{x.phase="between";x.message=NAMES[w]+" won this trick. "+NAMES[w]+" will lead the next one.";}return x;
   }
   x.current=1;x.phase="play";x.lastPlayed=0;x.message="You played "+cardText(card)+". Reveal the next player's card when you're ready.";return x;
 }
