@@ -122,7 +122,11 @@ function dhIsRun(cards){
 }
 function dhGroupType(cards){
   if(cards.length===1)return "Single";
-  if(cards.every(c=>c.rank===cards[0].rank))return "Set";
+  if(cards.every(c=>c.rank===cards[0].rank)){
+    if(cards.length===2)return "Pair";
+    if(cards.length===3)return "Three of a kind";
+    if(cards.length===4)return "Four of a kind";
+  }
   if(dhIsRun(cards))return "Run";
   return null;
 }
@@ -324,7 +328,7 @@ function App(){
           ):null,
           dh.phase==="discard"&&dh.turn===0?h("div",{className:"dh-turn-controls"},
             h("span",{className:"selection-hint"},dh.selected.length?dhGroupType(dh.hands[0].filter(c=>dh.selected.includes(c.id)))||"Invalid group": "Select a card, a same-rank set, or a suited run of 3+"),
-            h(Action,{onClick:()=>setDh(dhThrow(dh)),disabled:!validDiscard(dh.hands[0].filter(c=>dh.selected.includes(c.id)))},"Throw selected · "+dh.selected.length),
+            h(Action,{onClick:()=>setDh(dhThrow(dh)),disabled:!validDiscard(dh.hands[0].filter(c=>dh.selected.includes(c.id)))},"Throw "+(dhGroupType(dh.hands[0].filter(c=>dh.selected.includes(c.id)))||"cards")+" · "+dh.selected.length),
             h(Action,{kind:"secondary",onClick:()=>setDh({...dh,selected:[]})},"Clear")
           ):null,
           dh.phase==="draw"&&dh.turn!==0?h("div",{className:"dh-turn-controls opponent-turn"},h("span",null,NAMES[dh.turn]+" is thinking…"),h(Action,{onClick:()=>setDh(dhBots(dh))},"Reveal "+NAMES[dh.turn]+"'s turn →")):null
