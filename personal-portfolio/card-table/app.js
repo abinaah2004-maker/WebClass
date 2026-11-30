@@ -62,7 +62,7 @@ function teenRank(hand){
   const counts={};nums.forEach(n=>counts[n]=(counts[n]||0)+1);
   const pair=Object.keys(counts).find(k=>counts[k]===2);
   let seq=0;
-  if(nums[0]===14&&nums[1]===3&&nums[2]===2)seq=13;
+  if(nums[0]===14&&nums[1]===3&&nums[2]===2)seq=15;
   else if(nums[0]-nums[1]===1&&nums[1]-nums[2]===1)seq=nums[0];
   if(counts[nums[0]]===3)return [6,nums[0]];
   if(seq&&sameSuit)return [5,seq];
