@@ -63,9 +63,9 @@ window.PortfolioProjectData = [
   },
   {
     id: "react-components",
-    title: "React Component Playground",
+    title: "React Components & Props",
     category: "React",
-    description: "A collection of reusable React interface components exploring props, lists, conditional UI and interactive filters.",
+    description: "My Week 11 React coursework: reusable cards, props, lists, conditional UI and project filters.",
     technologies: ["React", "JavaScript", "CSS"],
     mark: "COMPONENTS & PROPS.",
     demoUrl: "../../week11-friday/index.html",
