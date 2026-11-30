@@ -29,21 +29,27 @@ function callWinner(trick){
 }
 function legalCall(hand,trick){if(!trick.length)return hand;const suit=trick[0].card.suit;const follow=hand.filter(c=>c.suit===suit);if(follow.length)return follow;const trumps=trick.filter(p=>p.card.suit==="♠").map(p=>value(p.card.rank));const highest=trumps.length?Math.max(...trumps):0;const spades=hand.filter(c=>c.suit==="♠");const winningSpades=spades.filter(c=>value(c.rank)>highest);return winningSpades.length?winningSpades:hand;}
 function callBots(g){
-  let x={...g,hands:g.hands.map(a=>[...a]),trick:[...g.trick],won:[...g.won],totals:[...g.totals]};
-  let guard=0;
-  while(x.phase==="play"&&x.current!==0&&guard++<4){
-    const p=x.current,options=legalCall(x.hands[p],x.trick);const card=options[Math.floor(Math.random()*options.length)];
-    x.hands[p]=x.hands[p].filter(c=>c.id!==card.id);x.trick.push({player:p,card});
-    if(x.trick.length===4){
-      const winner=callWinner(x.trick);x.won[winner]++;x.leader=winner;
-      if(x.hands.every(a=>a.length===0)){
-        const points=x.won.map((n,i)=>Number((n>=x.bids[i]?x.bids[i]+(n-x.bids[i])*.1:-x.bids[i]).toFixed(1)));
-        x.totals=x.totals.map((s,i)=>Number((s+points[i]).toFixed(1)));x.points=points;x.phase="roundDone";
-        x.message="The 13 tricks are complete. Review the scores, then continue to the next deal.";
-      }else{x.phase="between";x.message=NAMES[winner]+" won the trick and leads the next one.";}
-      break;
+  const x={...g,hands:g.hands.map(a=>[...a]),trick:[...g.trick],won:[...g.won],totals:[...g.totals]};
+  if(x.phase!=="play"||x.current===0)return x;
+  const p=x.current,options=legalCall(x.hands[p],x.trick);
+  const card=options[Math.floor(Math.random()*options.length)];
+  x.hands[p]=x.hands[p].filter(c=>c.id!==card.id);
+  x.trick.push({player:p,card});
+  x.lastPlayed=p;
+  if(x.trick.length===4){
+    const winner=callWinner(x.trick);x.won[winner]++;x.leader=winner;x.trickWinner=winner;
+    if(x.hands.every(a=>a.length===0)){
+      const points=x.won.map((n,i)=>Number((n>=x.bids[i]?x.bids[i]+(n-x.bids[i])*.1:-x.bids[i]).toFixed(1)));
+      x.totals=x.totals.map((score,i)=>Number((score+points[i]).toFixed(1)));
+      x.points=points;x.phase="roundDone";
+      x.message="All 13 tricks are complete. Here is the updated round scoreboard.";
+    }else{
+      x.phase="between";
+      x.message=NAMES[winner]+" won this trick. "+NAMES[winner]+" will lead the next trick.";
     }
+  }else{
     x.current=(p+1)%4;
+    x.message=NAMES[p]+" played "+cardText(card)+". Reveal the next player's card when you're ready.";
   }
   return x;
 }
@@ -54,7 +60,7 @@ function callPlay(g,card){
     if(x.hands.every(a=>a.length===0)){const points=x.won.map((n,i)=>Number((n>=x.bids[i]?x.bids[i]+(n-x.bids[i])*.1:-x.bids[i]).toFixed(1)));x.totals=x.totals.map((s,i)=>Number((s+points[i]).toFixed(1)));x.points=points;x.phase="roundDone";x.message="All 13 tricks have been played.";}
     else{x.phase="between";x.message=NAMES[w]+" won the trick. They will lead the next one.";}return x;
   }
-  x.current=1;return callBots({...x,phase:"play"});
+  x.current=1;x.phase="play";x.lastPlayed=0;x.message="You played "+cardText(card)+". Reveal the next player's card when you're ready.";return x;
 }
 function teenValue(c){return c.rank==="A"?14:value(c.rank);}
 function teenRank(hand){
@@ -198,10 +204,11 @@ function App(){
         h("p",{className:"notice",role:"status"},call.message),
         call.phase==="bid"?h("div",{className:"bid-box"},h("p",null,"How many tricks can you win?"),h("div",{className:"bid-controls"},h("input",{type:"range",min:1,max:13,value:bid,onChange:e=>setBid(Number(e.target.value))}),h("strong",null,bid)),h("button",{className:"action primary",onClick:()=>setCall(callBots({...call,bids:[bid,...call.bids.slice(1)],phase:"play",current:0,message:"Your lead. Play any card."}))},"Confirm bid · "+bid)):null,
         call.phase!=="bid"?h("div",{className:"players"},call.hands.map((hand,i)=>h("div",{className:"player-seat"+(call.current===i&&call.phase==="play"?" active":"")},h("b",null,NAMES[i]),h("small",null,"Bid "+call.bids[i]+" · Won "+call.won[i]),h("small",null,hand.length+" cards left"),i===0?null:h("div",{className:"back-row"},Array.from({length:Math.min(hand.length,7)},(_,j)=>h(Card,{key:j,card:hand[j],hidden:true,small:true})))))):null,
-        call.phase!=="bid"?h("div",{className:"trick-zone"},h("span",{className:"zone-label"},"CURRENT TRICK"),call.trick.length?call.trick.map(p=>h("div",{className:"trick-play",key:p.player},h("small",null,NAMES[p.player]),h(Card,{card:p.card,small:true}))):h("span",{className:"empty-table"},"Cards played here")):null,
+        call.phase!=="bid"?h("div",{className:"trick-zone"},h("span",{className:"zone-label"},"THE TABLE · TRICK "+(Math.floor((13-call.hands[0].length)/1/4)+1)),call.trick.length?call.trick.map(p=>h("div",{className:"trick-play played-card seat-"+p.player,key:p.player},h("small",null,NAMES[p.player]),h(Card,{card:p.card,small:true}))):h("span",{className:"empty-table"},"Waiting for the first card…"),call.trickWinner!==undefined&&call.phase==="between"?h("div",{className:"trick-winner"}, "✦ "+NAMES[call.trickWinner]+" takes the trick"):null):null,
         call.phase==="play"&&call.current===0?h("div",{className:"hand-area"},h("h3",null,"Your hand · choose a card"),h("div",{className:"hand"},call.hands[0].map(c=>h(Card,{key:c.id,card:c,disabled:!playable.some(x=>x.id===c.id),onClick:()=>setCall(callPlay(call,c))})))):null,
-        call.phase==="between"?h(Action,{onClick:()=>{const x={...call,trick:[],phase:"play",current:call.leader,message:NAMES[call.leader]+" leads this trick."};setCall(callBots(x));}},"Next trick →"):null,
-        call.phase==="roundDone"?h("div",{className:"result-box"},h("h2",null,"Round "+call.round+" complete"),call.points.map((p,i)=>h("p",null,NAMES[i]+": "+call.won[i]+" tricks · "+(p>0?"+":"")+p.toFixed(1)+" points")),call.round<5?h(Action,{onClick:nextCall},"Next deal · "+(call.round+1)+"/5"):h("h2",null,"Match winner: "+NAMES[call.totals.indexOf(Math.max(...call.totals))]),call.round>=5?h(Action,{onClick:startCall,kind:"secondary"},"New match"):null):null
+        call.phase==="play"&&call.current!==0?h("div",{className:"turn-step"},h("p",null,NAMES[call.current]+" is ready to play"),h(Action,{onClick:()=>setCall(callBots(call))},"Reveal "+NAMES[call.current]+"'s card →")):null,
+        call.phase==="between"?h(Action,{onClick:()=>setCall({...call,trick:[],phase:"play",current:call.leader,message:NAMES[call.leader]+" leads this trick. "+(call.leader===0?"Choose a card from your hand.":"Reveal the first card.")})},"Next trick →"):null,
+        call.phase==="roundDone"?h("div",{className:"result-box round-scoreboard"},h("h2",null,"Round "+call.round+" complete"),h("p",{className:"score-caption"},"Every trick is counted. Here is the updated table."),h("div",{className:"score-table-wrap"},h("table",{className:"round-score-table"},h("thead",null,h("tr",null,h("th",null,"Player"),h("th",null,"Bid"),h("th",null,"Won"),h("th",null,"Round"),h("th",null,"Total"))),h("tbody",null,call.points.map((p,i)=>h("tr",{className:i===0?"your-score":""},h("th",null,NAMES[i]),h("td",null,call.bids[i]),h("td",null,call.won[i]),h("td",{className:p>=0?"positive":"negative"},(p>0?"+":"")+p.toFixed(1)),h("td",null,call.totals[i].toFixed(1))))))),call.round<5?h(Action,{onClick:nextCall},"Next deal · "+(call.round+1)+"/5"):h("h2",null,"Match winner: "+NAMES[call.totals.indexOf(Math.max(...call.totals))]),call.round>=5?h(Action,{onClick:startCall,kind:"secondary"},"New match"):null):null
       ),
       h("div",{className:"how-card"},h("b",null,"HOW TO PLAY")," Each player gets 13 cards. Bid your trick target, then follow the suit that was led if you can. If you cannot follow suit, play a spade when you can; the highest spade wins. A spade beats any other suit. The trick winner leads next. Meet your bid to score points; extra tricks add 0.1 each.")
     );
