@@ -140,3 +140,68 @@
 body.dialog-open{overflow:hidden}
 @media(max-width:650px){.project-explorer{padding:15px}.explorer-intro-row{align-items:flex-start}.explorer-controls{align-items:stretch;flex-direction:column}.explorer-sort{justify-content:space-between}.explorer-sort select{flex:1}.explorer-grid{grid-template-columns:1fr}.explorer-card p{min-height:0}.explorer-art{height:125px}.explorer-dialog{padding:20px}}
 @media(prefers-reduced-motion:reduce){.explorer-card,.explorer-filters button,.saved-filter{transition:none}}
+
+
+/* Refined motion system: subtle entrance, hover depth and responsive feedback */
+@keyframes portfolio-rise-in{
+  from{opacity:0;transform:translateY(24px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes portfolio-soft-glow{
+  0%,100%{box-shadow:0 0 0 0 #c8f36b00}
+  50%{box-shadow:0 0 28px 2px #c8f36b16}
+}
+@keyframes portfolio-float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-7px)}
+}
+.nav a:not(.nav-cta){position:relative;transition:color .22s ease}
+.nav a:not(.nav-cta):after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:1px;background:var(--accent);transition:right .25s ease}
+.nav a:not(.nav-cta):hover:after,.nav a[aria-current="location"]:after{right:0}
+.brand-mark{transition:background .25s ease,color .25s ease,transform .35s ease}
+.brand:hover .brand-mark{background:var(--accent);color:var(--bg);transform:rotate(-12deg) scale(1.06)}
+.hero h1 span{display:inline-block;animation:portfolio-float 5s ease-in-out 1s infinite}
+.portrait-box{transition:transform .45s cubic-bezier(.2,.75,.25,1),border-color .3s ease,box-shadow .35s ease}
+.portrait-box:hover{transform:translateY(-5px) rotate(.5deg);border-color:var(--accent);box-shadow:0 24px 55px #0005}
+.ticker span{transition:color .2s ease,transform .2s ease}
+.ticker span:hover{color:var(--ink);transform:translateY(-2px)}
+.fact{transition:padding-left .25s ease,border-color .25s ease}
+.fact:hover{padding-left:9px;border-color:var(--accent)}
+.button{position:relative;overflow:hidden;isolation:isolate;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s ease,box-shadow .25s ease}
+.button:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 20%,#ffffff55 48%,transparent 72%);transform:translateX(-120%);transition:transform .55s ease}
+.button:hover{transform:translateY(-3px);box-shadow:0 9px 24px #c8f36b22}
+.button:hover:before{transform:translateX(120%)}
+.text-link{transition:color .2s ease,letter-spacing .2s ease}
+.text-link:hover{letter-spacing:.02em}
+.course-link{transition:padding .25s ease,background .25s ease}
+.course-link:hover{padding-left:10px;background:linear-gradient(90deg,#c8f36b0b,transparent 75%)}
+.skill-tabs button{transition:color .2s ease,padding-left .2s ease}
+.skill-tabs button:hover{padding-left:12px}
+.skill-tabs button:after{transition:transform .25s ease}
+.skill-tabs button:hover:after{transform:translate(3px,-3px)}
+.skill-chips span{transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.skill-chips span:hover{transform:translateY(-3px);border-color:var(--accent);background:#c8f36b12}
+.js .explorer-card{animation:portfolio-rise-in .55s both cubic-bezier(.2,.7,.2,1)}
+.js .explorer-card:nth-child(2){animation-delay:.06s}
+.js .explorer-card:nth-child(3){animation-delay:.12s}
+.js .explorer-card:nth-child(4){animation-delay:.18s}
+.js .explorer-card:nth-child(5){animation-delay:.24s}
+.js .explorer-card:nth-child(6){animation-delay:.30s}
+.explorer-card{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s ease,box-shadow .3s ease}
+.explorer-art:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 15%,#ffffff0c 48%,transparent 75%);transform:translateX(-110%);transition:transform .65s ease}
+.explorer-card:hover .explorer-art:before{transform:translateX(110%)}
+.explorer-art strong{transition:transform .35s ease}
+.explorer-card:hover .explorer-art strong{transform:scale(1.055)}
+.explorer-filters button,.saved-filter,.explorer-sort select,.save-project,.explorer-card-actions button,.explorer-card-actions a{transition:color .2s ease,background .2s ease,border-color .2s ease,transform .2s ease}
+.explorer-card-actions button:hover,.explorer-card-actions a:hover{transform:translateX(3px)}
+.explorer-dialog-backdrop{animation:portfolio-backdrop-in .2s ease both}
+.explorer-dialog{animation:portfolio-dialog-in .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes portfolio-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes portfolio-dialog-in{from{opacity:0;transform:translateY(18px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+#progress{transition:width .08s linear}
+@media(prefers-reduced-motion:reduce){
+  .hero h1 span{animation:none}
+  .js .explorer-card{animation:none}
+  .explorer-dialog-backdrop,.explorer-dialog{animation:none}
+  .nav a,.brand-mark,.portrait-box,.ticker span,.fact,.button,.text-link,.course-link,.skill-tabs button,.skill-chips span,.explorer-card,.explorer-art:before,.explorer-art strong,.explorer-filters button,.saved-filter,.explorer-sort select,.save-project,.explorer-card-actions button,.explorer-card-actions a{transition:none}
+}
