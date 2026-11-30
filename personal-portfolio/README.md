@@ -1,0 +1,24 @@
+# Personal Portfolio — Abinash Lamichhane
+
+A standalone personal portfolio website built with HTML, CSS and JavaScript.
+
+## Features
+- Responsive layout for desktop, tablet and mobile
+- Animated hero artwork and floating elements
+- Scroll progress indicator and section-aware navigation
+- Scroll reveal transitions using Intersection Observer
+- Interactive project filters
+- Keyboard-friendly navigation and reduced-motion support
+- No build tools or framework installation required
+
+## Run locally
+Open `index.html` in a browser.
+
+## Publish with GitHub Pages
+1. Open the repository settings.
+2. Go to **Pages**.
+3. Select **Deploy from a branch**.
+4. Choose the `main` branch and `/ (root)`.
+5. Save and wait for GitHub Pages to publish.
+
+The portfolio is in the `personal-portfolio/` folder of the WebClass repository and is separate from the existing Week 10 course portfolio.
