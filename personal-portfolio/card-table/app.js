@@ -105,28 +105,33 @@ function dhValue(c){return c.rank==="A"?1:["J","Q","K"].includes(c.rank)?10:Numb
 function dhTotal(hand){return hand.reduce((s,c)=>s+dhValue(c),0);}
 function newDhumbal(){
   const d=deck(),hands=Array.from({length:4},()=>d.splice(0,5)),discard=[d.pop()];
-  return {hands,stock:d,discard,turn:0,phase:"draw",selected:[],drawn:null,round:1,totals:[0,0,0,0],message:"Keep your hand total low. Draw one card, then throw one card or a set of the same rank."};
+  return {hands,stock:d,discard,turn:0,phase:"draw",selected:[],drawn:null,throws:0,round:1,totals:[0,0,0,0],message:"Keep your hand total low. Draw one card, then throw one card or a set of the same rank."};
 }
-function dhResolve(g,caller){
-  const totals=g.hands.map(dhTotal),others=totals.map((v,i)=>i).filter(i=>i!==caller),caught=others.some(i=>totals[i]<=totals[caller]);
+function dhResolve(g,caller=null){
+  const totals=g.hands.map(dhTotal),others=totals.map((v,i)=>i).filter(i=>i!==caller),caught=caller!==null&&others.some(i=>totals[i]<=totals[caller]);
   let winner=caller;
-  if(caught)winner=others.reduce((best,i)=>totals[i]<totals[best]?i:best,others[0]);
-  return {...g,phase:"done",caller,caught,winner,finalTotals:totals,message:caught?NAMES[caller]+" was caught! "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
+  if(caller===null)winner=totals.indexOf(Math.min(...totals));
+  else if(caught)winner=others.reduce((best,i)=>totals[i]<totals[best]?i:best,others[0]);
+  return {...g,phase:"done",caller,caught,winner,finalTotals:totals,message:caller===null?"The draw pile ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught! "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
 }
 function validDiscard(cards){return cards.length>0&&(cards.length===1||cards.every(c=>c.rank===cards[0].rank));}
 function dhBotTurn(g,p){
   let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],selected:[]};
   if(dhTotal(x.hands[p])<=4)return dhResolve(x,p);
   let drawn;const tookPile=Boolean(x.discard.length&&dhValue(x.discard[x.discard.length-1])<=5&&Math.random()<.7);
-  if(tookPile)drawn=x.discard.pop();else drawn=x.stock.pop();
-  if(!drawn){x.phase="done";return dhResolve(x,p);}
+  if(tookPile)drawn=x.discard.pop();
+  else {
+    if(!x.stock.length&&x.discard.length>1){const top=x.discard.pop();x.stock=x.discard.splice(0);for(let i=x.stock.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x.stock[i],x.stock[j]]=[x.stock[j],x.stock[i]];}x.discard=[top];}
+    drawn=x.stock.pop();
+  }
+  if(!drawn)return dhResolve(x,null);
   x.hands[p].push(drawn);
   const groups={};x.hands[p].forEach(c=>(groups[c.rank]??=[]).push(c));
   const pairs=Object.values(groups).filter(a=>a.length>=2&&(!tookPile||!a.some(c=>c.id===drawn.id))).sort((a,b)=>b.reduce((s,c)=>s+dhValue(c),0)-a.reduce((s,c)=>s+dhValue(c),0));
   let discardSet=pairs[0]||[x.hands[p].reduce((a,b)=>dhValue(a)>dhValue(b)?a:b)];
   if(discardSet.length===1&&discardSet[0].id===drawn.id&&x.hands[p].length>1){discardSet=[x.hands[p].filter(c=>c.id!==drawn.id).reduce((a,b)=>dhValue(a)>dhValue(b)?a:b)];}
   const ids=new Set(discardSet.map(c=>c.id));x.hands[p]=x.hands[p].filter(c=>!ids.has(c.id));discardSet.forEach(c=>x.discard.push(c));
-  x.turn=(p+1)%4;return x;
+  x.throws=(x.throws||0)+1;if(x.throws>=200)return dhResolve(x,null);x.turn=(p+1)%4;return x;
 }
 function dhBots(g){
   let x=g,guard=0;
@@ -138,8 +143,12 @@ function dhDraw(g,fromPile){
   if(g.phase!=="draw"||g.turn!==0)return g;
   let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],phase:"discard",selected:[]};
   let card;
-  if(fromPile&&x.discard.length)card=x.discard.pop();else card=x.stock.pop();
-  if(!card){x.message="The draw pile is empty. Start a new round.";return {...x,phase:"done"};}
+  if(fromPile&&x.discard.length)card=x.discard.pop();
+  else {
+    if(!x.stock.length&&x.discard.length>1){const top=x.discard.pop();x.stock=x.discard.splice(0);for(let i=x.stock.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x.stock[i],x.stock[j]]=[x.stock[j],x.stock[i]];}x.discard=[top];}
+    card=x.stock.pop();
+  }
+  if(!card)return dhResolve(x,null);
   x.hands[0].push(card);x.drawn=fromPile?card.id:null;
   x.message="Choose one card, or select a matching-rank set, then press Throw cards.";
   return x;
@@ -149,7 +158,8 @@ function dhThrow(g){
   const cards=g.hands[0].filter(c=>g.selected.includes(c.id));
   if(!validDiscard(cards))return {...g,message:"You can throw one card or multiple cards of the same rank."};
   if(g.drawn&&g.selected.includes(g.drawn))return {...g,message:"You cannot throw away the card you just picked up from the discard pile. Choose another card."};
-  let x={...g,hands:g.hands.map((a,i)=>i===0?a.filter(c=>!g.selected.includes(c.id)):[...a]),discard:[...g.discard,...cards],selected:[],drawn:null,phase:"draw",turn:1};
+  let x={...g,hands:g.hands.map((a,i)=>i===0?a.filter(c=>!g.selected.includes(c.id)):[...a]),discard:[...g.discard,...cards],selected:[],drawn:null,phase:"draw",turn:1,throws:(g.throws||0)+1};
+  if(x.throws>=200)return dhResolve(x,null);
   x.message="Your turn is over. The other players are taking their turns…";
   return dhBots(x);
 }
