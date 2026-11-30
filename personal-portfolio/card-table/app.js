@@ -110,9 +110,9 @@ function teenAct(g,action){
 }
 function dhValue(c){return c.rank==="A"?1:["J","Q","K"].includes(c.rank)?10:Number(c.rank);}
 function dhTotal(hand){return hand.reduce((s,c)=>s+dhValue(c),0);}
-function newDhumbal(){
+function newDhumbal(totals=[0,0,0,0],round=1){
   const d=deck(),hands=Array.from({length:4},()=>d.splice(0,5)),discard=[d.pop()];
-  return {hands,stock:d,discard,turn:0,phase:"draw",selected:[],drawn:null,drawSource:null,throws:0,round:1,totals:[0,0,0,0],history:[],lastAction:null,message:"Your turn. Call Dhumbal before drawing if your total is 5 or less; otherwise draw one card."};
+  return {hands,stock:d,discard,turn:0,phase:"draw",selected:[],drawn:null,drawSource:null,throws:0,round,totals:[...totals],history:[],lastAction:null,message:"Your turn. Call Dhumbal before drawing if your total is 5 or less; otherwise draw one card."};
 }
 function dhResolve(g,caller=null){
   const totals=g.hands.map(dhTotal),others=totals.map((v,i)=>i).filter(i=>i!==caller),caught=caller!==null&&others.some(i=>totals[i]<=totals[caller]);
@@ -140,7 +140,11 @@ function dhResolve(g,caller=null){
   let winner=caller;
   if(caller===null)winner=totals.indexOf(Math.min(...totals));
   else if(caught)winner=others.reduce((best,i)=>totals[i]<totals[best]?i:best,others[0]);
-  return {...g,phase:"done",caller,caught,winner,finalTotals:totals,message:caller===null?"The stock ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught! "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
+  const charges=totals.map((v,i)=>i===winner?0:(caught&&i===caller?25:v));
+  const collected=charges.reduce((a,b)=>a+b,0);
+  const roundPoints=charges.map((v,i)=>i===winner?collected:-v);
+  const matchTotals=(g.totals||[0,0,0,0]).map((v,i)=>v+roundPoints[i]);
+  return {...g,phase:"done",caller,caught,winner,finalTotals:totals,charges,roundPoints,matchTotals,message:caller===null?"The stock ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught and takes a 25-point penalty. "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
 }
 function dhCall(g,p=0){return dhResolve(g,p);}
 function dhStartTurn(g,p){
@@ -225,7 +229,7 @@ function App(){
   function startTeen(){setTeen(newTeen());setMode("teen");}
   function startDh(){setDh(newDhumbal());setMode("dh");}
   function nextCall(){setCall(freshCall(call.totals,call.round+1));}
-  function nextDh(){setDh(newDhumbal());}
+  function nextDh(){setDh(newDhumbal(dh.matchTotals||dh.totals,dh.round+1));}
   const top=h("header",{className:"topbar"},h("a",{href:"../index.html#projects",className:"back"},"← Portfolio"),h("div",{className:"brand"},"✦ CARD TABLE"),h("button",{className:"help-toggle",onClick:()=>setHelp(v=>!v)},help?"Close guide":"How to play"));
   const home=()=>h("main",{className:"shell"},h("section",{className:"welcome"},
     h("p",{className:"eyebrow"},"THREE CLASSIC GAMES · ONE TABLE"),
