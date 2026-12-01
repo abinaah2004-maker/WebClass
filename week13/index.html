@@ -20,6 +20,66 @@
 .footer{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;color:var(--muted);font-size:11px}
 @media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:42px}.lab-layout{grid-template-columns:1fr}.lab-nav{position:static;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.exercise-group{margin:0}.profile-grid,.registration-layout,.checkin-hero{grid-template-columns:1fr}}@media(max-width:540px){main{width:calc(100% - 22px);padding-top:12px}.top{align-items:flex-start;flex-direction:column}.hero h1{font-size:54px}.hero{padding:38px 5px 28px}.lab-intro{display:block}.exercise-workspace>.card{padding:15px}.checkin-actions button{width:100%}.note{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Desktop-first layout: the main review experience is designed for laptop screens. */
+@media(min-width:801px){
+  main{width:min(1440px,calc(100% - 72px));padding:30px 0 76px}
+  .top{padding:15px 22px;border-radius:18px}
+  .brand{font-size:12px}
+  .top nav{gap:12px;font-size:13px}
+  .top nav a{padding:8px 13px}
+  .hero{grid-template-columns:minmax(0,1fr) 360px;gap:clamp(42px,6vw,92px);padding:78px 22px 54px;min-height:390px}
+  h1{font-size:clamp(76px,7vw,108px)}
+  .hero p{font-size:16px;line-height:1.8;max-width:760px}
+  .note{padding:30px;border-radius:25px}
+  .note h2{font-size:30px}
+  .note p{font-size:14px;line-height:1.7}
+  .lab-intro{margin:14px 0 22px;padding:0 8px}
+  .lab-intro h2{font-size:36px}
+  .lab-intro p{font-size:14px}
+  .checkin-hero{grid-template-columns:minmax(0,1.5fr) minmax(340px,.8fr);gap:34px;margin:18px 0 30px;padding:34px 38px;border-radius:26px}
+  .checkin-hero h2{font-size:42px}
+  .checkin-hero p{font-size:14px;line-height:1.75;max-width:700px}
+  .checkin-status{padding:22px 24px;border-radius:19px}
+  .checkin-status h3{font-size:19px}
+  .checkin-status li{font-size:13px;padding:10px 0}
+  .checkin-actions{gap:11px;margin-top:20px}
+  .lab-layout{grid-template-columns:280px minmax(0,1fr);gap:26px}
+  .lab-nav{top:22px;padding:24px;border-radius:20px}
+  .exercise-group{margin-bottom:23px}
+  .exercise-group h2{font-size:11px;margin-bottom:10px}
+  .exercise-group ul{gap:7px}
+  .exercise-group a{font-size:13px;padding:11px 13px;border-radius:11px}
+  .exercise-workspace>.card{min-height:590px;padding:32px 36px;border-radius:21px}
+  .exercise-workspace h2{font-size:36px;margin-bottom:22px}
+  .exercise-workspace h3{font-size:22px}
+  .field{font-size:13px;gap:8px;margin:17px 0}
+  input:not([type=checkbox],[type=radio],[type=file]),textarea,select{padding:13px 15px;border-radius:11px}
+  textarea{min-height:130px}
+  .choices{gap:10px}
+  .choices label{font-size:13px;padding:10px 15px}
+  .status,.preview{padding:14px 17px;font-size:14px}
+  .profile-grid,.registration-layout{grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:34px}
+  .campus-pass{padding:24px;border-radius:20px;min-height:245px}
+  .pass-identity{margin:30px 0}
+  .pass-identity strong{font-size:21px}
+  .pass-monogram{width:58px}
+  .profile-studio{gap:16px}
+  .profile-card-shell,.profile-checks{padding:22px;border-radius:19px}
+  .profile-card-shell h3{font-size:24px}
+  .profile-monogram{width:70px;border-radius:20px;font-size:26px}
+  .profile-chip-list span{font-size:12px;padding:6px 12px}
+  .profile-checks li{font-size:13px;padding:6px 0}
+  .footer{margin-top:42px;padding-top:22px;font-size:12px}
+}
+@media(min-width:801px) and (max-width:1120px){
+  main{width:calc(100% - 48px)}
+  .hero{grid-template-columns:minmax(0,1fr) 310px;gap:34px;padding-left:10px;padding-right:10px}
+  .lab-layout{grid-template-columns:240px minmax(0,1fr);gap:18px}
+  .exercise-workspace>.card{padding:26px;min-height:540px}
+  .profile-grid,.registration-layout{grid-template-columns:minmax(0,1fr) minmax(270px,.9fr);gap:22px}
+}
+
 </style>
 <script defer crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script defer crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
