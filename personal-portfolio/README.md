@@ -22,4 +22,4 @@ Open `index.html` in a browser.
 4. Choose the `main` branch and `/ (root)`.
 5. Save and wait for GitHub Pages to publish.
 
-The portfolio is in the `personal-portfolio/` folder of the WebClass repository and is separate from the existing Week 10 course portfolio.
+This is an independent personal portfolio. Its project gallery highlights personal game projects and learning experiments, not weekly coursework.
