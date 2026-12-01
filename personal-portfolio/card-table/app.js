@@ -149,7 +149,7 @@ function dhValue(c){return c.rank==="A"?1:["J","Q","K"].includes(c.rank)?10:Numb
 function dhTotal(hand){return hand.reduce((s,c)=>s+dhValue(c),0);}
 function newDhumbal(totals=[0,0,0,0],round=1){
   const d=deck(),hands=Array.from({length:4},()=>d.splice(0,5)),discard=[d.pop()];
-  return {hands,stock:d,discard,turn:0,phase:"draw",selected:[],drawn:null,drawSource:null,throws:0,round,totals:[...totals],history:[],lastAction:null,message:"Your turn. Call Dhumbal before drawing if your total is 5 or less; otherwise draw one card."};
+  return {hands,stock:d,discard,turn:0,phase:"throw",selected:[],drawn:null,drawSource:null,pairThrown:[false,false,false,false],throws:0,round,totals:[...totals],history:[],lastAction:null,message:"Your turn: throw first. After throwing, pick one card. You need to have thrown a pair to pick from the discard pile."};
 }
 function dhRank(c){return c.rank==="A"?1:RANKS.indexOf(c.rank)+2;}
 function dhIsRun(cards){
@@ -174,21 +174,16 @@ function dhResolve(g,caller=null,finisher=null,finalCards=[]){
   let winner=finisher!==null?finisher:caller;
   if(finisher===null&&caller===null)winner=totals.indexOf(Math.min(...totals));
   else if(caught)winner=others.reduce((best,i)=>totals[i]<totals[best]?i:best,others[0]);
-  // Low-score scoring: winner adds 0; others add their hand value.
-  // A caught caller adds the 25-point penalty instead of their hand value.
   const charges=totals.map((v,i)=>i===winner?0:(caught&&i===caller?25:v));
-  const roundPoints=[...charges];
-  const matchTotals=(g.totals||[0,0,0,0]).map((v,i)=>v+roundPoints[i]);
-  return {...g,phase:"done",caller,caught,winner,finisher,finalCards:[...finalCards],finalTotals:totals,charges,roundPoints,matchTotals,message:finisher!==null?NAMES[finisher]+" finished with a remaining hand worth "+totals[finisher]+" points (5 or less) — winner of this round!":caller===null?"The stock ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught and takes a 25-point penalty. "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
+  const roundPoints=[...charges],matchTotals=(g.totals||[0,0,0,0]).map((v,i)=>v+roundPoints[i]);
+  return {...g,phase:"done",caller,caught,winner,finisher,finalCards:[...finalCards],finalTotals:totals,charges,roundPoints,matchTotals,message:finisher!==null?NAMES[finisher]+" finished after throwing; remaining hand: "+totals[finisher]+" points.":caller===null?"The stock ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught and takes a 25-point penalty. "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
 }
 function dhCall(g,p=0){
   if(!g.hands[p].length||dhTotal(g.hands[p])>5)return {...g,message:"You can finish only with at least one card remaining and a hand total of 5 or less."};
   return dhResolve(g,p);
 }
 function dhStartTurn(g,p){
-  const x={...g,turn:p,phase:"draw",selected:[],drawn:null,drawSource:null};
-  if(p!==0&&x.hands[p].length>0&&dhTotal(x.hands[p])<=5)return dhResolve(x,p);
-  return x;
+  return {...g,turn:p,phase:"throw",selected:[],drawn:null,drawSource:null};
 }
 function dhTakeStock(x){
   if(!x.stock.length&&x.discard.length>1){
@@ -211,69 +206,73 @@ function dhWouldImprove(hand,card){
   return false;
 }
 function dhBotTurn(g,p){
-  let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],selected:[],history:[...(g.history||[])]};
+  let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],pairThrown:[...(g.pairThrown||[false,false,false,false])],selected:[],history:[...(g.history||[])]};
   if(x.hands[p].length>0&&dhTotal(x.hands[p])<=5)return dhResolve(x,p);
-  const top=x.discard[x.discard.length-1];const takeDiscard=!!top&&((dhWouldImprove(x.hands[p],top)&&dhValue(top)<=10)||dhValue(top)<=3)&&Math.random()<.82;
+  const hand=x.hands[p],groups={};hand.forEach(card=>(groups[card.rank]??=[]).push(card));
+  const pairs=Object.values(groups).filter(a=>a.length>=2);
+  const candidates=[];
+  for(const cards of hand)candidates.push([cards]);
+  pairs.forEach(group=>candidates.push(group.slice(0,2)));
+  for(const suit of SUITS){
+    const suited=hand.filter(card=>card.suit===suit).sort((a,b)=>dhRank(a)-dhRank(b));
+    for(let i=0;i<suited.length;i++)for(let j=i+2;j<suited.length;j++){
+      const run=suited.slice(i,j+1);if(dhIsRun(run))candidates.push(run);
+    }
+  }
+  const thrown=candidates.sort((a,b)=>{
+    const pairBias=(dhGroupType(b)==="Pair"?1:0)-(dhGroupType(a)==="Pair"?1:0);
+    return pairBias||b.reduce((sum,card)=>sum+dhValue(card),0)-a.reduce((sum,card)=>sum+dhValue(card),0);
+  })[0]||[hand[0]];
+  const type=dhGroupType(thrown),ids=new Set(thrown.map(card=>card.id));
+  x.hands[p]=hand.filter(card=>!ids.has(card.id));
+  if(type==="Pair")x.pairThrown[p]=true;
+  x.discard.push(...thrown);x.throws=(x.throws||0)+1;
+  x.lastAction={player:p,draw:null,drawn:null,thrown,type};
+  x.history.push(x.lastAction);
+  x.message=NAMES[p]+" threw "+thrown.map(cardText).join(", ")+".";
+  if(x.hands[p].length>0&&dhTotal(x.hands[p])<=5)return dhResolve(x,null,p,thrown);
+  const top=x.discard[x.discard.length-1],takeDiscard=!!x.pairThrown[p]&&!!top&&dhWouldImprove(x.hands[p],top)&&Math.random()<.7;
   const drawn=takeDiscard?x.discard.pop():dhTakeStock(x);
   if(!drawn)return dhResolve(x,null);
   x.hands[p].push(drawn);
-  const candidates=[];
-  const hand=x.hands[p];
-  for(const c of hand)candidates.push([c]);
-  const groups={};hand.forEach(c=>(groups[c.rank]??=[]).push(c));
-  Object.values(groups).filter(a=>a.length>=2).forEach(a=>{for(let n=2;n<=a.length;n++)candidates.push(a.slice(0,n));});
-  for(const suit of SUITS){
-    const suited=hand.filter(c=>c.suit===suit).sort((a,b)=>dhRank(a)-dhRank(b));
-    for(let i=0;i<suited.length;i++)for(let j=i+2;j<suited.length;j++){
-      const seq=suited.slice(i,j+1);
-      if(dhIsRun(seq))candidates.push(seq);
-    }
-  }
-  const usable=candidates.filter(a=>!(takeDiscard&&a.some(c=>c.id===drawn.id)));
-  const groupsOnly=usable.filter(a=>a.length>1);
-  let thrown;
-  if(groupsOnly.length)thrown=groupsOnly.sort((a,b)=>b.reduce((v,c)=>v+dhValue(c),0)-a.reduce((v,c)=>v+dhValue(c),0))[0];
-  else thrown=[hand.filter(c=>!(takeDiscard&&c.id===drawn.id)).sort((a,b)=>dhValue(b)-dhValue(a))[0]||drawn];
-  const type=dhGroupType(thrown),ids=new Set(thrown.map(c=>c.id));
-  x.hands[p]=x.hands[p].filter(c=>!ids.has(c.id));
-  x.discard.push(...thrown);
-  x.throws=(x.throws||0)+1;
-  x.lastAction={player:p,draw:takeDiscard?"discard":"stock",drawn:takeDiscard?drawn:null,thrown,type};
-  x.history.push({player:p,draw:takeDiscard?"discard":"stock",drawn:takeDiscard?drawn:null,thrown,type});
-  x.message=NAMES[p]+(takeDiscard?" picked up "+cardText(drawn)+" from the discard pile. ":" drew from the stock. ")+ "and threw "+thrown.map(cardText).join(", ")+".";
-  if(x.hands[p].length>0&&dhTotal(x.hands[p])<=5)return dhResolve(x,null,p,thrown);
+  x.lastAction={...x.lastAction,draw:takeDiscard?"discard":"stock",drawn:takeDiscard?drawn:null};
+  x.history[x.history.length-1]=x.lastAction;
+  x.message+=" "+(takeDiscard?"Picked "+cardText(drawn)+" from the discard pile.":"Picked one card from the deck.");
   if(x.throws>=200)return dhResolve(x,null);
-  const next=(p+1)%4;
-  return dhStartTurn(x,next);
+  return dhStartTurn(x,(p+1)%4);
 }
 function dhBots(g){
-  if(g.phase!=="draw"||g.turn===0)return g;
+  if(g.phase!=="throw"||g.turn===0)return g;
   return dhBotTurn(g,g.turn);
 }
 function dhDraw(g,fromPile){
-  if(g.phase!=="draw"||g.turn!==0)return g;
-  let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],phase:"discard",selected:[],history:[...(g.history||[])]};
+  if(g.phase!=="pick"||g.turn!==0)return g;
+  if(fromPile&&!g.pairThrown[0])return {...g,message:"You must throw a pair before you can pick a card from the discard pile. Pick from the deck instead."};
+  let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],history:[...(g.history||[])]};
   let card;
   if(fromPile&&x.discard.length){card=x.discard.pop();x.drawSource="discard";}
   else{card=dhTakeStock(x);x.drawSource="stock";}
   if(!card)return dhResolve(x,null);
   x.hands[0].push(card);x.drawn=card.id;
-  x.lastAction={player:0,draw:x.drawSource,drawn:x.drawSource==="discard"?card:null,thrown:[],type:"Draw"};
-  x.message="You drew "+(x.drawSource==="discard"?cardText(card)+" from the discard pile":"one hidden card from the stock")+". Select a single card, a same-rank set, or a suited run of 3+ cards to throw.";
-  return x;
-}
-function dhThrow(g){
-  if(g.phase!=="discard"||!g.selected.length)return g;
-  const cards=g.hands[0].filter(c=>g.selected.includes(c.id)),type=dhGroupType(cards);
-  if(!type)return {...g,message:"That combination is not valid. Throw one card, a same-rank set, or 3+ consecutive cards of the same suit."};
-  if(g.drawSource==="discard"&&g.selected.includes(g.drawn))return {...g,message:"You cannot take a card from the discard pile and throw that same card back in the same turn."};
-  let x={...g,hands:g.hands.map((a,i)=>i===0?a.filter(c=>!g.selected.includes(c.id)):[...a]),discard:[...g.discard,...cards],selected:[],drawn:null,drawSource:null,phase:"draw",throws:(g.throws||0)+1,history:[...(g.history||[])]};
-  x.lastAction={player:0,draw:g.drawSource,drawn:g.drawSource==="discard"?g.hands[0].find(c=>c.id===g.drawn):null,thrown:cards,type};
-  x.history.push(x.lastAction);
-  x.message="You threw a "+type.toLowerCase()+": "+cards.map(cardText).join(", ")+".";
-  // Do not reveal automatically: the human player chooses when to press Finish.
+  if(x.history.length){
+    const last=x.history[x.history.length-1];
+    if(last.player===0){last.draw=x.drawSource;last.drawn=x.drawSource==="discard"?card:null;}
+  }
+  x.lastAction={...(x.lastAction||{}),player:0,draw:x.drawSource,drawn:x.drawSource==="discard"?card:null};
+  x.message="You picked "+(x.drawSource==="discard"?cardText(card)+" from the discard pile.":"one hidden card from the deck.")+" Your turn is complete.";
   if(x.throws>=200)return dhResolve(x,null);
   return dhStartTurn(x,1);
+}
+function dhThrow(g){
+  if(g.phase!=="throw"||!g.selected.length)return g;
+  const cards=g.hands[0].filter(card=>g.selected.includes(card.id)),type=dhGroupType(cards);
+  if(!type)return {...g,message:"Invalid throw. Play one card, a same-rank pair/set, or a suited run of 3+ cards."};
+  let x={...g,hands:g.hands.map((hand,i)=>i===0?hand.filter(card=>!g.selected.includes(card.id)):[...hand]),discard:[...g.discard,...cards],selected:[],drawn:null,drawSource:null,phase:"pick",throws:(g.throws||0)+1,history:[...(g.history||[])]};
+  if(type==="Pair")x.pairThrown=[...(g.pairThrown||[false,false,false,false])].map((v,i)=>i===0?true:v);
+  x.lastAction={player:0,draw:null,drawn:null,thrown:cards,type};
+  x.history.push(x.lastAction);
+  x.message="You threw "+type.toLowerCase()+": "+cards.map(cardText).join(", ")+". Now pick one card. Discard-pile picks require a pair thrown earlier.";
+  return x;
 }
 function App(){
   const [mode,setMode]=React.useState("home"),[call,setCall]=React.useState(null),[teen,setTeen]=React.useState(null),[dh,setDh]=React.useState(null),[bid,setBid]=React.useState(3),[help,setHelp]=React.useState(false);
