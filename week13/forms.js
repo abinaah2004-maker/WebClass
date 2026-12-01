@@ -19,7 +19,7 @@
       const { name, type, checked, value } = target;
       setValues(previous => ({ ...previous, [name]: type === 'checkbox' ? checked : value }));
     }
-    return [values, change, () => setValues(initial)];
+    return [values, change, () => setValues(initial), setValues];
   }
 
   function Field({ label, name, value, onChange, error, type = 'text', options, ...attributes }) {
@@ -55,7 +55,7 @@
     const [value, setValue] = useState('');
     return h(React.Fragment, null,
       h(Field, { label: 'Text to count', name: 'text', type: 'textarea', value, maxLength: 200,
-        disabled: value.length === 200, onChange: event => setValue(event.target.value) }),
+        onChange: event => setValue(event.target.value) }),
       h('progress', { max: 200, value: value.length, 'aria-label': 'Character limit' }),
       h(Status, null, value.length + ' / 200' + (value.length === 200 ? ' · Limit reached' : '')),
       h('button', { type: 'button', onClick: () => setValue(''), disabled: !value }, 'Clear text'));
