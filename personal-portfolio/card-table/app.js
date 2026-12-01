@@ -33,7 +33,30 @@ function callWinner(trick){
   for(const p of trick.slice(1)){const a=p.card,b=best.card;const beats=(a.suit==="♠"&&b.suit!=="♠")||(a.suit===b.suit&&value(a.rank)>value(b.rank));if(beats)best=p;}
   return best.player;
 }
-function legalCall(hand,trick){if(!trick.length)return hand;const suit=trick[0].card.suit;const follow=hand.filter(c=>c.suit===suit);if(follow.length)return follow;const trumps=trick.filter(p=>p.card.suit==="♠").map(p=>value(p.card.rank));const highest=trumps.length?Math.max(...trumps):0;const spades=hand.filter(c=>c.suit==="♠");const winningSpades=spades.filter(c=>value(c.rank)>highest);return winningSpades.length?winningSpades:hand;}
+function legalCall(hand,trick){
+  if(!trick.length)return hand;
+  const leadSuit=trick[0].card.suit;
+  const following=hand.filter(c=>c.suit===leadSuit);
+  const spadesPlayed=trick.filter(p=>p.card.suit==="♠").map(p=>value(p.card.rank));
+  const highestSpade=spadesPlayed.length?Math.max(...spadesPlayed):0;
+  const highestLead= Math.max(...trick.filter(p=>p.card.suit===leadSuit).map(p=>value(p.card.rank)));
+  if(following.length){
+    // Follow suit. If the trick has not been trumped, beat the best lead-suit card when possible.
+    if(leadSuit==="♠"||!spadesPlayed.length){
+      const winners=following.filter(c=>value(c.rank)>highestLead);
+      if(winners.length)return winners;
+    }
+    return following;
+  }
+  const spades=hand.filter(c=>c.suit==="♠");
+  if(!spades.length)return hand;
+  // When void in the led suit, trump. If a spade is already winning, overtrump when possible.
+  if(highestSpade){
+    const overtrumps=spades.filter(c=>value(c.rank)>highestSpade);
+    if(overtrumps.length)return overtrumps;
+  }
+  return spadesPlayed.length?hand:spades;
+}
 function callAddCard(g,p,card){
   const x={...g,hands:g.hands.map((a,i)=>i===p?a.filter(c=>c.id!==card.id):[...a]),trick:[...g.trick,{player:p,card}],won:[...g.won],totals:[...g.totals]};
   x.lastPlayed=p;
@@ -302,7 +325,7 @@ function App(){
         h("p",{className:"notice",role:"status"},call.message),
         bidding?h("div",{className:"bid-box call-bid-box"},
           h("p",null,"Look at your cards first. How many tricks do you think you can win?"),
-          h("div",{className:"bid-controls"},h("input",{type:"range",min:1,max:13,value:bid,onChange:e=>setBid(Number(e.target.value))}),h("strong",null,bid)),
+          h("div",{className:"bid-controls"},h("input",{type:"range",min:1,max:8,value:Math.min(8,bid),onChange:e=>setBid(Number(e.target.value))}),h("strong",null,bid)),
           h("button",{className:"action primary",onClick:()=>setCall({...call,bids:[bid,...call.bids.slice(1)],phase:"play",current:0,message:"Your bid is "+bid+". You lead the first trick — choose a card."})},"Confirm bid · "+bid)
         ):null,
         h("div",{className:"players call-players"},call.hands.map((hand,i)=>h("div",{className:"player-seat"+(i===0?" you":"")+(call.current===i&&call.phase==="play"?" active":"") ,key:i},h("b",null,NAMES[i]),h("small",null,"BID "+call.bids[i]+" · WON "+call.won[i]),h("small",null,hand.length+" cards left"),h("small",null,call.current===i&&call.phase==="play"?"YOUR TURN":i===0?"YOUR SEAT":"IN THE HAND"),i===0?null:h("div",{className:"back-row"},Array.from({length:Math.min(hand.length,7)},(_,j)=>h(Card,{key:j,card:hand[j],hidden:true,small:true})))))),
