@@ -1,45 +1,44 @@
 (() => {
   "use strict";
   const h = React.createElement;
+  const gameLink = "card-table/";
 
   const projects = [
     {
-      number: "01", category: "interactive", type: "COLLABORATIVE GAME", year: "2026",
-      title: "Memory Match",
-      description: "A browser-based matching game with multiple play modes, timed challenges and hints, developed as a team project.",
-      technologies: ["JavaScript", "Game UI"],
-      link: "https://github.com/abinaah2004-maker/WebClass/tree/main/teamproject",
-      linkText: "View source ↗", visual: "visual-memory",
-      artwork: h("div", {className:"memory-symbols"}, ["✳","◈","✦","◉"].map((symbol,i)=>h("b",{key:i},symbol))),
-      caption: "MATCH / THINK / WIN"
+      number: "01", category: "games", type: "TRICK-TAKING CARD GAME", year: "2026",
+      title: "Call Break",
+      description: "A four-player card game against bots. Check your hand, place a bid, then play tricks in turn and try to meet your target.",
+      technologies: ["React", "Game Logic", "Card AI"],
+      link: gameLink, linkText: "Play Call Break ↗", visual: "visual-cards",
+      artwork: h("div",{className:"cards-art call-break-art"},h("i"),h("i"),h("i"),h("b",null,"♠")),
+      caption: "BID / PLAY / WIN"
     },
     {
-      number: "02", category: "learning", type: "PERSONAL CONCEPT", year: "IN PROGRESS",
+      number: "02", category: "games", type: "BLUFFING CARD GAME", year: "2026",
+      title: "Teen Patti",
+      description: "Play a classic three-card showdown with bot opponents. Choose when to play, stay in or fold, then compare hands.",
+      technologies: ["React", "Game Logic", "Animations"],
+      link: gameLink, linkText: "Play Teen Patti ↗", visual: "visual-korean",
+      artwork: h("div",{className:"hangul-art teen-patti-art"},"A",h("span",null,"♠")),
+      caption: "READ / RISK / REVEAL"
+    },
+    {
+      number: "03", category: "games", type: "NEPALI CARD GAME", year: "2026",
+      title: "Dhumbal",
+      description: "A turn-based card game where you draw, throw valid sets and runs, and aim to finish with a hand total of five or less.",
+      technologies: ["React", "Game Rules", "Bot Turns"],
+      link: gameLink, linkText: "Play Dhumbal ↗", visual: "visual-planner",
+      artwork: h("div",{className:"planner-art dhumbal-art"},h("span",null,"LOWEST HAND WINS"),h("strong",null,"Draw."),h("strong",null,"Throw."),h("strong",null,"Finish.")),
+      caption: "THINK / DISCARD / FINISH"
+    },
+    {
+      number: "04", category: "learning", type: "PERSONAL LEARNING APP", year: "IN PROGRESS",
       title: "Learn Korean With Me",
-      description: "A learning-app concept for practising practical Korean through everyday scenarios, vocabulary and interactive lessons.",
-      technologies: ["Learning UI", "React", "JavaScript"],
-      link: "demos/korean/", linkText: "Try lesson ↗", visual: "visual-korean",
-      artwork: h("div",{className:"hangul-art"},"가",h("span",null,"나다")),
+      description: "A practical Korean-learning app concept with everyday scenarios, useful expressions and interactive lessons.",
+      technologies: ["React", "JavaScript", "Learning UI"],
+      link: "demos/korean/", linkText: "Try a lesson ↗", visual: "visual-memory",
+      artwork: h("div",{className:"memory-symbols korean-symbols"},["가","나","다"].map((symbol,i)=>h("b",{key:i},symbol))),
       caption: "LEARN A LITTLE EVERY DAY"
-    },
-    {
-      number: "03", category: "interactive", type: "COURSE PROJECT", year: "2026",
-      title: "Study Planner",
-      description: "A task-planning experience for organising study goals, tracking progress and keeping tasks in one place.",
-      technologies: ["JavaScript", "Local Storage"],
-      link: "https://github.com/abinaah2004-maker/WebClass/tree/main/week10/projects/study-planner",
-      linkText: "View source ↗", visual: "visual-planner",
-      artwork: h("div",{className:"planner-art"},h("span",null,"YOUR NEXT MOVE"),h("strong",null,"Plan."),h("strong",null,"Focus."),h("strong",null,"Grow.")),
-      caption: "MAKE TIME COUNT"
-    },
-    {
-      number: "04", category: "interactive", type: "INTERACTIVE CARD GAME HUB", year: "2026",
-      title: "Card Table",
-      description: "Play Call Break, Teen Patti and Dhumbal against friendly bots, with beginner-friendly rules and animated cards.",
-      technologies: ["React", "JavaScript", "Game Logic"],
-      link: "card-table/", linkText: "Play all 3 games ↗", visual: "visual-cards",
-      artwork: h("div",{className:"cards-art"},h("i"),h("i"),h("i"),h("b",null,"♠ ♥ ♦")),
-      caption: "THREE GAMES · ONE TABLE"
     }
   ];
 
@@ -69,9 +68,9 @@
       [filter]
     );
     const filters = [
-      {id:"all",label:"All work",count:"04"},
-      {id:"interactive",label:"Interactive"},
-      {id:"learning",label:"In progress"}
+      {id:"all",label:"All projects",count:"04"},
+      {id:"games",label:"Games"},
+      {id:"learning",label:"Learning"}
     ];
     return h(React.Fragment,null,
       h("div",{className:"project-toolbar reveal visible"},
