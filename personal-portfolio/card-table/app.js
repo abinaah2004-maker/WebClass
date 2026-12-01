@@ -4,7 +4,35 @@ const RANKS = ["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
 const NAMES = ["You","Maya","Arjun","Sam"];
 const value = r => RANKS.indexOf(r) + 2;
 const cardText = c => c.rank + c.suit;
+
 const red = c => c.suit === "♥" || c.suit === "♦";
+
+/* Original synthesized UI and card sounds; no external audio files needed. */
+let gameAudio=null;
+function playGameSound(kind="tap"){
+  try{
+    const Engine=window.AudioContext||window.webkitAudioContext;if(!Engine)return;
+    if(!gameAudio)gameAudio=new Engine();
+    const ctx=gameAudio;if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+    const now=ctx.currentTime;
+    const notes=kind==="card"?[[420,0,.055],[300,.045,.075]]:
+      kind==="draw"?[[560,0,.07],[760,.055,.09]]:
+      kind==="throw"?[[260,0,.09],[190,.055,.12]]:
+      [[680,0,.035],[510,.025,.045]];
+    notes.forEach(([hz,offset,duration])=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=kind==="tap"?"square":"triangle";
+      osc.frequency.setValueAtTime(hz,now+offset);gain.gain.setValueAtTime(.0001,now+offset);
+      gain.gain.exponentialRampToValueAtTime(kind==="tap"?.035:.075,now+offset+.008);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+offset+duration);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start(now+offset);osc.stop(now+offset+duration+.015);
+    });
+  }catch(e){}
+}
+function actionSound(label){
+  const t=String(label||"").toLowerCase();
+  playGameSound(/throw|discard/.test(t)?"throw":/pick|draw/.test(t)?"draw":"tap");
+}
+
 function deck() {
   const d = SUITS.flatMap(s => RANKS.map(r => ({suit:s,rank:r,id:r+s})));
   for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
@@ -12,11 +40,11 @@ function deck() {
 }
 function Card({card,hidden=false,selected=false,onClick,disabled=false,small=false}) {
   return h("button",{type:"button",className:"playing-card"+(red(card)?" red":"")+(selected?" selected":"")+(small?" small":"")+(hidden?" back":""),
-    onClick,disabled, "data-rank":hidden?"":card.rank, "aria-label":hidden?"Hidden card":cardText(card), title:hidden?"Hidden card":cardText(card)},
+    onClick:onClick?()=>{playGameSound("card");onClick();}:undefined,disabled, "data-rank":hidden?"":card.rank, "aria-label":hidden?"Hidden card":cardText(card), title:hidden?"Hidden card":cardText(card)},
     hidden ? h("span",{className:"card-back-mark"},"✦") : h(React.Fragment,null,h("b",{className:"card-rank"},card.rank),h("span",{className:"card-suit"},card.suit)));
 }
 function Action({children,onClick,kind="primary",disabled=false}) {
-  return h("button",{type:"button",className:"action "+kind,onClick,disabled},children);
+  return h("button",{type:"button",className:"action "+kind,onClick:onClick?()=>{actionSound(children);onClick();}:undefined,disabled},children);
 }
 function estimateCallBid(hand){
   const spades=hand.filter(c=>c.suit==="♠"),aces=hand.filter(c=>c.rank==="A").length;
@@ -328,7 +356,7 @@ function App(){
   function startDh(){dhCelebrated.current=0;setDh(newDhumbal());setMode("dh");}
   function nextCall(){setCall(freshCall(call.totals,call.round+1));}
   function nextDh(){setDh(newDhumbal(dh.matchTotals||dh.totals,dh.round+1));}
-  const top=h("header",{className:"topbar"},h("a",{href:"../index.html#projects",className:"back"},"← Portfolio"),h("div",{className:"brand"},"✦ CARD TABLE"),h("button",{className:"help-toggle",onClick:()=>setHelp(v=>!v)},help?"Close guide":"How to play"));
+  const top=h("header",{className:"topbar"},h("a",{href:"../index.html#projects",className:"back"},"← Portfolio"),h("div",{className:"brand"},"✦ CARD TABLE"),h("button",{className:"help-toggle",onClick:()=>{playGameSound("tap");setHelp(v=>!v);}},help?"Close guide":"How to play"));
   const home=()=>h("main",{className:"shell"},h("section",{className:"welcome"},
     h("p",{className:"eyebrow"},"THREE CLASSIC GAMES · ONE TABLE"),
     h("h1",null,"Pick a game.",h("br"),"Play your way."),
@@ -340,7 +368,7 @@ function App(){
     ),
     h("div",{className:"friendly-note"},h("b",null,"NEW TO THESE GAMES?")," Each table includes a short guide and clear turn instructions. All chips and scores are for practice only.")
   ));
-  function gameTile(symbol,title,desc,meta,onClick,num){return h("button",{className:"game-tile",onClick},h("span",{className:"tile-num"},num),h("span",{className:"tile-suit"},symbol),h("strong",null,title),h("p",null,desc),h("small",null,meta),h("span",{className:"tile-play"},"Play game ↗"));}
+  function gameTile(symbol,title,desc,meta,onClick,num){return h("button",{className:"game-tile",onClick:()=>{playGameSound("tap");onClick();}},h("span",{className:"tile-num"},num),h("span",{className:"tile-suit"},symbol),h("strong",null,title),h("p",null,desc),h("small",null,meta),h("span",{className:"tile-play"},"Play game ↗"));}
   const guide=help?h("aside",{className:"guide-pop"},h("b",null,"Quick guide"),h("p",null,"Call Break: win the number of tricks you bid. Spades beat other suits."),
     h("p",null,"Teen Patti: the strongest three-card hand wins. Blind means you have not looked at your cards."),
     h("p",null,"Dhumbal: lower card totals are better. Draw one, discard one or a same-rank set, and call when your hand is low.")):null;
@@ -352,7 +380,7 @@ function App(){
     const playable=call.phase==="play"&&call.current===0?legalCall(call.hands[0],call.trick):[];
     const handView=h("div",{className:"hand-area call-hand-area"},
       h("h3",null,bidding?"Your 13 cards · study before bidding":"Your hand · choose a card"),
-      h("div",{className:"hand call-hand"},call.hands[0].map(c=>h(Card,{key:c.id,card:c,disabled:!bidding&&!playable.some(x=>x.id===c.id),onClick:bidding?undefined:()=>setCall(callPlay(call,c))})))
+      h("div",{className:"hand call-hand"},call.hands[0].map(c=>h(Card,{key:c.id,card:c,disabled:!bidding&&!playable.some(x=>x.id===c.id),onClick:bidding?undefined:()=>{playGameSound("throw");setCall(callPlay(call,c));}})))
     );
     screen=h("main",{className:"shell game-screen"},header("Call Break","TRICK-TAKING · SPADE TRUMP",()=>setMode("home")),
       h("section",{className:"table-panel call-arena"},
@@ -419,8 +447,8 @@ function App(){
           h("div",{className:"dh-seat-right"},opponentSeats[2]),
           h("div",{className:"dh-felt-centre"},
             h("div",{className:"dh-piles"},
-              h("div",{className:"pile"},h("small",null,"DRAW DECK"),h("button",{className:"deck-stack",disabled:dh.phase!=="pick"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,false))},h("span",null,"✦"),h("b",null,dh.stock.length+" left"))),
-              h("div",{className:"pile"},h("small",null,"DISCARD PILE"),dh.discard.length?h(Card,{card:dh.discard[dh.discard.length-1],small:true,disabled:dh.phase!=="pick"||dh.turn!==0||!dh.pairThrown[0],onClick:()=>setDh(dhDraw(dh,true))}):h("span",null,"Empty"),h("small",null,"TOP CARD"))
+              h("div",{className:"pile"},h("small",null,"DRAW DECK"),h("button",{className:"deck-stack",disabled:dh.phase!=="pick"||dh.turn!==0,onClick:()=>{playGameSound("draw");setDh(dhDraw(dh,false));}},h("span",null,"✦"),h("b",null,dh.stock.length+" left"))),
+              h("div",{className:"pile"},h("small",null,"DISCARD PILE"),dh.discard.length?h(Card,{card:dh.discard[dh.discard.length-1],small:true,disabled:dh.phase!=="pick"||dh.turn!==0||!dh.pairThrown[0],onClick:()=>{playGameSound("draw");setDh(dhDraw(dh,true));}}):h("span",null,"Empty"),h("small",null,"TOP CARD"))
             ),
             dh.phase==="done"?h("div",{className:"dh-table-winner","aria-live":"polite"},h("span",{className:"dh-table-winner-crown"},"♛"),h("small",null,"ROUND WINNER"),h("strong",null,NAMES[dh.winner]),h("span",{className:"dh-table-winner-label"},"VICTORY!")):null,
             action?h("div",{className:"dh-last-action"},h("span",null,"LAST MOVE · "+NAMES[action.player]),action.draw==="discard"&&action.drawn?h("div",{className:"dh-drawn-card"},h("small",null,"PICKED UP"),h(Card,{card:action.drawn,small:true})):null,h("div",{className:"dh-move-cards"},action.thrown.map(c=>h(Card,{key:c.id,card:c,small:true}))),h("small",null,(action.type||"Move")+" · "+action.thrown.length+" card"+(action.thrown.length===1?"":"s")+(action.draw==="discard"&&action.drawn?" · from discard":" · blind draw"))):h("div",{className:"dh-last-action empty"}, "Cards thrown by each player appear here")
@@ -437,7 +465,7 @@ function App(){
             h("div",{className:"dh-action-side dh-action-play"},
               h("b",{className:"dh-action-heading"},"THROW FIRST · THEN PICK"),
               h("div",{className:"dh-action-buttons"},
-                h(Action,{onClick:()=>setDh(dhThrow(dh)),disabled:dh.phase!=="throw"||!validDiscard(dh.hands[0].filter(c=>dh.selected.includes(c.id)))},"Throw selected"),
+                h(Action,{onClick:()=>{playGameSound("throw");setDh(dhThrow(dh));},disabled:dh.phase!=="throw"||!validDiscard(dh.hands[0].filter(c=>dh.selected.includes(c.id)))},"Throw selected"),
                 h(Action,{onClick:()=>setDh(dhDraw(dh,false)),disabled:dh.phase!=="pick"},"Pick from deck"),
                 h(Action,{kind:"secondary",onClick:()=>setDh(dhDraw(dh,true)),disabled:dh.phase!=="pick"||!dh.discard.length||!dh.pairThrown[0]},"Pick discard"),
                 dh.phase==="throw"?h(Action,{kind:"ghost",onClick:()=>setDh({...dh,selected:[]}),disabled:!dh.selected.length},"Clear"):null
