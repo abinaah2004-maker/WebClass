@@ -2,3 +2,13 @@
 
 .profile-photo{width:100%;height:235px;object-fit:cover;object-position:center 28%;border-radius:10px;border:1px solid rgba(214,226,255,.2);box-shadow:0 16px 38px rgba(0,0,0,.3)}
 @media(max-width:600px){.profile-photo{height:185px}}
+
+/* Keyboard visibility and clearer interaction states */
+:where(a,button,[tabindex]):focus-visible{outline:3px solid var(--cyan);outline-offset:4px;border-radius:5px}
+button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.filter-button,.menu-toggle,.tab,.option,.btn{cursor:pointer}
+.project-bottom>a{display:inline-flex;align-items:center;min-height:36px}
+.contact-email{display:inline-flex;align-items:center;min-height:44px;color:#e5edf9;font:11px var(--mono);text-decoration:underline;text-underline-offset:4px}
+.contact-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+@media(max-width:600px){.contact-actions{align-items:flex-start;flex-direction:column;gap:10px}.contact-email{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.profile-tile,.project-card,.skill-card{transform:none!important}}
