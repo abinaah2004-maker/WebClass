@@ -168,18 +168,18 @@ function dhGroupType(cards){
   return null;
 }
 function validDiscard(cards){return !!dhGroupType(cards);}
-function dhResolve(g,caller=null){
+function dhResolve(g,caller=null,finisher=null,finalCards=[]){
   const totals=g.hands.map(dhTotal),others=totals.map((v,i)=>i).filter(i=>i!==caller);
   const caught=caller!==null&&others.some(i=>totals[i]<=totals[caller]);
-  let winner=caller;
-  if(caller===null)winner=totals.indexOf(Math.min(...totals));
+  let winner=finisher!==null?finisher:caller;
+  if(finisher===null&&caller===null)winner=totals.indexOf(Math.min(...totals));
   else if(caught)winner=others.reduce((best,i)=>totals[i]<totals[best]?i:best,others[0]);
   // Low-score scoring: winner adds 0; others add their hand value.
   // A caught caller adds the 25-point penalty instead of their hand value.
   const charges=totals.map((v,i)=>i===winner?0:(caught&&i===caller?25:v));
   const roundPoints=[...charges];
   const matchTotals=(g.totals||[0,0,0,0]).map((v,i)=>v+roundPoints[i]);
-  return {...g,phase:"done",caller,caught,winner,finalTotals:totals,charges,roundPoints,matchTotals,message:caller===null?"The stock ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught and takes a 25-point penalty. "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
+  return {...g,phase:"done",caller,caught,winner,finisher,finalCards:[...finalCards],finalTotals:totals,charges,roundPoints,matchTotals,message:finisher!==null?NAMES[finisher]+" played the final card and emptied their hand — winner of this round!":caller===null?"The stock ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught and takes a 25-point penalty. "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
 }
 function dhCall(g,p=0){return dhResolve(g,p);}
 function dhStartTurn(g,p){
@@ -238,6 +238,7 @@ function dhBotTurn(g,p){
   x.lastAction={player:p,draw:takeDiscard?"discard":"stock",drawn:takeDiscard?drawn:null,thrown,type};
   x.history.push({player:p,draw:takeDiscard?"discard":"stock",drawn:takeDiscard?drawn:null,thrown,type});
   x.message=NAMES[p]+(takeDiscard?" picked up "+cardText(drawn)+" from the discard pile. ":" drew from the stock. ")+ "and threw "+thrown.map(cardText).join(", ")+".";
+  if(x.hands[p].length===0)return dhResolve(x,null,p,thrown);
   if(x.throws>=200)return dhResolve(x,null);
   const next=(p+1)%4;
   return dhStartTurn(x,next);
@@ -267,11 +268,34 @@ function dhThrow(g){
   x.lastAction={player:0,draw:g.drawSource,drawn:g.drawSource==="discard"?g.hands[0].find(c=>c.id===g.drawn):null,thrown:cards,type};
   x.history.push(x.lastAction);
   x.message="You threw a "+type.toLowerCase()+": "+cards.map(cardText).join(", ")+".";
+  if(x.hands[0].length===0)return dhResolve(x,null,0,cards);
   if(x.throws>=200)return dhResolve(x,null);
   return dhStartTurn(x,1);
 }
 function App(){
   const [mode,setMode]=React.useState("home"),[call,setCall]=React.useState(null),[teen,setTeen]=React.useState(null),[dh,setDh]=React.useState(null),[bid,setBid]=React.useState(3),[help,setHelp]=React.useState(false);
+  const dhCelebrated=React.useRef(0);
+  React.useEffect(()=>{
+    if(mode!=="dh"||!dh||dh.phase!=="done"||dhCelebrated.current===dh.round)return;
+    dhCelebrated.current=dh.round;
+    try{
+      const AudioEngine=window.AudioContext||window.webkitAudioContext;
+      if(!AudioEngine)return;
+      const ctx=new AudioEngine();
+      const now=ctx.currentTime;
+      // Original short celebratory fanfare composed for this game.
+      [[523.25,0],[659.25,.16],[783.99,.32],[1046.5,.52],[783.99,.78],[1046.5,.98]].forEach(([frequency,offset],i)=>{
+        const osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.type="triangle";osc.frequency.setValueAtTime(frequency,now+offset);
+        gain.gain.setValueAtTime(.0001,now+offset);
+        gain.gain.exponentialRampToValueAtTime(.12,now+offset+.025);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+offset+.24);
+        osc.connect(gain);gain.connect(ctx.destination);
+        osc.start(now+offset);osc.stop(now+offset+.26);
+      });
+      setTimeout(()=>ctx.close().catch(()=>{}),1800);
+    }catch(e){}
+  },[mode,dh?.phase,dh?.round]);
   React.useEffect(()=>{
     if(mode!=="call"||!call)return;
     if(call.phase==="play"&&call.current!==0){
@@ -373,8 +397,8 @@ function App(){
       )
     )):null;
     const dhResult=dh.phase==="done"?h("div",{className:"result-box dh-result"},
-      h("h2",null,NAMES[dh.winner]+" wins the round"),
-      h("p",null,dh.message),
+      h("div",{className:"dh-champion"},h("span",{className:"dh-champion-crown"},"♛"),h("small",null,"ROUND CHAMPION"),h("h2",null,NAMES[dh.winner]+" WINS!"),h("p",null,dh.message)),
+      dh.finisher!==null?h("div",{className:"dh-final-play"},h("b",null,"FINAL CARD PLAY · "+NAMES[dh.finisher]),h("div",{className:"dh-final-cards"},(dh.finalCards||[]).map(c=>h(Card,{key:c.id,card:c,small:true})))):null,
       dhReveal,
       h("h3",{className:"dh-total-heading"},"MATCH SCORE"),
       h("div",{className:"dh-scoreline result-scores"},dh.matchTotals.map((v,i)=>h("span",{key:i},NAMES[i]+" · "+v+" pts"))),
