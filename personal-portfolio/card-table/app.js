@@ -320,7 +320,7 @@ function App(){
   function startCall(){setCall(freshCall());setMode("call");}
   function startTeen(){setTeen(newTeen());setMode("teen");}
   function nextTeen(){setTeen(newTeen(teen.stacks,teen.round+1));}
-  function startDh(){setDh(newDhumbal());setMode("dh");}
+  function startDh(){dhCelebrated.current=0;setDh(newDhumbal());setMode("dh");}
   function nextCall(){setCall(freshCall(call.totals,call.round+1));}
   function nextDh(){setDh(newDhumbal(dh.matchTotals||dh.totals,dh.round+1));}
   const top=h("header",{className:"topbar"},h("a",{href:"../index.html#projects",className:"back"},"← Portfolio"),h("div",{className:"brand"},"✦ CARD TABLE"),h("button",{className:"help-toggle",onClick:()=>setHelp(v=>!v)},help?"Close guide":"How to play"));
