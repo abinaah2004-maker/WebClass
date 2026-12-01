@@ -174,9 +174,10 @@ function dhResolve(g,caller=null){
   let winner=caller;
   if(caller===null)winner=totals.indexOf(Math.min(...totals));
   else if(caught)winner=others.reduce((best,i)=>totals[i]<totals[best]?i:best,others[0]);
+  // Low-score scoring: winner adds 0; others add their hand value.
+  // A caught caller adds the 25-point penalty instead of their hand value.
   const charges=totals.map((v,i)=>i===winner?0:(caught&&i===caller?25:v));
-  const collected=charges.reduce((a,b)=>a+b,0);
-  const roundPoints=charges.map((v,i)=>i===winner?collected:-v);
+  const roundPoints=[...charges];
   const matchTotals=(g.totals||[0,0,0,0]).map((v,i)=>v+roundPoints[i]);
   return {...g,phase:"done",caller,caught,winner,finalTotals:totals,charges,roundPoints,matchTotals,message:caller===null?"The stock ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught and takes a 25-point penalty. "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
 }
@@ -287,6 +288,11 @@ function App(){
     const timer=setTimeout(()=>setTeen(current=>current&&current.phase==="play"&&current.turn!==0?teenAdvance(current):current),850);
     return ()=>clearTimeout(timer);
   },[mode,teen?.phase,teen?.turn,teen?.turns]);
+  React.useEffect(()=>{
+    if(mode!=="dh"||!dh||dh.phase!=="draw"||dh.turn===0)return;
+    const timer=setTimeout(()=>setDh(current=>current&&current.phase==="draw"&&current.turn!==0?dhBots(current):current),850);
+    return ()=>clearTimeout(timer);
+  },[mode,dh?.phase,dh?.turn,dh?.throws]);
   function startCall(){setCall(freshCall());setMode("call");}
   function startTeen(){setTeen(newTeen());setMode("teen");}
   function nextTeen(){setTeen(newTeen(teen.stacks,teen.round+1));}
@@ -360,12 +366,12 @@ function App(){
       h("small",null,dh.phase==="done"?"Total: "+dh.finalTotals[i]:"Hand hidden")
     ));
     const action=dh.lastAction;
-    const dhReveal=h("div",{className:"dh-reveal-grid"},dh.hands.map((hand,i)=>
+    const dhReveal=dh.phase==="done"?h("div",{className:"dh-reveal-grid"},dh.hands.map((hand,i)=>
       h("div",{className:"dh-reveal-player",key:i},
         h("b",null,NAMES[i]+" · hand "+dh.finalTotals[i]+" · round "+(dh.roundPoints[i]>0?"+":"")+dh.roundPoints[i]),
         h("div",{className:"hand"},hand.map(c=>h(Card,{key:c.id,card:c,small:true})))
       )
-    ));
+    )):null;
     const dhResult=dh.phase==="done"?h("div",{className:"result-box dh-result"},
       h("h2",null,NAMES[dh.winner]+" wins the round"),
       h("p",null,dh.message),
@@ -406,15 +412,20 @@ function App(){
             h(Action,{onClick:()=>setDh(dhThrow(dh)),disabled:!validDiscard(dh.hands[0].filter(c=>dh.selected.includes(c.id)))},"Throw "+(dhGroupType(dh.hands[0].filter(c=>dh.selected.includes(c.id)))||"cards")+" · "+dh.selected.length),
             h(Action,{kind:"secondary",onClick:()=>setDh({...dh,selected:[]})},"Clear")
           ):null,
-          dh.phase==="draw"&&dh.turn!==0?h("div",{className:"dh-turn-controls opponent-turn"},h("span",null,NAMES[dh.turn]+" is thinking…"),h(Action,{onClick:()=>setDh(dhBots(dh))},"Reveal "+NAMES[dh.turn]+"'s turn →")):null
+          dh.phase==="draw"&&dh.turn!==0?h("div",{className:"dh-turn-controls opponent-turn"},h("span",{className:"thinking-dots"},h("i"),h("i"),h("i")),h("span",null,NAMES[dh.turn]+" is taking a turn…")):null
         ),
         dh.history&&dh.history.length?h("div",{className:"dh-history"},h("b",null,"ROUND PLAY-BY-PLAY"),h("div",{className:"dh-history-list"},dh.history.slice(-8).reverse().map((m,i)=>h("div",{className:"dh-history-item",key:i},h("strong",null,NAMES[m.player]),h("span",null,m.type+" · "+m.thrown.map(cardText).join(" ")),h("small",null,m.draw==="discard"&&m.drawn?"Picked "+cardText(m.drawn):"Drew blind"))))):null,
         dhResult,
       ),
-      h("div",{className:"how-card"},h("b",null,"DHUMBAL RULES AT THIS TABLE"),
-        h("p",null,"Goal: finish with the lowest hand total. A = 1, 2–10 = face value, J/Q/K = 10. At the start of your turn, call Dhumbal if your total is 5 or less; otherwise draw one card, then throw a valid group."),
-        h("p",null,"Valid throws: one card; a pair, three or four cards of the same rank; or a run of 3+ consecutive cards in the same suit (A-2-3 is valid; Q-K-A is not)."),
-        h("p",null,"The next player can see the cards thrown and may take the top discard card instead of drawing blind. A card taken from the discard pile cannot be thrown back in that same turn. The other players' turns are revealed one at a time.")
+      h("div",{className:"how-card"},h("b",null,"DHUMBAL (JHYAP) · COMPLETE RULES"),
+        h("p",null,h("strong",null,"Goal. "),"Keep your hand total as low as possible. Each player starts with five cards. The lowest hand wins when someone calls."),
+        h("p",null,h("strong",null,"Card values. "),"Ace = 1; 2–10 = printed value; J, Q and K = 10 each. No trumps. This table uses a five-point call limit and a 25-point caught-call penalty."),
+        h("p",null,h("strong",null,"Your turn. "),"At the start of your turn, before drawing, you may call Dhumbal if your hand totals 5 or less. Otherwise draw exactly one card from the face-down stock or the top of the face-up discard pile, then throw at least one card."),
+        h("p",null,h("strong",null,"Valid throws. "),"Throw one card; two, three or four cards of the same rank; or a run of at least three consecutive cards of the same suit. A–2–3 is valid. Q–K–A and mixed-suit runs are not valid in this version."),
+        h("p",null,h("strong",null,"Important restriction. "),"If you take the top discard card, you cannot throw that same card away during the same turn, even as part of a set or run. A card drawn from the stock may be thrown immediately."),
+        h("p",null,h("strong",null,"Calling and penalty. "),"When you call, all hands are revealed. You win only if every other player has a higher total. If anyone ties or beats your total, your call is caught and you receive 25 points; the lowest-hand opponent wins."),
+        h("p",null,h("strong",null,"Scoring. "),"The round winner adds 0 points. Every other player adds their remaining hand value; a caught caller adds 25 instead of their hand value. Scores accumulate, so the lowest match score is best."),
+        h("p",null,h("strong",null,"End of stock. "),"If the stock runs out and nobody calls, all hands are compared and the lowest hand wins. Some families use different call limits or court-card values.")
       )
     );
   }
