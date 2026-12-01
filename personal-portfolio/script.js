@@ -60,22 +60,5 @@
     sections.forEach(section => sectionObserver.observe(section));
   }
 
-  const filters = document.querySelectorAll(".filter-button");
-  const cards = document.querySelectorAll(".project-card");
-  const count = document.getElementById("projectCount");
-  filters.forEach(button => button.addEventListener("click", () => {
-    const category = button.dataset.filter;
-    let visible = 0;
-    filters.forEach(item => {
-      const active = item === button;
-      item.classList.toggle("active", active);
-      item.setAttribute("aria-pressed", String(active));
-    });
-    cards.forEach(card => {
-      const show = category === "all" || card.dataset.category === category;
-      card.hidden = !show;
-      if (show) visible++;
-    });
-    count.textContent = "Showing " + visible + (visible === 1 ? " project" : " projects");
-  }));
+
 })();
