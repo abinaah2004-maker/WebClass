@@ -363,3 +363,23 @@ body{background:radial-gradient(ellipse at 50% 0%,#273b42 0,#111a20 48%,#080e13 
  .call-arena .trick-play,.call-arena .trick-play.just-played,.call-arena .trick-winner,.thinking-dots i{animation:none}
  .call-hand .playing-card{transition:none}
 }
+
+/* Teen Patti: readable private hand and automatic turn status */
+.teen-arena .teen-hand{gap:7px;min-height:100px;padding:9px 3px;align-items:center}
+.teen-arena .teen-hand .playing-card.small{width:64px;height:92px;flex:0 0 64px;padding:8px;border-radius:9px}
+.teen-arena .teen-hand .playing-card.small b{font-size:19px;line-height:1.1}
+.teen-arena .teen-hand .playing-card.small span{font-size:25px;line-height:1}
+.teen-arena .teen-hand .playing-card:disabled{opacity:1;filter:none}
+.teen-arena .teen-hand .playing-card.back{display:grid;place-items:center}
+.teen-turn-step{min-height:58px}
+.teen-turn-step .thinking-dots{display:flex;gap:4px}
+.teen-turn-step .thinking-dots i{width:6px;height:6px;border-radius:50%;background:#e5c77f;animation:callThinking .85s ease-in-out infinite alternate}
+.teen-turn-step .thinking-dots i:nth-child(2){animation-delay:.16s}
+.teen-turn-step .thinking-dots i:nth-child(3){animation-delay:.32s}
+@media(max-width:760px){
+ .teen-arena .teen-hand{min-height:88px;gap:5px}
+ .teen-arena .teen-hand .playing-card.small{width:58px;height:84px;flex-basis:58px;padding:7px}
+ .teen-arena .teen-hand .playing-card.small b{font-size:17px}
+ .teen-arena .teen-hand .playing-card.small span{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){.teen-turn-step .thinking-dots i{animation:none}}
