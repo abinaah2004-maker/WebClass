@@ -207,7 +207,7 @@ function dhWouldImprove(hand,card){
 }
 function dhBotTurn(g,p){
   let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],pairThrown:[...(g.pairThrown||[false,false,false,false])],selected:[],history:[...(g.history||[])]};
-  if(x.hands[p].length>0&&dhTotal(x.hands[p])<=5)return dhResolve(x,p);
+  
   const hand=x.hands[p],groups={};hand.forEach(card=>(groups[card.rank]??=[]).push(card));
   const pairs=Object.values(groups).filter(a=>a.length>=2);
   const candidates=[];
@@ -315,8 +315,8 @@ function App(){
     return ()=>clearTimeout(timer);
   },[mode,teen?.phase,teen?.turn,teen?.turns]);
   React.useEffect(()=>{
-    if(mode!=="dh"||!dh||dh.phase!=="draw"||dh.turn===0)return;
-    const timer=setTimeout(()=>setDh(current=>current&&current.phase==="draw"&&current.turn!==0?dhBots(current):current),850);
+    if(mode!=="dh"||!dh||dh.phase!=="throw"||dh.turn===0)return;
+    const timer=setTimeout(()=>setDh(current=>current&&current.phase==="throw"&&current.turn!==0?dhBots(current):current),850);
     return ()=>clearTimeout(timer);
   },[mode,dh?.phase,dh?.turn,dh?.throws]);
   function startCall(){setCall(freshCall());setMode("call");}
@@ -416,37 +416,37 @@ function App(){
           h("div",{className:"dh-seat-right"},opponentSeats[2]),
           h("div",{className:"dh-felt-centre"},
             h("div",{className:"dh-piles"},
-              h("div",{className:"pile"},h("small",null,"DRAW DECK"),h("button",{className:"deck-stack",disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,false))},h("span",null,"✦"),h("b",null,dh.stock.length+" left"))),
-              h("div",{className:"pile"},h("small",null,"DISCARD PILE"),dh.discard.length?h(Card,{card:dh.discard[dh.discard.length-1],small:true,disabled:dh.phase!=="draw"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,true))}):h("span",null,"Empty"),h("small",null,"TOP CARD"))
+              h("div",{className:"pile"},h("small",null,"DRAW DECK"),h("button",{className:"deck-stack",disabled:dh.phase!=="pick"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,false))},h("span",null,"✦"),h("b",null,dh.stock.length+" left"))),
+              h("div",{className:"pile"},h("small",null,"DISCARD PILE"),dh.discard.length?h(Card,{card:dh.discard[dh.discard.length-1],small:true,disabled:dh.phase!=="pick"||dh.turn!==0||!dh.pairThrown[0],onClick:()=>setDh(dhDraw(dh,true))}):h("span",null,"Empty"),h("small",null,"TOP CARD"))
             ),
             action?h("div",{className:"dh-last-action"},h("span",null,"LAST MOVE · "+NAMES[action.player]),action.draw==="discard"&&action.drawn?h("div",{className:"dh-drawn-card"},h("small",null,"PICKED UP"),h(Card,{card:action.drawn,small:true})):null,h("div",{className:"dh-move-cards"},action.thrown.map(c=>h(Card,{key:c.id,card:c,small:true}))),h("small",null,(action.type||"Move")+" · "+action.thrown.length+" card"+(action.thrown.length===1?"":"s")+(action.draw==="discard"&&action.drawn?" · from discard":" · blind draw"))):h("div",{className:"dh-last-action empty"}, "Cards thrown by each player appear here")
           ),
           h("div",{className:"dh-seat-bottom "+(dh.turn===0&&activeTurn?"active":"")},
             h("div",{className:"dh-seat-head"},h("b",null,"YOU"),h("span",null,dh.hands[0].length+" cards · "+dhTotal(dh.hands[0])+" points")),
             h("div",{className:"dh-you-backs"},h("span",null,"YOUR HAND"),
-              h("div",{className:"hand dh-hand"},dh.hands[0].map(c=>h(Card,{key:c.id,card:c,selected:dh.selected.includes(c.id),disabled:dh.phase!=="discard",onClick:()=>setDh({...dh,selected:dh.selected.includes(c.id)?dh.selected.filter(id=>id!==c.id):[...dh.selected,c.id]})})))
+              h("div",{className:"hand dh-hand"},dh.hands[0].map(c=>h(Card,{key:c.id,card:c,selected:dh.selected.includes(c.id),disabled:dh.phase!=="throw",onClick:()=>setDh({...dh,selected:dh.selected.includes(c.id)?dh.selected.filter(id=>id!==c.id):[...dh.selected,c.id]})})))
             )
           )
         ),
         h("div",{className:"dh-control-row"},
           dh.turn===0&&dh.phase!=="done"?h("div",{className:"dh-action-dock"},
             h("div",{className:"dh-action-side dh-action-play"},
-              h("b",{className:"dh-action-heading"},"PICK & THROW"),
+              h("b",{className:"dh-action-heading"},"THROW FIRST · THEN PICK"),
               h("div",{className:"dh-action-buttons"},
-                h(Action,{onClick:()=>setDh(dhDraw(dh,false)),disabled:dh.phase!=="draw"},"Pick from deck"),
-                h(Action,{kind:"secondary",onClick:()=>setDh(dhDraw(dh,true)),disabled:dh.phase!=="draw"||!dh.discard.length},"Pick discard"),
-                h(Action,{onClick:()=>setDh(dhThrow(dh)),disabled:dh.phase!=="discard"||!validDiscard(dh.hands[0].filter(c=>dh.selected.includes(c.id)))},"Throw selected"),
-                dh.phase==="discard"?h(Action,{kind:"ghost",onClick:()=>setDh({...dh,selected:[]}),disabled:!dh.selected.length},"Clear"):null
+                h(Action,{onClick:()=>setDh(dhThrow(dh)),disabled:dh.phase!=="throw"||!validDiscard(dh.hands[0].filter(c=>dh.selected.includes(c.id)))},"Throw selected"),
+                h(Action,{onClick:()=>setDh(dhDraw(dh,false)),disabled:dh.phase!=="pick"},"Pick from deck"),
+                h(Action,{kind:"secondary",onClick:()=>setDh(dhDraw(dh,true)),disabled:dh.phase!=="pick"||!dh.discard.length||!dh.pairThrown[0]},"Pick discard"),
+                dh.phase==="throw"?h(Action,{kind:"ghost",onClick:()=>setDh({...dh,selected:[]}),disabled:!dh.selected.length},"Clear"):null
               ),
-              h("small",null,dh.phase==="draw"?"Choose one pile to pick a card.":"Select cards in your hand, then throw a valid group.")
+              h("small",null,dh.phase==="throw"?"Select a card, pair, set or run and throw it first.":dh.pairThrown[0]?"Now pick from the deck or discard pile.":"Now pick from the deck. A discard-pile pick unlocks after you throw a pair.")
             ),
             h("div",{className:"dh-action-side dh-action-finish"},
               h("b",{className:"dh-action-heading"},"FINISH / REVEAL ALL"),
-              h(Action,{kind:"secondary",onClick:()=>setDh(dhCall(dh,0)),disabled:dh.phase!=="draw"||dh.hands[0].length===0||dhTotal(dh.hands[0])>5},"Finish & Show Cards · "+dhTotal(dh.hands[0])+" pts"),
+              h(Action,{kind:"secondary",onClick:()=>setDh(dhCall(dh,0)),disabled:dh.phase!=="pick"||dh.hands[0].length===0||dhTotal(dh.hands[0])>5},"Finish & Show Cards · "+dhTotal(dh.hands[0])+" pts"),
               h("small",null,dh.hands[0].length>0&&dhTotal(dh.hands[0])<=5?"Ready when you are — press Finish to reveal every player’s hand.":"Finish becomes available when your remaining hand is 5 points or less.")
             )
           ):null,
-          dh.phase==="draw"&&dh.turn!==0?h("div",{className:"dh-turn-controls opponent-turn"},h("span",{className:"thinking-dots"},h("i"),h("i"),h("i")),h("span",null,NAMES[dh.turn]+" is taking a turn…")):null
+          dh.phase==="throw"&&dh.turn!==0?h("div",{className:"dh-turn-controls opponent-turn"},h("span",{className:"thinking-dots"},h("i"),h("i"),h("i")),h("span",null,NAMES[dh.turn]+" is taking a turn…")):null
         ),
         dh.history&&dh.history.length?h("div",{className:"dh-history"},h("b",null,"ROUND PLAY-BY-PLAY"),h("div",{className:"dh-history-list"},dh.history.slice(-8).reverse().map((m,i)=>h("div",{className:"dh-history-item",key:i},h("strong",null,NAMES[m.player]),h("span",null,m.type+" · "+m.thrown.map(cardText).join(" ")),h("small",null,m.draw==="discard"&&m.drawn?"Picked "+cardText(m.drawn):"Drew blind"))))):null,
         dhResult,
@@ -455,9 +455,9 @@ function App(){
         h("p",null,h("strong",null,"Goal. "),"Keep your hand total as low as possible. Each player starts with five cards. You can finish only when at least one card remains and the total value of your remaining hand is 5 points or less. Emptying your hand alone does not win."),
         h("p",null,h("strong",null,"Card values. "),"Ace = 1; 2–10 = printed value; J, Q and K = 10 each. No trumps. This table uses a five-point call limit and a 25-point caught-call penalty."),
         h("p",null,h("strong",null,"Finish rule. "),"After throwing, if your remaining hand is 5 points or less, the Finish button becomes available. You decide when to press it; the game does not reveal your cards automatically. When you finish, all four players’ hands are revealed and the round ends."),
-        h("p",null,h("strong",null,"Your turn. "),"At the start of your turn, before drawing, you may finish if your hand has at least one card and totals 5 or less. Otherwise draw exactly one card from the face-down stock or the top of the face-up discard pile, then throw at least one card."),
+        h("p",null,h("strong",null,"Your turn. "),"First throw a valid card or group from your hand. Only after throwing, pick exactly one card. You may pick from the face-down deck at any time; you may pick the top discard only after you have thrown a pair (two cards of the same rank) during the game."),
         h("p",null,h("strong",null,"Valid throws. "),"Throw one card; two, three or four cards of the same rank; or a run of at least three consecutive cards of the same suit. A–2–3 is valid. Q–K–A and mixed-suit runs are not valid in this version."),
-        h("p",null,h("strong",null,"Important restriction. "),"If you take the top discard card, you cannot throw that same card away during the same turn, even as part of a set or run. A card drawn from the stock may be thrown immediately."),
+        h("p",null,h("strong",null,"Important restriction. "),"You must have thrown a pair before you are allowed to pick a card thrown by another player from the discard pile. Until then, pick only from the face-down deck."),
         h("p",null,h("strong",null,"Calling and penalty. "),"When you call, all hands are revealed. You win only if every other player has a higher total. If anyone ties or beats your total, your call is caught and you receive 25 points; the lowest-hand opponent wins."),
         h("p",null,h("strong",null,"Scoring. "),"The round winner adds 0 points. Every other player adds their remaining hand value; a caught caller adds 25 instead of their hand value. Scores accumulate, so the lowest match score is best."),
         h("p",null,h("strong",null,"End of stock. "),"If the stock runs out and nobody calls, all hands are compared and the lowest hand wins. Some families use different call limits or court-card values.")
