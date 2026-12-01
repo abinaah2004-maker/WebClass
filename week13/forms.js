@@ -11,6 +11,7 @@
     ['feedback', 'Course Feedback'],
     ['registration', 'Multi-Step Registration'],
     ['profile', 'Student Profile Editor'],
+    ['export', 'Student Profile Card Export'],
   ];
 
   function useFields(initial) {
@@ -329,7 +330,102 @@
           h('ul', null, rules.map(([key, label, valid]) => h('li', { key, 'data-ready': valid }, (valid ? '✓ ' : '○ ') + label))))));
   }
 
-  const components = [Counter, Contact, Skills, Feedback, Registration, Profile];
+
+  function ProfileExport({ onExported }) {
+    const [values, change] = useFields({
+      name: 'Abinash Lamichhane',
+      program: 'Computer Engineering',
+      year: '2',
+      headline: 'Learning, building, and improving one project at a time.',
+      skills: ['React', 'JavaScript', 'Git'],
+      accent: '#6554c0',
+    });
+    const [downloaded, setDownloaded] = useState(false);
+    const palette = [
+      ['Violet', '#6554c0'],
+      ['Forest', '#26765d'],
+      ['Coral', '#c76550'],
+      ['Ocean', '#34749a'],
+    ];
+    function updateSkill(skill) {
+      change({ target: { name: 'skills', value: toggle(values.skills, skill) } });
+      setDownloaded(false);
+    }
+    function downloadCard() {
+      const safe = value => String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
+      })[character]);
+      const name = safe(values.name.trim() || 'Student name');
+      const program = safe(values.program.trim() || 'Your programme');
+      const headline = safe(values.headline.trim() || 'A short introduction goes here.');
+      const skills = values.skills.map(safe);
+      const chips = skills.map((skill, index) => {
+        const x = 44 + (index % 3) * 218;
+        const y = 316 + Math.floor(index / 3) * 48;
+        return '<rect x="' + x + '" y="' + y + '" width="194" height="34" rx="17" fill="#ffffff" fill-opacity=".13"/>' +
+          '<text x="' + (x + 14) + '" y="' + (y + 22) + '" fill="#ffffff" font-family="Arial,sans-serif" font-size="15">' + skill + '</text>';
+      }).join('');
+      const initials = safe(Array.from(values.name.trim()).filter((char, index) => index === 0 || values.name.trim()[index - 1] === ' ').slice(0, 2).join('').toUpperCase() || 'ST');
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430">' +
+        '<rect width="760" height="430" rx="28" fill="#202033"/>' +
+        '<rect x="0" y="0" width="15" height="430" rx="7" fill="' + values.accent + '"/>' +
+        '<circle cx="655" cy="88" r="125" fill="' + values.accent + '" fill-opacity=".18"/>' +
+        '<text x="44" y="54" fill="#c9c4dc" font-family="Arial,sans-serif" font-size="13" letter-spacing="3">STUDENT PROFILE / WEEK 13</text>' +
+        '<circle cx="91" cy="153" r="45" fill="' + values.accent + '"/>' +
+        '<text x="91" y="162" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="27" font-weight="700">' + initials + '</text>' +
+        '<text x="158" y="139" fill="#ffffff" font-family="Arial,sans-serif" font-size="31" font-weight="700">' + name + '</text>' +
+        '<text x="158" y="174" fill="#c9c4dc" font-family="Arial,sans-serif" font-size="17">' + program + ' · Year ' + safe(values.year) + '</text>' +
+        '<text x="44" y="250" fill="#f4f1fb" font-family="Arial,sans-serif" font-size="17">' + headline + '</text>' +
+        '<text x="44" y="292" fill="#c9c4dc" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">SKILLS &amp; INTERESTS</text>' +
+        chips +
+        '<text x="44" y="405" fill="#aaa4c2" font-family="Arial,sans-serif" font-size="11">CREATED IN ABINASH’S WEEK 13 PROFILE CARD STUDIO</text>' +
+        '</svg>';
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'student-profile-card.svg';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+      setDownloaded(true);
+      onExported();
+    }
+    return h('div', { className: 'profile-export-grid' },
+      h('form', { onSubmit: event => { event.preventDefault(); downloadCard(); } },
+        h('p', { className: 'preview' }, 'Build a separate shareable student card. Edit the details and choose a theme; the preview updates as you type.'),
+        h(Field, { label: 'Student name', name: 'name', value: values.name, onChange: event => { change(event); setDownloaded(false); }, maxLength: 60 }),
+        h(Field, { label: 'Programme', name: 'program', value: values.program, onChange: event => { change(event); setDownloaded(false); }, maxLength: 60 }),
+        h(Field, { label: 'Year of study', name: 'year', options: [['1','Year 1'],['2','Year 2'],['3','Year 3'],['4','Year 4']], value: values.year, onChange: event => { change(event); setDownloaded(false); } }),
+        h(Field, { label: 'Short introduction', name: 'headline', type: 'textarea', value: values.headline, onChange: event => { change(event); setDownloaded(false); }, maxLength: 110 }),
+        h('fieldset', null,
+          h('legend', null, 'Choose card accent'),
+          h('div', { className: 'choices' }, palette.map(([label, color]) =>
+            h('label', { key: color }, h('input', { type: 'radio', name: 'accent', checked: values.accent === color,
+              onChange: () => { change({ target: { name: 'accent', value: color } }); setDownloaded(false); } }), label)))),
+        h('fieldset', null,
+          h('legend', null, 'Skills to display'),
+          h('div', { className: 'choices' }, ['React','JavaScript','HTML','CSS','Python','Git','Problem solving'].map(skill =>
+            h('label', { key: skill }, h('input', { type: 'checkbox', checked: values.skills.includes(skill),
+              onChange: () => updateSkill(skill) }), skill)))),
+        h('button', { type: 'submit' }, 'Download profile card (SVG)'),
+        downloaded && h(Status, null, 'Your profile card export has been prepared. You can open the SVG in a browser or insert it into a document.')),
+      h('aside', { className: 'export-preview-wrap', 'aria-label': 'Live downloadable card preview' },
+        h('div', { className: 'export-card', style: { '--export-accent': values.accent } },
+          h('p', { className: 'export-kicker' }, 'STUDENT PROFILE / WEEK 13'),
+          h('div', { className: 'export-person' },
+            h('span', { className: 'export-initials' }, Array.from(values.name.trim()).filter((char, index) => index === 0 || values.name.trim()[index - 1] === ' ').slice(0, 2).join('').toUpperCase() || 'ST'),
+            h('div', null, h('h3', null, values.name || 'Student name'),
+              h('p', null, (values.program || 'Your programme') + ' · Year ' + values.year))),
+          h('p', { className: 'export-headline' }, values.headline || 'A short introduction goes here.'),
+          h('span', { className: 'export-skills-label' }, 'SKILLS & INTERESTS'),
+          h('div', { className: 'export-skills' }, values.skills.length
+            ? values.skills.map(skill => h('span', { key: skill }, skill))
+            : h('small', null, 'Choose skills to show them here.')),
+          h('p', { className: 'export-footer' }, 'CREATED IN THE WEEK 13 PROFILE CARD STUDIO'))));
+  }
+
+  const components = [Counter, Contact, Skills, Feedback, Registration, Profile, ProfileExport];
   function activeExercise() {
     const id = location.hash.slice(1);
     return tasks.some(([key]) => key === id) ? id : tasks[0][0];
@@ -342,6 +438,7 @@
     const [demoRun, setDemoRun] = useState(0);
     const [demoMode, setDemoMode] = useState(false);
     const [profileSaved, setProfileSaved] = useState(false);
+    const [cardExported, setCardExported] = useState(false);
     function openExercise(id) {
       setActive(id);
       location.hash = id;
@@ -352,6 +449,7 @@
       setDemoRun(value => value + 1);
       setRegisteredName('');
       setProfileSaved(false);
+      setCardExported(false);
       setSelectedSkills(['React', 'Git']);
       openExercise('registration');
     }
@@ -360,6 +458,7 @@
       skills: { selected: selectedSkills, setSelected: setSelectedSkills },
       registration: { onOpenProfile: openProfile, demo: demoMode },
       profile: { registeredName, selectedSkills, onSaved: () => setProfileSaved(true) },
+      export: { onExported: () => setCardExported(true) },
     };
     useEffect(() => {
       const sync = () => setActive(activeExercise());
@@ -377,14 +476,15 @@
             h('button', { type: 'button', className: 'secondary', onClick: () => openExercise('registration') }, 'Open registration'),
             demoMode && h('button', { type: 'button', className: 'secondary', onClick: () => {
               setDemoMode(false); setDemoRun(value => value + 1); setRegisteredName(''); setProfileSaved(false);
-              setSelectedSkills([]); openExercise('registration');
+              setCardExported(false); setSelectedSkills([]); openExercise('registration');
             } }, 'Exit demo'))),
         h('aside', { className: 'checkin-status', 'aria-label': 'Campus check-in progress' },
           h('h3', null, 'Journey progress'),
           h('ol', null,
             h('li', null, 'Registration handoff', h('strong', { 'data-done': Boolean(registeredName) }, registeredName ? 'Complete' : 'Pending')),
             h('li', null, 'Skills selected', h('strong', { 'data-done': selectedSkills.length > 0 }, String(selectedSkills.length))),
-            h('li', null, 'Profile saved', h('strong', { 'data-done': profileSaved }, profileSaved ? 'Complete' : 'Pending'))))),
+            h('li', null, 'Profile saved', h('strong', { 'data-done': profileSaved }, profileSaved ? 'Complete' : 'Pending')),
+            h('li', null, 'Profile card exported', h('strong', { 'data-done': cardExported }, cardExported ? 'Complete' : 'Pending'))))),
       h('div', { className: 'lab-layout' },
         h('nav', { className: 'lab-nav', 'aria-label': 'Exercises' },
           [['Practice', tasks.slice(0, 3)], ['Challenges', tasks.slice(3, 5)], ['Homework', tasks.slice(5)]]
