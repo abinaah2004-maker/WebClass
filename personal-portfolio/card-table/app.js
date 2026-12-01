@@ -90,7 +90,7 @@ function callBots(g){
 }
 function callPlay(g,card){
   const allowed=legalCall(g.hands[0],g.trick);
-  if(!allowed.some(c=>c.id===card.id))return {...g,message:"You must follow the suit that was led, if you have one."};
+  if(!allowed.some(c=>c.id===card.id))return {...g,message:"Illegal play. Follow the exact suit led; if you are void, trump with a spade and overtrump when possible."};
   return callAddCard(g,0,card);
 }
 function teenValue(c){return c.rank==="A"?14:value(c.rank);}
@@ -334,7 +334,7 @@ function App(){
         call.phase==="play"&&call.current!==0?h("div",{className:"call-auto-status","aria-live":"polite"},h("span",{className:"thinking-dots"},h("i"),h("i"),h("i"))," Other players are playing…"):null,
         call.phase==="roundDone"?h("div",{className:"result-box round-scoreboard"},h("h2",null,"Round "+call.round+" complete"),h("p",{className:"score-caption"},"Every trick is counted. Here is the updated table."),h("div",{className:"score-table-wrap"},h("table",{className:"round-score-table"},h("thead",null,h("tr",null,h("th",null,"Player"),h("th",null,"Bid"),h("th",null,"Won"),h("th",null,"Round"),h("th",null,"Total"))),h("tbody",null,call.points.map((p,i)=>h("tr",{className:i===0?"your-score":""},h("th",null,NAMES[i]),h("td",null,call.bids[i]),h("td",null,call.won[i]),h("td",{className:p>=0?"positive":"negative"},(p>0?"+":"")+p.toFixed(1)),h("td",null,call.totals[i].toFixed(1))))))),call.round<5?h(Action,{onClick:nextCall},"Next deal · "+(call.round+1)+"/5"):h("h2",null,"Match winner: "+NAMES[call.totals.indexOf(Math.max(...call.totals))]),call.round>=5?h(Action,{onClick:startCall,kind:"secondary"},"New match"):null):null
       ),
-      h("div",{className:"how-card"},h("b",null,"HOW TO PLAY")," Each player gets 13 cards. Study your cards and bid before playing. Follow the suit led if possible; otherwise play a spade when you can. Spades are trump. The highest spade wins, or the highest card of the led suit. Each trick moves automatically around the table.")
+      h("div",{className:"how-card"},h("b",null,"CALL BREAK · NEPALI TABLE RULES"),h("p",null,"Four players receive 13 cards each. Look at your hand before bidding 1–8 tricks. Spades are always trump."),h("p",null,"1. FOLLOW SUIT: play the exact suit led whenever you have it. Same colour is not enough — hearts and diamonds are different suits."),h("p",null,"2. BEAT WHEN POSSIBLE: if nobody has played a spade, you must play a higher card of the led suit when you hold one. If you cannot beat it, any card of that suit is legal."),h("p",null,"3. TRUMP WHEN VOID: if you have none of the led suit, you must play a spade if you have one. If a spade is already winning, play a higher spade when possible (overtrump). If you cannot overtrump, any card is legal."),h("p",null,"4. WIN THE TRICK: the highest spade wins; if no spade was played, the highest card of the led suit wins. The winner leads next. Make your bid to score it; each extra trick adds 0.1, and missing your bid loses the bid amount."))
     );
   }
   if(mode==="teen"&&teen){
