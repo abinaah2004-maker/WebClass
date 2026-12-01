@@ -271,7 +271,7 @@ function dhThrow(g){
   x.lastAction={player:0,draw:g.drawSource,drawn:g.drawSource==="discard"?g.hands[0].find(c=>c.id===g.drawn):null,thrown:cards,type};
   x.history.push(x.lastAction);
   x.message="You threw a "+type.toLowerCase()+": "+cards.map(cardText).join(", ")+".";
-  if(x.hands[0].length>0&&dhTotal(x.hands[0])<=5)return dhResolve(x,null,0,cards);
+  // Do not reveal automatically: the human player chooses when to press Finish.
   if(x.throws>=200)return dhResolve(x,null);
   return dhStartTurn(x,1);
 }
@@ -442,9 +442,9 @@ function App(){
               h("small",null,dh.phase==="draw"?"Choose one pile to pick a card.":"Select cards in your hand, then throw a valid group.")
             ),
             h("div",{className:"dh-action-side dh-action-finish"},
-              h("b",{className:"dh-action-heading"},"FINISH / SHOW CARDS"),
-              h(Action,{kind:"secondary",onClick:()=>setDh(dhCall(dh,0)),disabled:dh.phase!=="draw"||dh.hands[0].length===0||dhTotal(dh.hands[0])>5},"Finish · "+dhTotal(dh.hands[0])+" pts"),
-              h("small",null,dh.hands[0].length>0&&dhTotal(dh.hands[0])<=5?"You can finish now: your remaining hand is worth 5 points or less.":"Finish is available before picking when you have at least one card left and your total is 5 or less.")
+              h("b",{className:"dh-action-heading"},"FINISH / REVEAL ALL"),
+              h(Action,{kind:"secondary",onClick:()=>setDh(dhCall(dh,0)),disabled:dh.phase!=="draw"||dh.hands[0].length===0||dhTotal(dh.hands[0])>5},"Finish & Show Cards · "+dhTotal(dh.hands[0])+" pts"),
+              h("small",null,dh.hands[0].length>0&&dhTotal(dh.hands[0])<=5?"Ready when you are — press Finish to reveal every player’s hand.":"Finish becomes available when your remaining hand is 5 points or less.")
             )
           ):null,
           dh.phase==="draw"&&dh.turn!==0?h("div",{className:"dh-turn-controls opponent-turn"},h("span",{className:"thinking-dots"},h("i"),h("i"),h("i")),h("span",null,NAMES[dh.turn]+" is taking a turn…")):null
@@ -455,7 +455,7 @@ function App(){
       h("div",{className:"how-card"},h("b",null,"DHUMBAL (JHYAP) · COMPLETE RULES"),
         h("p",null,h("strong",null,"Goal. "),"Keep your hand total as low as possible. Each player starts with five cards. You can finish only when at least one card remains and the total value of your remaining hand is 5 points or less. Emptying your hand alone does not win."),
         h("p",null,h("strong",null,"Card values. "),"Ace = 1; 2–10 = printed value; J, Q and K = 10 each. No trumps. This table uses a five-point call limit and a 25-point caught-call penalty."),
-        h("p",null,h("strong",null,"Finish rule. "),"After throwing, if you still have at least one card and the total value of your remaining hand is 5 points or less, you finish the round and reveal the hands. Throwing your last card and reaching zero cards does not automatically win."),
+        h("p",null,h("strong",null,"Finish rule. "),"After throwing, if your remaining hand is 5 points or less, the Finish button becomes available. You decide when to press it; the game does not reveal your cards automatically. When you finish, all four players’ hands are revealed and the round ends."),
         h("p",null,h("strong",null,"Your turn. "),"At the start of your turn, before drawing, you may finish if your hand has at least one card and totals 5 or less. Otherwise draw exactly one card from the face-down stock or the top of the face-up discard pile, then throw at least one card."),
         h("p",null,h("strong",null,"Valid throws. "),"Throw one card; two, three or four cards of the same rank; or a run of at least three consecutive cards of the same suit. A–2–3 is valid. Q–K–A and mixed-suit runs are not valid in this version."),
         h("p",null,h("strong",null,"Important restriction. "),"If you take the top discard card, you cannot throw that same card away during the same turn, even as part of a set or run. A card drawn from the stock may be thrown immediately."),
