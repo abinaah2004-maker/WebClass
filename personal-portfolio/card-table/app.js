@@ -12,7 +12,7 @@ function deck() {
 }
 function Card({card,hidden=false,selected=false,onClick,disabled=false,small=false}) {
   return h("button",{type:"button",className:"playing-card"+(red(card)?" red":"")+(selected?" selected":"")+(small?" small":"")+(hidden?" back":""),
-    onClick,disabled, "aria-label":hidden?"Hidden card":cardText(card), title:hidden?"Hidden card":cardText(card)},
+    onClick,disabled, "data-rank":hidden?"":card.rank, "aria-label":hidden?"Hidden card":cardText(card), title:hidden?"Hidden card":cardText(card)},
     hidden ? h("span",{className:"card-back-mark"},"✦") : h(React.Fragment,null,h("b",{className:"card-rank"},card.rank),h("span",{className:"card-suit"},card.suit)));
 }
 function Action({children,onClick,kind="primary",disabled=false}) {
