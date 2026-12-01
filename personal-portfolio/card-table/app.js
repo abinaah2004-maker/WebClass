@@ -285,18 +285,20 @@ function App(){
       const AudioEngine=window.AudioContext||window.webkitAudioContext;
       if(!AudioEngine)return;
       const ctx=new AudioEngine();
-      const now=ctx.currentTime;
-      // Original short celebratory fanfare composed for this game.
-      [[523.25,0],[659.25,.16],[783.99,.32],[1046.5,.52],[783.99,.78],[1046.5,.98]].forEach(([frequency,offset],i)=>{
-        const osc=ctx.createOscillator(),gain=ctx.createGain();
-        osc.type="triangle";osc.frequency.setValueAtTime(frequency,now+offset);
-        gain.gain.setValueAtTime(.0001,now+offset);
-        gain.gain.exponentialRampToValueAtTime(.12,now+offset+.025);
-        gain.gain.exponentialRampToValueAtTime(.0001,now+offset+.24);
-        osc.connect(gain);gain.connect(ctx.destination);
-        osc.start(now+offset);osc.stop(now+offset+.26);
-      });
-      setTimeout(()=>ctx.close().catch(()=>{}),1800);
+      ctx.resume().then(()=>{
+        const now=ctx.currentTime;
+        // Original victory fanfare for the Dhumbal table.
+        [[523.25,0,.22],[659.25,.2,.22],[783.99,.4,.28],[1046.5,.72,.42],[783.99,1.18,.2],[1046.5,1.42,.55],[1318.51,2.05,.65]].forEach(([frequency,offset,duration])=>{
+          const osc=ctx.createOscillator(),gain=ctx.createGain();
+          osc.type="triangle";osc.frequency.setValueAtTime(frequency,now+offset);
+          gain.gain.setValueAtTime(.0001,now+offset);
+          gain.gain.exponentialRampToValueAtTime(.13,now+offset+.03);
+          gain.gain.exponentialRampToValueAtTime(.0001,now+offset+duration);
+          osc.connect(gain);gain.connect(ctx.destination);
+          osc.start(now+offset);osc.stop(now+offset+duration+.03);
+        });
+        setTimeout(()=>ctx.close().catch(()=>{}),3200);
+      }).catch(()=>{});
     }catch(e){}
   },[mode,dh?.phase,dh?.round]);
   React.useEffect(()=>{
@@ -420,6 +422,7 @@ function App(){
               h("div",{className:"pile"},h("small",null,"DRAW DECK"),h("button",{className:"deck-stack",disabled:dh.phase!=="pick"||dh.turn!==0,onClick:()=>setDh(dhDraw(dh,false))},h("span",null,"✦"),h("b",null,dh.stock.length+" left"))),
               h("div",{className:"pile"},h("small",null,"DISCARD PILE"),dh.discard.length?h(Card,{card:dh.discard[dh.discard.length-1],small:true,disabled:dh.phase!=="pick"||dh.turn!==0||!dh.pairThrown[0],onClick:()=>setDh(dhDraw(dh,true))}):h("span",null,"Empty"),h("small",null,"TOP CARD"))
             ),
+            dh.phase==="done"?h("div",{className:"dh-table-winner","aria-live":"polite"},h("span",{className:"dh-table-winner-crown"},"♛"),h("small",null,"ROUND WINNER"),h("strong",null,NAMES[dh.winner]),h("span",{className:"dh-table-winner-label"},"VICTORY!")):null,
             action?h("div",{className:"dh-last-action"},h("span",null,"LAST MOVE · "+NAMES[action.player]),action.draw==="discard"&&action.drawn?h("div",{className:"dh-drawn-card"},h("small",null,"PICKED UP"),h(Card,{card:action.drawn,small:true})):null,h("div",{className:"dh-move-cards"},action.thrown.map(c=>h(Card,{key:c.id,card:c,small:true}))),h("small",null,(action.type||"Move")+" · "+action.thrown.length+" card"+(action.thrown.length===1?"":"s")+(action.draw==="discard"&&action.drawn?" · from discard":" · blind draw"))):h("div",{className:"dh-last-action empty"}, "Cards thrown by each player appear here")
           ),
           h("div",{className:"dh-seat-bottom "+(dh.turn===0&&activeTurn?"active":"")},
