@@ -427,14 +427,22 @@ function App(){
           )
         ),
         h("div",{className:"dh-control-row"},
-          dh.phase==="draw"&&dh.turn===0? h("div",{className:"dh-turn-controls"},
-            dhTotal(dh.hands[0])<=5?h(Action,{onClick:()=>setDh(dhCall(dh,0))},"Call Dhumbal · "+dhTotal(dh.hands[0])):null,
-            h("span",null,"Choose the face-down deck or the face-up discard card to draw.")
-          ):null,
-          dh.phase==="discard"&&dh.turn===0?h("div",{className:"dh-turn-controls"},
-            h("span",{className:"selection-hint"},dh.selected.length?dhGroupType(dh.hands[0].filter(c=>dh.selected.includes(c.id)))||"Invalid group": "Select a card, a same-rank set, or a suited run of 3+"),
-            h(Action,{onClick:()=>setDh(dhThrow(dh)),disabled:!validDiscard(dh.hands[0].filter(c=>dh.selected.includes(c.id)))},"Throw "+(dhGroupType(dh.hands[0].filter(c=>dh.selected.includes(c.id)))||"cards")+" · "+dh.selected.length),
-            h(Action,{kind:"secondary",onClick:()=>setDh({...dh,selected:[]})},"Clear")
+          dh.turn===0&&dh.phase!=="done"?h("div",{className:"dh-action-dock"},
+            h("div",{className:"dh-action-side dh-action-play"},
+              h("b",{className:"dh-action-heading"},"PICK & THROW"),
+              h("div",{className:"dh-action-buttons"},
+                h(Action,{onClick:()=>setDh(dhDraw(dh,false)),disabled:dh.phase!=="draw"},"Pick from deck"),
+                h(Action,{kind:"secondary",onClick:()=>setDh(dhDraw(dh,true)),disabled:dh.phase!=="draw"||!dh.discard.length},"Pick discard"),
+                h(Action,{onClick:()=>setDh(dhThrow(dh)),disabled:dh.phase!=="discard"||!validDiscard(dh.hands[0].filter(c=>dh.selected.includes(c.id)))},"Throw selected"),
+                dh.phase==="discard"?h(Action,{kind:"ghost",onClick:()=>setDh({...dh,selected:[]}),disabled:!dh.selected.length},"Clear"):null
+              ),
+              h("small",null,dh.phase==="draw"?"Choose one pile to pick a card.":"Select cards in your hand, then throw a valid group.")
+            ),
+            h("div",{className:"dh-action-side dh-action-finish"},
+              h("b",{className:"dh-action-heading"},"FINISH / SHOW CARDS"),
+              h(Action,{kind:"secondary",onClick:()=>setDh(dhCall(dh,0)),disabled:dh.phase!=="draw"||dhTotal(dh.hands[0])>5},"Call Dhumbal · "+dhTotal(dh.hands[0])+" pts"),
+              h("small",null,dhTotal(dh.hands[0])<=5?"Your hand is low enough to call before picking.":"Available when your hand total is 5 or less, before picking.")
+            )
           ):null,
           dh.phase==="draw"&&dh.turn!==0?h("div",{className:"dh-turn-controls opponent-turn"},h("span",{className:"thinking-dots"},h("i"),h("i"),h("i")),h("span",null,NAMES[dh.turn]+" is taking a turn…")):null
         ),
