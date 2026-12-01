@@ -179,12 +179,15 @@ function dhResolve(g,caller=null,finisher=null,finalCards=[]){
   const charges=totals.map((v,i)=>i===winner?0:(caught&&i===caller?25:v));
   const roundPoints=[...charges];
   const matchTotals=(g.totals||[0,0,0,0]).map((v,i)=>v+roundPoints[i]);
-  return {...g,phase:"done",caller,caught,winner,finisher,finalCards:[...finalCards],finalTotals:totals,charges,roundPoints,matchTotals,message:finisher!==null?NAMES[finisher]+" played the final card and emptied their hand — winner of this round!":caller===null?"The stock ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught and takes a 25-point penalty. "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
+  return {...g,phase:"done",caller,caught,winner,finisher,finalCards:[...finalCards],finalTotals:totals,charges,roundPoints,matchTotals,message:finisher!==null?NAMES[finisher]+" finished with a remaining hand worth "+totals[finisher]+" points (5 or less) — winner of this round!":caller===null?"The stock ran out. The lowest hand wins.":caught?NAMES[caller]+" was caught and takes a 25-point penalty. "+NAMES[winner]+" had the lightest hand.":NAMES[caller]+" called Dhumbal and had the lowest total!"};
 }
-function dhCall(g,p=0){return dhResolve(g,p);}
+function dhCall(g,p=0){
+  if(!g.hands[p].length||dhTotal(g.hands[p])>5)return {...g,message:"You can finish only with at least one card remaining and a hand total of 5 or less."};
+  return dhResolve(g,p);
+}
 function dhStartTurn(g,p){
   const x={...g,turn:p,phase:"draw",selected:[],drawn:null,drawSource:null};
-  if(p!==0&&dhTotal(x.hands[p])<=5)return dhResolve(x,p);
+  if(p!==0&&x.hands[p].length>0&&dhTotal(x.hands[p])<=5)return dhResolve(x,p);
   return x;
 }
 function dhTakeStock(x){
@@ -209,7 +212,7 @@ function dhWouldImprove(hand,card){
 }
 function dhBotTurn(g,p){
   let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],selected:[],history:[...(g.history||[])]};
-  if(dhTotal(x.hands[p])<=5)return dhResolve(x,p);
+  if(x.hands[p].length>0&&dhTotal(x.hands[p])<=5)return dhResolve(x,p);
   const top=x.discard[x.discard.length-1];const takeDiscard=!!top&&((dhWouldImprove(x.hands[p],top)&&dhValue(top)<=10)||dhValue(top)<=3)&&Math.random()<.82;
   const drawn=takeDiscard?x.discard.pop():dhTakeStock(x);
   if(!drawn)return dhResolve(x,null);
@@ -238,7 +241,7 @@ function dhBotTurn(g,p){
   x.lastAction={player:p,draw:takeDiscard?"discard":"stock",drawn:takeDiscard?drawn:null,thrown,type};
   x.history.push({player:p,draw:takeDiscard?"discard":"stock",drawn:takeDiscard?drawn:null,thrown,type});
   x.message=NAMES[p]+(takeDiscard?" picked up "+cardText(drawn)+" from the discard pile. ":" drew from the stock. ")+ "and threw "+thrown.map(cardText).join(", ")+".";
-  if(x.hands[p].length===0)return dhResolve(x,null,p,thrown);
+  if(x.hands[p].length>0&&dhTotal(x.hands[p])<=5)return dhResolve(x,null,p,thrown);
   if(x.throws>=200)return dhResolve(x,null);
   const next=(p+1)%4;
   return dhStartTurn(x,next);
@@ -268,7 +271,7 @@ function dhThrow(g){
   x.lastAction={player:0,draw:g.drawSource,drawn:g.drawSource==="discard"?g.hands[0].find(c=>c.id===g.drawn):null,thrown:cards,type};
   x.history.push(x.lastAction);
   x.message="You threw a "+type.toLowerCase()+": "+cards.map(cardText).join(", ")+".";
-  if(x.hands[0].length===0)return dhResolve(x,null,0,cards);
+  if(x.hands[0].length>0&&dhTotal(x.hands[0])<=5)return dhResolve(x,null,0,cards);
   if(x.throws>=200)return dhResolve(x,null);
   return dhStartTurn(x,1);
 }
@@ -440,8 +443,8 @@ function App(){
             ),
             h("div",{className:"dh-action-side dh-action-finish"},
               h("b",{className:"dh-action-heading"},"FINISH / SHOW CARDS"),
-              h(Action,{kind:"secondary",onClick:()=>setDh(dhCall(dh,0)),disabled:dh.phase!=="draw"||dhTotal(dh.hands[0])>5},"Call Dhumbal · "+dhTotal(dh.hands[0])+" pts"),
-              h("small",null,dhTotal(dh.hands[0])<=5?"Your hand is low enough to call before picking.":"Available when your hand total is 5 or less, before picking.")
+              h(Action,{kind:"secondary",onClick:()=>setDh(dhCall(dh,0)),disabled:dh.phase!=="draw"||dh.hands[0].length===0||dhTotal(dh.hands[0])>5},"Finish · "+dhTotal(dh.hands[0])+" pts"),
+              h("small",null,dh.hands[0].length>0&&dhTotal(dh.hands[0])<=5?"You can finish now: your remaining hand is worth 5 points or less.":"Finish is available before picking when you have at least one card left and your total is 5 or less.")
             )
           ):null,
           dh.phase==="draw"&&dh.turn!==0?h("div",{className:"dh-turn-controls opponent-turn"},h("span",{className:"thinking-dots"},h("i"),h("i"),h("i")),h("span",null,NAMES[dh.turn]+" is taking a turn…")):null
@@ -450,9 +453,10 @@ function App(){
         dhResult,
       ),
       h("div",{className:"how-card"},h("b",null,"DHUMBAL (JHYAP) · COMPLETE RULES"),
-        h("p",null,h("strong",null,"Goal. "),"Keep your hand total as low as possible. Each player starts with five cards. The lowest hand wins when someone calls."),
+        h("p",null,h("strong",null,"Goal. "),"Keep your hand total as low as possible. Each player starts with five cards. You can finish only when at least one card remains and the total value of your remaining hand is 5 points or less. Emptying your hand alone does not win."),
         h("p",null,h("strong",null,"Card values. "),"Ace = 1; 2–10 = printed value; J, Q and K = 10 each. No trumps. This table uses a five-point call limit and a 25-point caught-call penalty."),
-        h("p",null,h("strong",null,"Your turn. "),"At the start of your turn, before drawing, you may call Dhumbal if your hand totals 5 or less. Otherwise draw exactly one card from the face-down stock or the top of the face-up discard pile, then throw at least one card."),
+        h("p",null,h("strong",null,"Finish rule. "),"After throwing, if you still have at least one card and the total value of your remaining hand is 5 points or less, you finish the round and reveal the hands. Throwing your last card and reaching zero cards does not automatically win."),
+        h("p",null,h("strong",null,"Your turn. "),"At the start of your turn, before drawing, you may finish if your hand has at least one card and totals 5 or less. Otherwise draw exactly one card from the face-down stock or the top of the face-up discard pile, then throw at least one card."),
         h("p",null,h("strong",null,"Valid throws. "),"Throw one card; two, three or four cards of the same rank; or a run of at least three consecutive cards of the same suit. A–2–3 is valid. Q–K–A and mixed-suit runs are not valid in this version."),
         h("p",null,h("strong",null,"Important restriction. "),"If you take the top discard card, you cannot throw that same card away during the same turn, even as part of a set or run. A card drawn from the stock may be thrown immediately."),
         h("p",null,h("strong",null,"Calling and penalty. "),"When you call, all hands are revealed. You win only if every other player has a higher total. If anyone ties or beats your total, your call is caught and you receive 25 points; the lowest-hand opponent wins."),
