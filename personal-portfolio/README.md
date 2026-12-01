@@ -1,13 +1,14 @@
 # Personal Portfolio — Abinash Lamichhane
 
-A standalone personal portfolio website built with HTML, CSS and JavaScript.
+A standalone personal portfolio website built with HTML, CSS, JavaScript and React. The homepage includes a React-powered project gallery with interactive category filtering.
 
 ## Features
 - Responsive layout for desktop, tablet and mobile
 - Animated hero artwork and floating elements
 - Scroll progress indicator and section-aware navigation
 - Scroll reveal transitions using Intersection Observer
-- Interactive project filters
+- React functional components, useState and useMemo in the project gallery
+- Interactive project filters powered by React
 - Keyboard-friendly navigation and reduced-motion support
 - No build tools or framework installation required
 
