@@ -471,3 +471,18 @@ body{background:radial-gradient(ellipse at 50% 0%,#273b42 0,#111a20 48%,#080e13 
 .dh-turn-controls .thinking-dots i:nth-child(2){animation-delay:.16s}
 .dh-turn-controls .thinking-dots i:nth-child(3){animation-delay:.32s}
 @media(prefers-reduced-motion:reduce){.dh-turn-controls .thinking-dots i{animation:none}}
+
+
+/* Dhumbal round champion and final-card reveal */
+.dh-champion{margin:8px 0 20px;padding:22px 14px;text-align:center;border:1px solid rgba(226,190,105,.55);border-radius:18px;background:radial-gradient(ellipse at 50% 0%,rgba(226,190,105,.2),rgba(12,25,29,.18) 72%);animation:dhChampionIn .65s cubic-bezier(.2,.8,.2,1) both}
+.dh-champion-crown{display:block;font-size:38px;color:#e7c16f;line-height:1.1;text-shadow:0 0 22px rgba(231,193,111,.55)}
+.dh-champion small{display:block;margin-top:8px;letter-spacing:.2em;font-weight:800;color:#e7c16f}
+.dh-champion h2{margin:7px 0;font-size:clamp(27px,6vw,40px);font-weight:900;letter-spacing:.04em;color:#fff}
+.dh-champion p{margin:0 auto;max-width:560px;color:var(--muted,#b9c4c3)}
+.dh-final-play{margin:14px 0 20px;padding:16px;border-radius:14px;border:1px solid rgba(231,193,111,.45);background:rgba(231,193,111,.08);text-align:center}
+.dh-final-play>b{display:block;margin-bottom:12px;color:#e7c16f;letter-spacing:.08em}
+.dh-final-cards{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.dh-final-cards .playing-card{transform:translateY(0);animation:dhFinalCard .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dhChampionIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dhFinalCard{from{opacity:0;transform:translateY(-18px) rotate(-5deg) scale(.85)}to{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.dh-champion,.dh-final-cards .playing-card{animation:none}}
