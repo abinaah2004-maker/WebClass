@@ -329,6 +329,18 @@ function App(){
       }).catch(()=>{});
     }catch(e){}
   },[mode,dh?.phase,dh?.round]);
+  const botSoundState=React.useRef("");
+  React.useEffect(()=>{
+    let signature="";
+    if(mode==="call"&&call)signature="call:"+call.phase+":"+call.current+":"+call.trick.length;
+    else if(mode==="teen"&&teen)signature="teen:"+teen.phase+":"+teen.turn+":"+teen.turns;
+    else if(mode==="dh"&&dh)signature="dh:"+dh.phase+":"+dh.turn+":"+dh.throws;
+    if(botSoundState.current&&signature!==botSoundState.current&&
+      ((mode==="call"&&call?.phase==="play"&&call.current!==0)||
+       (mode==="teen"&&teen?.phase==="play"&&teen.turn!==0)||
+       (mode==="dh"&&dh?.phase==="throw"&&dh.turn!==0)))playGameSound("card");
+    botSoundState.current=signature;
+  },[mode,call?.phase,call?.current,call?.trick.length,teen?.phase,teen?.turn,teen?.turns,dh?.phase,dh?.turn,dh?.throws]);
   React.useEffect(()=>{
     if(mode!=="call"||!call)return;
     if(call.phase==="play"&&call.current!==0){
