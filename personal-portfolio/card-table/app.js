@@ -129,10 +129,6 @@ function teenAdvance(g){
   const alive=x.active.map((v,i)=>v?i:-1).filter(i=>i>=0);
   if(alive.length<=1)return teenFinish(x,alive[0]??0);
   if(p===0){x.turn=0;return x;}
-  if(alive.length===2&&Math.random()<.18){
-    const other=alive.find(i=>i!==p),winner=cmpRank(x.hands[p],x.hands[other])>0?p:other;
-    x.message=NAMES[p]+" called a showdown against "+NAMES[other]+".";return teenFinish(x,winner,true);
-  }
   if(alive.length>2&&Math.random()<.16){x.active[p]=false;x.message=NAMES[p]+" packed and left the hand.";}
   else{const cost=x.seen[p]?20:10;const paid=Math.min(cost,x.stacks[p]);x.contrib[p]+=paid;x.stacks[p]-=paid;x.pot+=paid;x.message=NAMES[p]+" stayed "+(x.seen[p]?"seen":"blind")+" and added "+cost+" chips.";if(!x.seen[p]&&Math.random()<.18)x.seen[p]=true;}
   x.turn=(p+1)%4;x.turns++;
@@ -286,6 +282,11 @@ function App(){
       return ()=>clearTimeout(timer);
     }
   },[mode,call?.phase,call?.current,call?.trick.length]);
+  React.useEffect(()=>{
+    if(mode!=="teen"||!teen||teen.phase!=="play"||teen.turn===0)return;
+    const timer=setTimeout(()=>setTeen(current=>current&&current.phase==="play"&&current.turn!==0?teenAdvance(current):current),850);
+    return ()=>clearTimeout(timer);
+  },[mode,teen?.phase,teen?.turn,teen?.turns]);
   function startCall(){setCall(freshCall());setMode("call");}
   function startTeen(){setTeen(newTeen());setMode("teen");}
   function nextTeen(){setTeen(newTeen(teen.stacks,teen.round+1));}
@@ -345,7 +346,7 @@ function App(){
         h("div",{className:"teen-matchbar"},h("span",null,"ROUND "+teen.round),h("span",null,"PRACTICE MATCH · NO REAL MONEY")),h("div",{className:"teen-bankroll"},teen.stacks.map((v,i)=>h("span",{key:i},NAMES[i]+" · "+v+" chips"))),h("div",{className:"pot-pill"},"CENTRE POT · "+teen.pot+" chips"),
         h("p",{className:"notice",role:"status"},teen.message),
         h("div",{className:"players teen-players"},teen.active.map((active,i)=>h("div",{className:"player-seat"+(i===0?" you":"")+(active?"":" folded")+(teen.turn===i&&teen.phase==="play"?" active":"") ,key:i},h("b",null,NAMES[i]),h("small",null,active?(teen.seen[i]?"SEEN":"BLIND")+" · "+teen.contrib[i]+" in":"PACKED"),h("small",null,(teen.stacks[i]||0)+" chips left"),h("small",null,active?(i===0?"YOUR TURN":teen.turn===i?"ACTING NOW":"IN THE HAND"):"OUT"),i===0&&active?h("div",{className:"teen-hand"},teen.hands[0].map(c=>h(Card,{card:c,hidden:!teen.seen[0],small:true}))):h("div",{className:"back-row"},active?Array.from({length:3},(_,j)=>h(Card,{card:{rank:"?",suit:"♠"},hidden:true,small:true})):h("span",null,"Folded"))))),
-        teen.phase==="play"&&teen.turn===0?h("div",{className:"teen-actions"},!teen.seen[0]?h(Action,{kind:"secondary",onClick:()=>setTeen(teenAct(teen,"look"))},"👁 Look at cards"):null,h(Action,{onClick:()=>setTeen(teenAct(teen,"play"))},"Stay in · "+(teen.seen[0]?20:10)+" chips"),h(Action,{kind:"danger",onClick:()=>setTeen(teenAct(teen,"pack"))},"Pack / Fold"),alive.length===2?h(Action,{kind:"secondary",onClick:()=>setTeen(teenAct(teen,"show"))},"Show cards"):null):teen.phase==="play"?h("div",{className:"turn-step teen-turn-step"},h("p",null,NAMES[teen.turn]+" is deciding…"),h(Action,{onClick:()=>setTeen(teenAdvance(teen))},"Reveal "+NAMES[teen.turn]+"'s action →")):null,
+        teen.phase==="play"&&teen.turn===0?h("div",{className:"teen-actions"},!teen.seen[0]?h(Action,{kind:"secondary",onClick:()=>setTeen(teenAct(teen,"look"))},"👁 Look at cards"):null,h(Action,{onClick:()=>setTeen(teenAct(teen,"play"))},"Stay in · "+(teen.seen[0]?20:10)+" chips"),h(Action,{kind:"danger",onClick:()=>setTeen(teenAct(teen,"pack"))},"Pack / Fold"),alive.length===2?h(Action,{kind:"secondary",onClick:()=>setTeen(teenAct(teen,"show"))},"Show cards"):null):teen.phase==="play"?h("div",{className:"turn-step teen-turn-step"},h("span",{className:"thinking-dots"},h("i"),h("i"),h("i")),h("p",null,NAMES[teen.turn]+" is choosing to stay in or fold…")):null,
         teen.phase==="done"?h("div",{className:"result-box"},h("h2",null,NAMES[teen.lastWinner]+" wins!"),h("p",null,"Pot: "+teen.pot+" practice chips"),teen.hands.map((hand,i)=>h("div",{className:"reveal-hand"},h("b",null,NAMES[i]+(teen.active[i]?"":" · folded")),hand.map(c=>h(Card,{card:c,small:true})),h("small",null,HAND_NAMES[teenRank(hand)[0]]))),h(Action,{onClick:nextTeen},"Next hand →")):null
       ),
       h("div",{className:"how-card"},h("b",null,"HAND RANKINGS · STRONGEST FIRST")," Trail (three same rank) → Pure sequence (same suit, consecutive) → Sequence → Colour (same suit) → Pair → High card. Blind means you have not looked. Seen means you have. Stay in to add practice chips, or pack to leave. This is a simplified friendly version; house rules can differ.")
