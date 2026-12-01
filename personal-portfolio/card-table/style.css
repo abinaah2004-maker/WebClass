@@ -433,3 +433,32 @@ body{background:radial-gradient(ellipse at 50% 0%,#273b42 0,#111a20 48%,#080e13 
   .teen-arena .teen-hand .playing-card:not(.back) .card-rank{font-size:20px!important}
   .teen-arena .teen-hand .playing-card:not(.back) .card-suit{font-size:25px!important}
 }
+
+
+/* Final Teen Patti rank fallback: render rank directly on the card face */
+.teen-arena .teen-hand .playing-card:not(.back)::after{
+  content:attr(data-rank)!important;
+  position:absolute!important;
+  top:7px!important;
+  left:8px!important;
+  z-index:10!important;
+  display:block!important;
+  color:#17232c!important;
+  -webkit-text-fill-color:#17232c!important;
+  font-family:Georgia,serif!important;
+  font-size:22px!important;
+  font-weight:900!important;
+  line-height:1!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+}
+.teen-arena .teen-hand .playing-card.red:not(.back)::after{
+  color:#bd293d!important;
+  -webkit-text-fill-color:#bd293d!important;
+}
+@media(max-width:760px){
+  .teen-arena .teen-hand .playing-card:not(.back)::after{
+    top:6px!important;left:7px!important;font-size:21px!important;
+  }
+}
