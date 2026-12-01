@@ -149,7 +149,7 @@ function dhValue(c){return c.rank==="A"?1:["J","Q","K"].includes(c.rank)?10:Numb
 function dhTotal(hand){return hand.reduce((s,c)=>s+dhValue(c),0);}
 function newDhumbal(totals=[0,0,0,0],round=1){
   const d=deck(),hands=Array.from({length:4},()=>d.splice(0,5)),discard=[d.pop()];
-  return {hands,stock:d,discard,turn:0,phase:"throw",selected:[],drawn:null,drawSource:null,pairThrown:[false,false,false,false],throws:0,round,totals:[...totals],history:[],lastAction:null,message:"Your turn: throw first. After throwing, pick one card. You need to have thrown a pair to pick from the discard pile."};
+  return {hands,stock:d,discard,turn:0,phase:"throw",selected:[],drawn:null,drawSource:null,pairThrown:[false,false,false,false],pendingThrow:[],throws:0,round,totals:[...totals],history:[],lastAction:null,message:"Your turn: throw first. After throwing, pick one card. You need to have thrown a pair to pick from the discard pile."};
 }
 function dhRank(c){return c.rank==="A"?1:RANKS.indexOf(c.rank)+2;}
 function dhIsRun(cards){
@@ -180,7 +180,7 @@ function dhResolve(g,caller=null,finisher=null,finalCards=[]){
 }
 function dhCall(g,p=0){
   if(!g.hands[p].length||dhTotal(g.hands[p])>5)return {...g,message:"You can finish only with at least one card remaining and a hand total of 5 or less."};
-  return dhResolve(g,p);
+  return dhResolve({...g,discard:[...g.discard,...(g.pendingThrow||[])]},p,null,g.pendingThrow||[]);
 }
 function dhStartTurn(g,p){
   return {...g,turn:p,phase:"throw",selected:[],drawn:null,drawSource:null};
@@ -226,15 +226,16 @@ function dhBotTurn(g,p){
   const type=dhGroupType(thrown),ids=new Set(thrown.map(card=>card.id));
   x.hands[p]=hand.filter(card=>!ids.has(card.id));
   if(type==="Pair")x.pairThrown[p]=true;
-  x.discard.push(...thrown);x.throws=(x.throws||0)+1;
+  x.pendingThrow=thrown;x.throws=(x.throws||0)+1;
   x.lastAction={player:p,draw:null,drawn:null,thrown,type};
   x.history.push(x.lastAction);
   x.message=NAMES[p]+" threw "+thrown.map(cardText).join(", ")+".";
-  if(x.hands[p].length>0&&dhTotal(x.hands[p])<=5)return dhResolve(x,null,p,thrown);
+  if(x.hands[p].length>0&&dhTotal(x.hands[p])<=5)return dhResolve({...x,discard:[...x.discard,...thrown]},null,p,thrown);
   const top=x.discard[x.discard.length-1],takeDiscard=!!x.pairThrown[p]&&!!top&&dhWouldImprove(x.hands[p],top)&&Math.random()<.7;
   const drawn=takeDiscard?x.discard.pop():dhTakeStock(x);
   if(!drawn)return dhResolve(x,null);
   x.hands[p].push(drawn);
+  x.discard.push(...thrown);x.pendingThrow=[];
   x.lastAction={...x.lastAction,draw:takeDiscard?"discard":"stock",drawn:takeDiscard?drawn:null};
   x.history[x.history.length-1]=x.lastAction;
   x.message+=" "+(takeDiscard?"Picked "+cardText(drawn)+" from the discard pile.":"Picked one card from the deck.");
@@ -248,12 +249,12 @@ function dhBots(g){
 function dhDraw(g,fromPile){
   if(g.phase!=="pick"||g.turn!==0)return g;
   if(fromPile&&!g.pairThrown[0])return {...g,message:"You must throw a pair before you can pick a card from the discard pile. Pick from the deck instead."};
-  let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],history:[...(g.history||[])]};
+  let x={...g,hands:g.hands.map(a=>[...a]),stock:[...g.stock],discard:[...g.discard],pendingThrow:[...(g.pendingThrow||[])],history:[...(g.history||[])]};
   let card;
   if(fromPile&&x.discard.length){card=x.discard.pop();x.drawSource="discard";}
   else{card=dhTakeStock(x);x.drawSource="stock";}
   if(!card)return dhResolve(x,null);
-  x.hands[0].push(card);x.drawn=card.id;
+  x.hands[0].push(card);x.drawn=card.id;x.discard.push(...(x.pendingThrow||[]));x.pendingThrow=[];
   if(x.history.length){
     const last=x.history[x.history.length-1];
     if(last.player===0){last.draw=x.drawSource;last.drawn=x.drawSource==="discard"?card:null;}
@@ -267,7 +268,7 @@ function dhThrow(g){
   if(g.phase!=="throw"||!g.selected.length)return g;
   const cards=g.hands[0].filter(card=>g.selected.includes(card.id)),type=dhGroupType(cards);
   if(!type)return {...g,message:"Invalid throw. Play one card, a same-rank pair/set, or a suited run of 3+ cards."};
-  let x={...g,hands:g.hands.map((hand,i)=>i===0?hand.filter(card=>!g.selected.includes(card.id)):[...hand]),discard:[...g.discard,...cards],selected:[],drawn:null,drawSource:null,phase:"pick",throws:(g.throws||0)+1,history:[...(g.history||[])]};
+  let x={...g,hands:g.hands.map((hand,i)=>i===0?hand.filter(card=>!g.selected.includes(card.id)):[...hand]),discard:[...g.discard],pendingThrow:[...cards],selected:[],drawn:null,drawSource:null,phase:"pick",throws:(g.throws||0)+1,history:[...(g.history||[])]};
   if(type==="Pair")x.pairThrown=[...(g.pairThrown||[false,false,false,false])].map((v,i)=>i===0?true:v);
   x.lastAction={player:0,draw:null,drawn:null,thrown:cards,type};
   x.history.push(x.lastAction);
@@ -457,7 +458,7 @@ function App(){
         h("p",null,h("strong",null,"Finish rule. "),"After throwing, if your remaining hand is 5 points or less, the Finish button becomes available. You decide when to press it; the game does not reveal your cards automatically. When you finish, all four players’ hands are revealed and the round ends."),
         h("p",null,h("strong",null,"Your turn. "),"First throw a valid card or group from your hand. Only after throwing, pick exactly one card. You may pick from the face-down deck at any time; you may pick the top discard only after you have thrown a pair (two cards of the same rank) during the game."),
         h("p",null,h("strong",null,"Valid throws. "),"Throw one card; two, three or four cards of the same rank; or a run of at least three consecutive cards of the same suit. A–2–3 is valid. Q–K–A and mixed-suit runs are not valid in this version."),
-        h("p",null,h("strong",null,"Important restriction. "),"You must have thrown a pair before you are allowed to pick a card thrown by another player from the discard pile. Until then, pick only from the face-down deck."),
+        h("p",null,h("strong",null,"Important restriction. "),"You must have thrown a pair before you are allowed to pick a previously discarded card from another player. Your own just-thrown cards are added to the discard pile only after you pick."),
         h("p",null,h("strong",null,"Calling and penalty. "),"When you call, all hands are revealed. You win only if every other player has a higher total. If anyone ties or beats your total, your call is caught and you receive 25 points; the lowest-hand opponent wins."),
         h("p",null,h("strong",null,"Scoring. "),"The round winner adds 0 points. Every other player adds their remaining hand value; a caught caller adds 25 instead of their hand value. Scores accumulate, so the lowest match score is best."),
         h("p",null,h("strong",null,"End of stock. "),"If the stock runs out and nobody calls, all hands are compared and the lowest hand wins. Some families use different call limits or court-card values.")
