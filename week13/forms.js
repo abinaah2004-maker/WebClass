@@ -367,21 +367,24 @@
       return () => window.removeEventListener('hashchange', sync);
     }, []);
     return h(React.Fragment, null,
-      h('section', { className: 'week13-workflow', 'aria-labelledby': 'workflow-title' },
+      h('section', { className: 'checkin-hero', 'aria-labelledby': 'checkin-title' },
         h('div', null,
-          h('span', { className: 'eyebrow' }, 'Guided practice'),
-          h('h2', { id: 'workflow-title' }, 'Registration to profile'),
-          h('p', null, 'Complete registration, carry your name into the profile, import checklist skills, and save a student profile.')),
-        h('div', { className: 'workflow-actions' },
-          h('button', { type: 'button', onClick: startDemo }, 'Try guided demo'),
-          demoMode && h('button', { type: 'button', className: 'secondary', onClick: () => {
-            setDemoMode(false); setDemoRun(value => value + 1); setRegisteredName(''); setProfileSaved(false);
-            setSelectedSkills([]); openExercise('registration');
-          } }, 'Exit demo')),
-        h('div', { className: 'workflow-status' },
-          h('p', null, 'Registration: ', h('strong', null, registeredName ? 'Complete' : 'Not completed')),
-          h('p', null, 'Checklist skills: ', h('strong', null, String(selectedSkills.length))),
-          h('p', null, 'Profile: ', h('strong', null, profileSaved ? 'Saved' : 'Not saved')))),
+          h('span', { className: 'eyebrow' }, 'WEEK 13 / REACT FORMS'),
+          h('h2', { id: 'checkin-title' }, 'Campus Check-in'),
+          h('p', null, 'Follow one student journey: complete registration, carry details into a profile, add skills, and save a profile card.'),
+          h('div', { className: 'checkin-actions' },
+            h('button', { type: 'button', onClick: startDemo }, demoMode ? 'Restart guided demo' : 'Try guided demo'),
+            h('button', { type: 'button', className: 'secondary', onClick: () => openExercise('registration') }, 'Open registration'),
+            demoMode && h('button', { type: 'button', className: 'secondary', onClick: () => {
+              setDemoMode(false); setDemoRun(value => value + 1); setRegisteredName(''); setProfileSaved(false);
+              setSelectedSkills([]); openExercise('registration');
+            } }, 'Exit demo'))),
+        h('aside', { className: 'checkin-status', 'aria-label': 'Campus check-in progress' },
+          h('h3', null, 'Journey progress'),
+          h('ol', null,
+            h('li', null, 'Registration handoff', h('strong', { 'data-done': Boolean(registeredName) }, registeredName ? 'Complete' : 'Pending')),
+            h('li', null, 'Skills selected', h('strong', { 'data-done': selectedSkills.length > 0 }, String(selectedSkills.length))),
+            h('li', null, 'Profile saved', h('strong', { 'data-done': profileSaved }, profileSaved ? 'Complete' : 'Pending'))))),
       h('div', { className: 'lab-layout' },
         h('nav', { className: 'lab-nav', 'aria-label': 'Exercises' },
           [['Practice', tasks.slice(0, 3)], ['Challenges', tasks.slice(3, 5)], ['Homework', tasks.slice(5)]]
