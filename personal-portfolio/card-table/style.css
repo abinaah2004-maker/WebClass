@@ -383,3 +383,53 @@ body{background:radial-gradient(ellipse at 50% 0%,#273b42 0,#111a20 48%,#080e13 
  .teen-arena .teen-hand .playing-card.small span{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){.teen-turn-step .thinking-dots i{animation:none}}
+
+
+/* Teen Patti face cards: force rank and suit to remain readable on mobile */
+.teen-arena .teen-hand .playing-card:not(.back){
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  align-items:flex-start!important;
+  overflow:visible!important;
+  background:#fffdf7!important;
+  color:#17232c!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+.teen-arena .teen-hand .playing-card:not(.back) .card-rank{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  z-index:2!important;
+  margin:0!important;
+  padding:0!important;
+  color:#17232c!important;
+  -webkit-text-fill-color:#17232c!important;
+  font-family:Georgia,serif!important;
+  font-size:22px!important;
+  font-weight:900!important;
+  line-height:1!important;
+}
+.teen-arena .teen-hand .playing-card:not(.back) .card-suit{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  z-index:2!important;
+  color:inherit!important;
+  -webkit-text-fill-color:currentColor!important;
+  font-family:Georgia,serif!important;
+  font-size:27px!important;
+  line-height:1!important;
+}
+.teen-arena .teen-hand .playing-card.red:not(.back) .card-rank,
+.teen-arena .teen-hand .playing-card.red:not(.back) .card-suit{
+  color:#bd293d!important;
+  -webkit-text-fill-color:#bd293d!important;
+}
+.teen-arena .teen-hand .playing-card.back .card-back-mark{display:grid;place-items:center}
+@media(max-width:760px){
+  .teen-arena .teen-hand .playing-card:not(.back) .card-rank{font-size:20px!important}
+  .teen-arena .teen-hand .playing-card:not(.back) .card-suit{font-size:25px!important}
+}
