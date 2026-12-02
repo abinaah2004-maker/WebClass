@@ -1,7 +1,10 @@
 (() => {
   "use strict";
   const h = React.createElement;
-  const gameLink = "card-table/";
+  const scriptUrl = document.currentScript ? document.currentScript.src : location.href;
+  const portfolioBase = new URL("./", scriptUrl);
+  const gameLink = new URL("card-table/", portfolioBase).href;
+  const koreanLink = new URL("demos/korean/", portfolioBase).href;
 
   const projects = [
     {
@@ -36,11 +39,16 @@
       title: "Learn Korean With Me",
       description: "A practical Korean-learning app concept with everyday scenarios, useful expressions and interactive lessons.",
       technologies: ["React", "JavaScript", "Learning UI"],
-      link: "demos/korean/", linkText: "Try a lesson ↗", visual: "visual-memory",
+      link: koreanLink, linkText: "Try a lesson ↗", visual: "visual-memory",
       artwork: h("div",{className:"memory-symbols korean-symbols"},["가","나","다"].map((symbol,i)=>h("b",{key:i},symbol))),
       caption: "LEARN A LITTLE EVERY DAY"
     }
   ];
+
+  const allTechnologies = [...new Set(projects.flatMap(project => project.technologies))].sort();
+  const params = new URLSearchParams(location.search);
+  const requestedTech = params.get("tech");
+  const initialTech = requestedTech && allTechnologies.includes(requestedTech) ? requestedTech : "all";
 
   function ProjectCard({project}) {
     return h("article",{className:"project-card"},
@@ -55,7 +63,7 @@
         h("p",null,project.description),
         h("div",{className:"project-bottom"},
           h("div",{className:"tech-list"},project.technologies.map(tech=>h("span",{key:tech},tech))),
-          h("a",{href:project.link,target:"_blank",rel:"noreferrer"},project.linkText)
+          h("a",{href:project.link},project.linkText)
         )
       )
     );
@@ -63,31 +71,71 @@
 
   function ProjectsApp() {
     const [filter,setFilter] = React.useState("all");
+    const [tech,setTech] = React.useState(initialTech);
+
+    React.useEffect(() => {
+      const syncFromUrl = () => {
+        const value = new URLSearchParams(location.search).get("tech");
+        setTech(value && allTechnologies.includes(value) ? value : "all");
+      };
+      window.addEventListener("popstate", syncFromUrl);
+      return () => window.removeEventListener("popstate", syncFromUrl);
+    }, []);
+
     const visibleProjects = React.useMemo(
-      ()=>projects.filter(project=>filter==="all"||project.category===filter),
-      [filter]
+      () => projects.filter(project =>
+        (filter === "all" || project.category === filter) &&
+        (tech === "all" || project.technologies.includes(tech))
+      ),
+      [filter,tech]
     );
-    const filters = [
-      {id:"all",label:"All projects",count:"04"},
+
+    function chooseTech(value) {
+      setTech(value);
+      const url = new URL(location.href);
+      if (value === "all") url.searchParams.delete("tech");
+      else url.searchParams.set("tech", value);
+      history.pushState({}, "", url);
+    }
+
+    const categoryFilters = [
+      {id:"all",label:"All projects"},
       {id:"games",label:"Games"},
       {id:"learning",label:"Learning"}
     ];
+
     return h(React.Fragment,null,
       h("div",{className:"project-toolbar reveal visible"},
-        h("div",{className:"filter-group",role:"group","aria-label":"Filter projects"},
-          filters.map(item=>h("button",{
+        h("div",{className:"filter-group",role:"group","aria-label":"Filter by project type"},
+          categoryFilters.map(item=>h("button",{
             key:item.id,type:"button",
             className:"filter-button"+(filter===item.id?" active":""),
             "aria-pressed":String(filter===item.id),
             onClick:()=>setFilter(item.id)
-          },item.label,item.count?h("span",null,item.count):null))
+          },item.label))
         ),
         h("span",{className:"project-count","aria-live":"polite"},
           "Showing "+visibleProjects.length+(visibleProjects.length===1?" project":" projects")
         )
       ),
+      h("div",{className:"technology-filter"},
+        h("div",{className:"technology-filter-heading"},
+          h("span",null,"FILTER BY TECHNOLOGY"),
+          h("span",null,"Choose a tool to narrow the list")
+        ),
+        h("div",{className:"filter-group",role:"group","aria-label":"Filter by technology"},
+          [ "all", ...allTechnologies ].map(value=>h("button",{
+            key:value,type:"button",
+            className:"filter-button tech-filter-button"+(tech===value?" active":""),
+            "aria-pressed":String(tech===value),
+            onClick:()=>chooseTech(value)
+          },value==="all"?"All technologies":value))
+        )
+      ),
       h("div",{className:"projects-grid"},
-        visibleProjects.map(project=>h(ProjectCard,{key:project.number,project}))
+        visibleProjects.length
+          ? visibleProjects.map(project=>h(ProjectCard,{key:project.number,project}))
+          : h("p",{className:"empty-projects",role:"status"},"No projects match both filters. Try another technology or project type.")
       )
     );
   }
