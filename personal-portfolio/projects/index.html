@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse Abinash Lamichhane's personal projects by category and technology.">
+  <meta name="theme-color" content="#0b1020">
+  <title>Projects | Abinash Lamichhane</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Abinash Lamichhane home"><span class="brand-symbol">A<span>.</span></span><span>ABINASH LAMICHHANE</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#skills">Skills</a>
+      <a class="active" href="./">Projects</a>
+      <a class="nav-contact" href="../index.html#contact">Let's talk <span>↗</span></a>
+    </nav>
+  </header>
+  <main class="section-wrap projects-page-main">
+    <a class="projects-page-back" href="../index.html#projects">← BACK TO PORTFOLIO</a>
+    <section class="projects-page-intro">
+      <p class="eyebrow">PROJECT ARCHIVE / 2026</p>
+      <h1>Ideas made <em>interactive.</em></h1>
+      <p>Explore my independent projects and experiments. Filter by project type or technology, and share a filtered view with its URL.</p>
+    </section>
+    <div id="reactProjectsRoot" aria-live="polite"></div>
+  </main>
+  <footer class="site-footer">
+    <a class="brand" href="../index.html"><span class="brand-symbol">A<span>.</span></span><span>ABINASH LAMICHHANE</span></a>
+    <span>PERSONAL PROJECTS · 2026</span>
+    <a href="../index.html#home">Back to top ↑</a>
+  </footer>
+  <script src="../projects.js" defer></script>
+</body>
+</html>
