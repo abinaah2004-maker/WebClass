@@ -20,6 +20,7 @@
 7. Optimistic Updates — immediate UI updates and rollback on failure.
 8. API Safety Desk — CORS, environment variables and HTTP status codes.
 9. GitHub Explorer — search public repositories and filter by language.
+10. Study Guide Checkpoint — four companion questions on async useEffect callbacks, fetching post #1 with cleanup, response.json() versus JSON.parse(), and checking status and Content-Type.
 
 ## Implementation notes
 
