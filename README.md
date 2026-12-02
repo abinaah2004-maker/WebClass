@@ -31,6 +31,7 @@ This repository contains my weekly web-programming exercises, practical projects
 | 12 Monday | React state, useState, tech desk builder and interactive state exercises | [Week 12 Monday](week12/index.html) |
 | 12 Friday | React effects, data fetching, timers, browser events and cleanup | [Week 12 Friday](week12/friday/index.html) |
 | 13 Monday | Seven React form exercises, validation, skills integration, profile studio and downloadable profile cards | [Week 13 Monday](week13/index.html) |
+| 14 Monday | REST APIs, Fetch, async request states, cancellation, HTTP methods, custom hooks, optimistic updates and GitHub API project | [Week 14 Monday](week14/index.html) |
 
 For the full set of links, use the [published coursework homepage](https://abinaah2004-maker.github.io/WebClass/).
 
@@ -61,6 +62,7 @@ The Week 11 pages currently use React 18, ReactDOM and Babel Standalone from pub
 - [Monday tests](week11-monday/tests.html)
 - [Friday tests](week11-friday/tests.html)
 - [Week 10 portfolio tests](week10/portfolio/tests.html)
+- [Week 14 manual test checklist](week14/tests.html)
 
 Automated checks are useful, but they do not replace manual browser, keyboard, mobile and screen-reader testing.
 
