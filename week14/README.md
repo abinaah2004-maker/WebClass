@@ -7,6 +7,7 @@
 ## Open the lab
 
 - [Published Week 14 lab](https://abinaah2004-maker.github.io/WebClass/week14/)
+- [Week 14 Monday Study Guide](./study-guide.html)
 - [Manual test checklist](tests.html)
 
 ## Practical activities
