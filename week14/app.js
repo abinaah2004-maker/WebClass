@@ -10,7 +10,8 @@ const tasks=[
 ['hook','Reusable Data Hook','Custom hook pattern'],
 ['optimistic','Optimistic Updates','Instant UI feedback'],
 ['security','API Safety Desk','CORS + env variables + status'],
-['github','GitHub Explorer','Final project'],\n['study','Study Guide Checkpoint','Four concept and coding exercises']
+['github','GitHub Explorer','Final project'],
+['study','Study Guide Checkpoint','Four concept and coding exercises']
 ];
 function Button({children,onClick,disabled=false,secondary=false}){return h('button',{className:'btn'+(secondary?' secondary':''),onClick,disabled},children)}
 function Field({label,value,onChange,placeholder='',type='text'}){return h('div',{className:'field'},h('label',null,label),h('input',{type,value,onChange:e=>onChange(e.target.value),placeholder}))}
