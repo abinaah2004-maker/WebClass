@@ -2,6 +2,9 @@
 'use strict';
 const React=window.React, ReactDOM=window.ReactDOM, RR=window.ReactRouterDOM;
 if(!React||!ReactDOM||!RR){throw new Error('React, ReactDOM or React Router did not load. Check the CDN scripts and refresh the page.');}
+const requiredRouter=['BrowserRouter','Routes','Route','NavLink','Link','Outlet','useParams','useSearchParams','useNavigate','useLocation'];
+const missingRouter=requiredRouter.filter(name=>typeof RR[name]==='undefined');
+if(missingRouter.length){throw new Error('React Router is missing: '+missingRouter.join(', '));}
 const h=React.createElement, useState=React.useState, useEffect=React.useEffect, useMemo=React.useMemo;
 const {BrowserRouter,Routes,Route,NavLink,Link,Outlet,useParams,useSearchParams,useNavigate,useLocation}=RR;
 const BASE='/WebClass/react-api-practice';
@@ -84,5 +87,16 @@ function RepoRadar(){const [q,setQ]=useState('react beginner'),[repos,setRepos]=
 function RequestLab(){const [id,setId]=useState('1'),[method,setMethod]=useState('GET'),[data,setData]=useState(null),[state,setState]=useState('idle'),[error,setError]=useState('');async function run(){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);setState('loading');setError('');setData(null);try{const r=await fetch('https://jsonplaceholder.typicode.com/posts'+(method==='POST'?'':'/'+encodeURIComponent(id||'1')),{method,headers:{'Content-Type':'application/json'},...(method==='POST'?{body:JSON.stringify({title:'Created in Request Lab',body:'Demo payload',userId:1})}:{}),signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);setData(r.status===204?{message:'No content returned.'}:await r.json());setState('success');}catch(e){setError(e.name==='AbortError'?'Request cancelled after the timeout.':e.message);setState('error');}finally{clearTimeout(timer);}}return h(React.Fragment,null,h('span',{className:'pill'},'Fetch · HTTP · Async states'),h('h2',null,'Request state workshop'),h('p',{className:'muted'},'Switch between GET and POST. Try ID 1, then 9999, to compare successful and unsuccessful responses.'),h('div',{className:'split'},h('div',{className:'field'},h('label',{htmlFor:'method'},'HTTP method'),h('select',{id:'method',value:method,onChange:e=>setMethod(e.target.value)},['GET','POST'].map(x=>h('option',{key:x},x)))),h('div',{className:'field'},h('label',{htmlFor:'postid'},'Post ID'),h('input',{id:'postid',value:id,onChange:e=>setId(e.target.value),disabled:method==='POST'}))),h('div',{className:'actions'},h('button',{className:'btn',onClick:run,disabled:state==='loading'},state==='loading'?'Requesting…':'Send request'),h('button',{className:'btn ghost',onClick:()=>{setState('idle');setData(null);setError('');}},'Reset')),h('div',{className:'status '+(state==='success'?'good':state==='error'?'bad':''),role:'status'},'Current state: '+state),error&&h('div',{className:'status bad'},error),data&&h('pre',{className:'code'},JSON.stringify(data,null,2)),h('h3',null,'What to notice'),h('ul',{className:'muted'},h('li',null,'fetch resolves even for HTTP errors; check response.ok.'),h('li',null,'response.json() is asynchronous.'),h('li',null,'AbortController can cancel a request.'),h('li',null,'Demo write endpoints do not permanently store changes.')));}
 function NotFound(){return h('section',{className:'panel'},h('span',{className:'eyebrow'},'404 · Not found'),h('h1',null,'That route is not here.'),h('p',{className:'muted'},'Try the project gallery or return to the overview.'),h(Link,{className:'btn',to:'/'},'Back to overview'));}
 function App(){return h(BrowserRouter,{basename:BASE},h(Routes,null,h(Route,{element:h(Shell)},h(Route,{index:true,element:h(Home)}),h(Route,{path:'projects',element:h(Projects)}),h(Route,{path:'projects/:slug',element:h(ProjectDetail)}),h(Route,{path:'contact',element:h(Contact)}),h(Route,{path:'practice',element:h(PracticeLayout)},h(Route,{index:true,element:h(RouteMap)}),h(Route,{path:'locator/:category/:itemId',element:h(Locator)}),h(Route,{path:'history',element:h(HistoryLab)}),h(Route,{path:'workspace',element:h(Workspace)},h(Route,{index:true,element:h(WorkspaceHome)}),h(Route,{path:'overview',element:h(WorkspaceHome)}),h(Route,{path:'notes',element:h(WorkspaceNotes)}))),h(Route,{path:'api',element:h(ApiLayout)},h(Route,{path:'books',element:h(BookSearch)}),h(Route,{path:'jokes',element:h(JokeLab)}),h(Route,{path:'github',element:h(RepoRadar)}),h(Route,{path:'lab',element:h(RequestLab)})),h(Route,{path:'*',element:h(NotFound)}))));}
-ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+class StartupBoundary extends React.Component {
+ constructor(props){super(props);this.state={error:null};}
+ static getDerivedStateFromError(error){return {error};}
+ componentDidCatch(error){console.error('Practice studio render failed:',error);}
+ render(){
+  if(this.state.error){
+   return h('main',{className:'shell'},h('section',{className:'panel',style:{marginTop:40}},h('span',{className:'eyebrow'},'Startup error'),h('h1',null,'The practice studio could not render.'),h('p',{className:'muted'},'A component failed while the page was starting. The message below can help identify the problem.'),h('pre',{className:'code'},String(this.state.error&&this.state.error.message||this.state.error)),h('a',{className:'btn',href:'/WebClass/'},'Return to WebClass')));
+  }
+  return this.props.children;
+ }
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(StartupBoundary,null,h(App)));
 })();
