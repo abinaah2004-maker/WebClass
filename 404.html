@@ -38,5 +38,15 @@
     <p><a href="/WebClass/">Back to Abinash's WebClass</a></p>
     <p><a href="/WebClass/week10/">Open the Git and deployment exercises</a></p>
   </main>
+
+<script>
+(function () {
+  var base = "/WebClass/week13-friday";
+  if (window.location.pathname.indexOf(base + "/") === 0) {
+    var route = window.location.pathname.slice(base.length) + window.location.search + window.location.hash;
+    window.location.replace(base + "/?__route=" + encodeURIComponent(route));
+  }
+})();
+</script>
 </body>
 </html>
