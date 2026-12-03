@@ -37,6 +37,8 @@ This is an independent practice area in the WebClass repository. It brings toget
 - Request Lab uses JSONPlaceholder. Its write operations are simulated and do not permanently change server data.
 - Saved books and jokes use this browser's local storage.
 - The contact form is a client-side validation demonstration only; it does not send messages.
+- The gallery supports search, project type, technology and sort controls together. Search and filter state is encoded in the URL for sharing and browser-history navigation.
+- Project detail pages link to the related study notes and manual verification checklist.
 - CORS is controlled by the API provider. Never put private keys in browser code.
 
 ## Verification
