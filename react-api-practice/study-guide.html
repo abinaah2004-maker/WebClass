@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>React API Practice · Study Notes</title><link rel="stylesheet" href="styles.css"></head><body><main class="shell"><a class="btn ghost" href="index.html">← Open practice studio</a><header class="page-head"><span class="eyebrow">Study notes · React + APIs</span><h1>Understand the request before you write it.</h1><p>These notes explain the patterns used in the interactive projects. Read a concept, inspect the example, then try the corresponding project in the studio.</p></header>
+<section class="panel"><h2>1. What an API does</h2><p>A React application requests data from a server through an HTTP API. The server responds with a status code, headers and often a JSON body. React stores the useful result in state and renders the interface again.</p><pre class="code">React UI → HTTP request → API server
+React UI ← JSON + status ← API server</pre></section>
+<section class="panel"><h2>2. Fetch and JSON</h2><p>fetch() returns a Promise. A response with status 404 still resolves, so inspect response.ok before reading the body.</p><pre class="code">async function loadBooks(query) {
+  const response = await fetch(
+    'https://openlibrary.org/search.json?q=' + encodeURIComponent(query)
+  );
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  return await response.json();
+}</pre></section>
+<section class="panel"><h2>3. Five useful UI states</h2><ul><li><b>Idle:</b> the user has not started a request.</li><li><b>Loading:</b> show that work is happening and prevent duplicate actions.</li><li><b>Success:</b> render the received data.</li><li><b>Empty:</b> the request succeeded but returned no useful records.</li><li><b>Error:</b> explain what happened and offer a retry where appropriate.</li></ul></section>
+<section class="panel"><h2>4. Fetch in useEffect and clean up</h2><p>When a request should run because a component appears or a dependency changes, put it in an effect. Keep the effect callback synchronous and define an async function inside it. Abort an outdated request during cleanup.</p><pre class="code">useEffect(() => {
+  const controller = new AbortController();
+  async function load() {
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      setData(await response.json());
+    } catch (error) {
+      if (error.name !== 'AbortError') setError(error.message);
+    }
+  }
+  load();
+  return () => controller.abort();
+}, [url]);</pre></section>
+<section class="panel"><h2>5. HTTP methods</h2><ul><li><b>GET</b> reads a resource.</li><li><b>POST</b> creates or submits data.</li><li><b>PUT</b> replaces a resource.</li><li><b>PATCH</b> changes part of a resource.</li><li><b>DELETE</b> requests removal.</li></ul><p>A 204 response has no body; do not call response.json() on it.</p></section>
+<section class="panel"><h2>6. React Router essentials</h2><p>Routes connect URL patterns to components. Dynamic segments such as :category and :itemId are read with useParams(). useSearchParams() reads and updates query-string filters. Nested routes render their matched child inside the parent’s Outlet.</p><pre class="code">&lt;Route path="practice" element={&lt;PracticeLayout /&gt;}&gt;
+  &lt;Route index element={&lt;RouteMap /&gt;} /&gt;
+  &lt;Route path="locator/:category/:itemId" element={&lt;Locator /&gt;} /&gt;
+&lt;/Route&gt;</pre><p>Use navigation push when a new history entry should be created. Use replace when the current history entry should be overwritten.</p></section>
+<section class="panel"><h2>7. CORS, keys and rate limits</h2><p>CORS is a browser security rule controlled by the API server. Frontend code cannot bypass it. Anything shipped to the browser can be inspected, so never put private API keys in client-side code. Public APIs can impose rate limits and may occasionally be unavailable.</p></section>
+<section class="panel"><h2>8. Mini-project checklist</h2><ul><li>Book Scout: search, loading, empty, error, missing covers and saved books.</li><li>Joke Break: retry, single/two-part response, reveal and favourites.</li><li>Repo Radar: GitHub search, repository metadata, empty state and rate-limit messaging.</li><li>Request Lab: HTTP methods, response handling and request lifecycle.</li><li>Router Workbench: route matching, dynamic params, history and nested layouts.</li></ul></section><footer class="footer">Independent study notes · React API Practice</footer></main></body></html>
