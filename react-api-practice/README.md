@@ -8,7 +8,6 @@ This is an independent practice area in the WebClass repository. It brings toget
 
 ## Open
 - [Practice studio](https://abinaah2004-maker.github.io/WebClass/react-api-practice/)
-- [Manual test checklist](./tests.html)
 
 ## Included work
 
@@ -39,5 +38,3 @@ This is an independent practice area in the WebClass repository. It brings toget
 - The gallery supports search, project type, technology and sort controls together. Search and filter state is encoded in the URL for sharing and browser-history navigation.
 - CORS is controlled by the API provider. Never put private keys in browser code.
 
-## Verification
-Open tests.html and complete the manual checklist on a desktop browser, then check a narrow viewport. Network-dependent results can vary. The checklist does not claim automated browser coverage or a Lighthouse score.
