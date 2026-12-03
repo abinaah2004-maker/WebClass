@@ -25,6 +25,8 @@
 import React from "https://esm.sh/react@18.3.1";
 import {createRoot} from "https://esm.sh/react-dom@18.3.1/client?external=react";
 import {BrowserRouter,Routes,Route,NavLink,Link,useLocation,useNavigate,useParams,useSearchParams,Outlet} from "https://esm.sh/react-router-dom@6.30.1?external=react,react-dom";
+const restoredRoute = new URLSearchParams(window.location.search).get("__route");
+if (restoredRoute) window.history.replaceState(null, "", "/WebClass/week13-friday" + restoredRoute);
 const h=React.createElement;
 const projects=[
 {id:"memory-match",name:"Memory Match",type:"Team game",mark:"MM",tech:["JavaScript","CSS"],summary:"A timed matching game with practice rounds, score feedback and a two-player mode.",role:"Team project practice: organize a playable game into clear screens and reusable interface pieces.",lesson:"A restart needs to reset the deck, score, timer and any pending card reveal together.",detail:"A memory game built around matching pairs, clear round feedback and keyboard-friendly controls.",demo:"../teamproject/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/teamproject"},
