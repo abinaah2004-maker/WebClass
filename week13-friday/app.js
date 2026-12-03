@@ -57,16 +57,16 @@
   function About(){return h('section',{className:'about-layout'},h('div',null,h(PageHeading,{eyebrow:'ABOUT ABINASH',title:'Learning by making'},'I’m from Nepal and currently study Computer Engineering at Gachon University in South Korea. I’m building my skills in web development by creating projects that combine practical problems with interactive experiences.')),
     h('section',{className:'panel about-panel'},h('p',{className:'eyebrow'},'EDUCATION & INTERESTS'),h('h2',null,'What I’m exploring'),h('ul',{className:'timeline'},['Computer Engineering · Gachon University','Frontend development · HTML, CSS and JavaScript','React · Components, state and routing','Interactive projects · Games and learning tools'].map((x,i)=>h('li',{key:i},x))),h('h2',null,'Tools and technologies'),h('ul',{className:'tags'},['HTML','CSS','JavaScript','React','Git','C++','Python'].map(x=>h('li',{key:x},x)))));
   }
-  function ProjectCard({project}){return h('article',{className:'project-card'},h('div',{className:'project-art','data-color':project.color},h('span',null,project.mark),h('small',null,project.type)),h('div',{className:'project-body'},h('h2',null,h(Link,{to:'/projects/'+project.id},project.name)),h('p',null,project.summary),h('ul',{className:'tags'},project.tech.map(t=>h('li',{key:t},t))),h(Link,{className:'text-link',to:'/projects/'+project.id},'Open project details ↗')));}
+  function ProjectCard({project,returnSearch}){const routeState={fromProjects:true,returnSearch};return h('article',{className:'project-card'},h('div',{className:'project-art','data-color':project.color},h('span',null,project.mark),h('small',null,project.type)),h('div',{className:'project-body'},h('h2',null,h(Link,{to:'/projects/'+project.id,state:routeState},project.name)),h('p',null,project.summary),h('ul',{className:'tags'},project.tech.map(t=>h('li',{key:t},t))),h(Link,{className:'text-link',to:'/projects/'+project.id,state:routeState},'Open project details ↗')));}
   function Projects(){
-    const [params,setParams]=useSearchParams();const [filter,setFilter]=useState(()=>technologies.includes(params.get('tech'))?params.get('tech'):'');const [query,setQuery]=useState('');
+    const [params,setParams]=useSearchParams();const {search:routeSearch}=useLocation();const filter=technologies.includes(params.get('tech'))?params.get('tech'):'';const [query,setQuery]=useState('');
     const visible=projects.filter(p=>(!filter||p.tech.includes(filter))&&(p.name+' '+p.summary+' '+p.type).toLowerCase().includes(query.toLowerCase()));
-    function change(t){setFilter(t);setParams(t?{tech:t}:{},{replace:true});}
+    function change(t){setParams(t?{tech:t}:{},{replace:true});}
     return h(React.Fragment,null,h(PageHeading,{eyebrow:'SELECTED WORK · PROJECT INDEX',title:'Behind the build'},'Explore a collection of experiments, games and learning tools. Filter by technology or search by name; the selected technology is reflected in the URL.'),
       h('div',{className:'project-toolbar'},h('div',{className:'filters','role':'group','aria-label':'Filter projects by technology'},['',...technologies].map(t=>h('button',{key:t,type:'button','aria-pressed':filter===t,onClick:()=>change(t)},t||'All work'))),
         h('input',{className:'search-input',type:'search',placeholder:'Search projects…',value:query,onChange:e=>setQuery(e.target.value),'aria-label':'Search projects'})),
       h('p',{className:'result-count','role':'status'},visible.length+' '+(visible.length===1?'project':'projects')),
-      visible.length?h('div',{className:'project-grid'},visible.map(p=>h(ProjectCard,{key:p.id,project:p}))):h('div',{className:'empty-state'},'No projects match that search. Try another keyword or technology.'));
+      visible.length?h('div',{className:'project-grid'},visible.map(p=>h(ProjectCard,{key:p.id,project:p,returnSearch:routeSearch}))):h('div',{className:'empty-state'},'No projects match that search. Try another keyword or technology.'));
   }
   function ProjectDetail(){
     const {id}=useParams();const location=useLocation();const navigate=useNavigate();const p=projects.find(x=>x.id===id);
@@ -75,13 +75,13 @@
       h(PageHeading,{eyebrow:p.type,title:p.name},p.summary),
       h('div',{className:'case-grid'},h('section',{className:'panel'},h('p',{className:'eyebrow'},'MY ROLE'),h('h2',null,'What I worked on'),h('p',null,p.role)),h('section',{className:'panel'},h('p',{className:'eyebrow'},'TAKEAWAY'),h('h2',null,'What I learned'),h('p',null,p.lesson))),
       h('ul',{className:'tags'},p.tech.map(t=>h('li',{key:t},t))),
-      h('div',{className:'actions'},p.demo&&h('a',{className:'button primary',href:p.demo,target:'_blank',rel:'noreferrer'},'Open live project ↗'),h('a',{className:'button',href:p.source,target:'_blank',rel:'noreferrer'},'View source ↗')));
+      h('div',{className:'actions'},p.demo&&h('a',{className:'button primary',href:p.demo,target:'_blank',rel:'noopener noreferrer'},'Open live project ↗'),p.source&&h('a',{className:'button',href:p.source,target:'_blank',rel:'noopener noreferrer'},'View source ↗')),!p.demo&&!p.source&&h('p',{className:'project-availability'},'This project is currently presented as an in-progress concept. A public demo or source link has not been added yet.'));
   }
   function Contact(){
     const [fields,setFields]=useState({name:'',email:'',message:''});const [sent,setSent]=useState(false);
     function change(e){setFields(v=>({...v,[e.target.name]:e.target.value}));setSent(false);}
     function submit(e){e.preventDefault();setFields({name:'',email:'',message:''});setSent(true);}
-    return h('section',{className:'contact-layout'},h('div',null,h(PageHeading,{eyebrow:'CONTACT · FORM PRACTICE',title:'Let’s connect'},'Use this small form to explore controlled React inputs and validation. It is a local coursework demonstration and does not send an email.'),
+    return h('section',{className:'contact-layout'},h('div',null,h(PageHeading,{eyebrow:'CONTACT · FORM PRACTICE',title:'Let’s connect'},h('span',null,'Use this small form to explore controlled React inputs and validation. It is a local coursework demonstration and does not send an email. For project code, visit ',h('a',{href:'https://github.com/abinaah2004-maker',target:'_blank',rel:'noopener noreferrer'},'my GitHub profile'),'.')),
       h('div',{className:'contact-note'},h('span',null,'01'),h('p',null,'Complete the fields, submit, and see the confirmation state update.'))),
       h('form',{className:'panel form',onSubmit:submit},h('h2',null,'Send a message'),h('label',{htmlFor:'contact-name'},'Your name'),h('input',{id:'contact-name',name:'name',value:fields.name,onChange:change,required:true,maxLength:80,autoComplete:'name'}),
         h('label',{htmlFor:'contact-email'},'Email address'),h('input',{id:'contact-email',name:'email',type:'email',value:fields.email,onChange:change,required:true,autoComplete:'email'}),
