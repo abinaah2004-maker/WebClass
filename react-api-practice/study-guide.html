@@ -28,5 +28,15 @@ React UI ← JSON + status ← API server</pre></section>
   &lt;Route index element={&lt;RouteMap /&gt;} /&gt;
   &lt;Route path="locator/:category/:itemId" element={&lt;Locator /&gt;} /&gt;
 &lt;/Route&gt;</pre><p>Use navigation push when a new history entry should be created. Use replace when the current history entry should be overwritten.</p></section>
+<section class="panel"><h2>7. Search, filters and URL state</h2><p>The project gallery combines a text search, project type, technology and sort order. Keeping these values in the query string makes a filtered view shareable and allows browser Back and Forward navigation to restore the previous view.</p><pre class="code">const [searchParams, setSearchParams] = useSearchParams();
+const query = searchParams.get("q") || "";
+const technology = searchParams.get("tech") || "All";
+
+function updateFilter(name, value) {
+  const next = new URLSearchParams(searchParams);
+  if (!value || value === "All") next.delete(name);
+  else next.set(name, value);
+  setSearchParams(next);
+}</pre><p>Use local component state for temporary input drafts when needed, but keep the URL as the source of truth for filters that should survive refreshes and be shareable.</p></section>
 <section class="panel"><h2>7. CORS, keys and rate limits</h2><p>CORS is a browser security rule controlled by the API server. Frontend code cannot bypass it. Anything shipped to the browser can be inspected, so never put private API keys in client-side code. Public APIs can impose rate limits and may occasionally be unavailable.</p></section>
-<section class="panel"><h2>8. Mini-project checklist</h2><ul><li>Book Scout: search, loading, empty, error, missing covers and saved books.</li><li>Joke Break: retry, single/two-part response, reveal and favourites.</li><li>Repo Radar: GitHub search, repository metadata, empty state and rate-limit messaging.</li><li>Request Lab: HTTP methods, response handling and request lifecycle.</li><li>Router Workbench: route matching, dynamic params, history and nested layouts.</li></ul></section><footer class="footer">Independent study notes · React API Practice</footer></main></body></html>
+<section class="panel"><h2>8. Mini-project checklist</h2><ul><li>Book Scout: search, loading, empty, error, missing covers and saved books.</li><li>Joke Break: retry, single/two-part response, reveal and favourites.</li><li>Repo Radar: GitHub search, repository metadata, empty state and rate-limit messaging.</li><li>Request Lab: HTTP methods, response handling and request lifecycle.</li><li>Router Workbench: route matching, dynamic params, history and nested layouts.</li></ul></section><footer class="footer"><span>Independent study notes · React API Practice</span><a href="tests.html">Open manual test checklist →</a></footer></main></body></html>
