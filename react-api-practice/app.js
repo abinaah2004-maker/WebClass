@@ -65,7 +65,7 @@ function ProjectDetail(){
   h(PageHead,{eyebrow:'Project profile · '+p.kind,title:p.title,text:p.detail}),
   h('section',{className:'detail-layout'},
    h('div',{className:'panel detail-main'},h('span',{className:'pill'},p.kind),h('h2',null,p.title),h('p',null,p.desc),h('h3',null,'What you will practice'),h('ul',null,concepts.map((x,i)=>h('li',{key:i},x))),h('h3',null,'Tools and concepts'),h('div',{className:'tag-list'},p.tech.map(x=>h('span',{className:'filter-chip',key:x},x))),h('div',{className:'actions'},h(Link,{className:'btn',to:p.path},'Launch this project →'),h(Link,{className:'btn ghost',to:'/projects'},'Back to gallery'))),
-   h('aside',{className:'panel detail-aside'},h('span',{className:'eyebrow'},'Learning path'),h('h3',null,'Explore, test, reflect.'),h('p',{className:'muted'},'Try the project first, then use the manual checklist to verify its behavior.'),h('a',{className:'btn ghost',href:'tests.html'},'Open test checklist ↗'),h('p',{className:'muted'},'Project route: '+p.path))
+
   )
  );
 }
