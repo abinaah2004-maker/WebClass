@@ -1,6 +1,7 @@
 (function(){
 'use strict';
 const React=window.React, ReactDOM=window.ReactDOM, RR=window.ReactRouterDOM;
+if(!React||!ReactDOM||!RR){throw new Error('React, ReactDOM or React Router did not load. Check the CDN scripts and refresh the page.');}
 const h=React.createElement, useState=React.useState, useEffect=React.useEffect, useMemo=React.useMemo;
 const {BrowserRouter,Routes,Route,NavLink,Link,Outlet,useParams,useSearchParams,useNavigate,useLocation}=RR;
 const BASE='/WebClass/react-api-practice';
