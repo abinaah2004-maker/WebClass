@@ -1,6 +1,7 @@
-import React,{useEffect,useState} from "react";
-import{createRoot}from"react-dom/client";
-import{HashRouter,Routes,Route,Link,NavLink,Outlet,useLocation,useNavigate,useParams,useSearchParams,useOutletContext}from"react-router-dom";
+const React = window.React;
+const { createRoot } = window.ReactDOM;
+const { useEffect, useState } = React;
+const { HashRouter, Routes, Route, Link, NavLink, Outlet, useLocation, useNavigate, useParams, useSearchParams, useOutletContext } = window.ReactRouterDOM;
 const h=React.createElement;
 const projects=[
 {id:"memory-match",name:"Memory Match",kind:"Interactive game",mark:"MM",color:"",tags:["JavaScript","CSS"],desc:"A quick matching game built around card state, timing and clear feedback.",detail:"The project explores state changes, restart logic and a readable game flow."},
