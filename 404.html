@@ -41,8 +41,9 @@
 
 <script>
 (function () {
-  var base = "/WebClass/week13-friday";
-  if (window.location.pathname.indexOf(base + "/") === 0) {
+  var bases = ["/WebClass/week13-friday", "/WebClass/react-api-practice"];
+  var base = bases.find(function (item) { return window.location.pathname.indexOf(item + "/") === 0; });
+  if (base) {
     var route = window.location.pathname.slice(base.length) + window.location.search + window.location.hash;
     window.location.replace(base + "/?__route=" + encodeURIComponent(route));
   }
