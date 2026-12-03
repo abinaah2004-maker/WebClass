@@ -4,3 +4,5 @@
 @media(max-width:850px){.hero{grid-template-columns:1fr;gap:1.5rem}.hero-art{height:300px}.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about-layout,.contact-layout{grid-template-columns:1fr}.about-panel{max-width:none}}
 @media(max-width:620px){.shell{width:calc(100% - 1.5rem)}.topbar-inner{align-items:flex-start;flex-direction:column}.project-grid,.routing-grid,.case-grid{grid-template-columns:1fr}.project-toolbar{align-items:stretch}.search-input{max-width:none}.workspace-demo-header{grid-template-columns:1fr}.stats div{padding:.8rem .45rem}.stats dt{font-size:.7rem}.practice-banner{align-items:flex-start;flex-direction:column}.home-projects{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.project-availability{flex-basis:100%;margin:.35rem 0 0;padding:.85rem 1rem;border:1px dashed var(--line);border-radius:.6rem;color:var(--muted);font-size:.86rem;line-height:1.6}
