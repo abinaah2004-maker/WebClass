@@ -13,6 +13,7 @@
   const h = React.createElement;
 
   const {projects,technologies,products}=window.Week13Data;
+  const {PageHeading,ProjectCard,CodeSample,LabIntro,Exercise}=window.Week13Components;
   const reviewPath=(productId,reviewId)=>'/products/'+productId+'/reviews/'+reviewId;
   function Shell(){
     const location=useLocation();
@@ -25,7 +26,6 @@
       h('main',{className:'shell main',id:'page-content',tabIndex:-1},h(Outlet)),
       h('footer',{className:'shell footer'},h('span',null,'ABINASH LAMICHHANE · COMPUTER ENGINEERING'),h(Link,{to:'/practice'},'Week 13 · React Router lab ↗')));
   }
-  function PageHeading({eyebrow,title,children}){return h('header',{className:'page-heading'},h('p',{className:'eyebrow'},eyebrow),h('h1',null,title,h('span',null,'.')),children&&h('p',{className:'intro'},children));}
   function Home(){
     return h(React.Fragment,null,
       h('section',{className:'hero'},
@@ -45,7 +45,6 @@
   function About(){return h('section',{className:'about-layout'},h('div',null,h(PageHeading,{eyebrow:'ABOUT ABINASH',title:'Learning by making'},'I’m from Nepal and currently study Computer Engineering at Gachon University in South Korea. I’m building my skills in web development by creating projects that combine practical problems with interactive experiences.')),
     h('section',{className:'panel about-panel'},h('p',{className:'eyebrow'},'EDUCATION & INTERESTS'),h('h2',null,'What I’m exploring'),h('ul',{className:'timeline'},['Computer Engineering · Gachon University','Frontend development · HTML, CSS and JavaScript','React · Components, state and routing','Interactive projects · Games and learning tools'].map((x,i)=>h('li',{key:i},x))),h('h2',null,'Tools and technologies'),h('ul',{className:'tags'},['HTML','CSS','JavaScript','React','Git','C++','Python'].map(x=>h('li',{key:x},x)))));
   }
-  function ProjectCard({project,returnSearch}){const routeState={fromProjects:true,returnSearch};return h('article',{className:'project-card'},h('div',{className:'project-art','data-color':project.color},h('span',null,project.mark),h('small',null,project.type)),h('div',{className:'project-body'},h('div',{className:'project-meta'},h('span',{className:'project-status'},project.status),h('span',{className:'project-kind'},project.type)),h('h2',null,h(Link,{to:'/projects/'+project.id,state:routeState},project.name)),h('p',null,project.summary),h('ul',{className:'tags'},project.tech.map(t=>h('li',{key:t},t))),h(Link,{className:'text-link',to:'/projects/'+project.id,state:routeState},'Explore project ↗')));}
   function Projects(){
     const [params,setParams]=useSearchParams();const {search:routeSearch}=useLocation();
     const filter=technologies.includes(params.get('tech'))?params.get('tech'):'';
@@ -80,9 +79,6 @@
         h('button',{className:'button primary',type:'submit',disabled:!fields.name.trim()||!fields.message.trim()},'Submit message ↗'),
         h('p',{className:'form-status','role':'status'},sent?'Your practice message was submitted in this browser.':'')));
   }
-  function CodeSample({children}){return h('pre',{className:'lab-code'},h('code',null,children));}
-  function LabIntro({number,title,question}){return h('div',{className:'lab-intro'},h('span',{className:'lab-number'},number),h('div',null,h('h2',null,title),h('p',null,question)));}
-  function Exercise({number,title,question,children}){return h('section',{className:'panel routing-panel'},h(LabIntro,{number,title,question}),children);}
   function NavigationExperiment(){
     const [count,setCount]=useState(0);const [draft,setDraft]=useState('');const {search}=useLocation();const via=new URLSearchParams(search).get('via');const stamp=Math.round(performance.timeOrigin).toString();
     return h(Exercise,{number:'01',title:'Navigation cockpit',question:'Link or anchor? Compare what happens to the same component.'},
