@@ -4,8 +4,8 @@
   const React = window.React;
   const ReactDOM = window.ReactDOM;
   const Router = window.ReactRouterDOM;
-  if (!root || !React || !ReactDOM || !Router) {
-    if (root) root.innerHTML = '<main class="boot-error"><p class="eyebrow">Application startup</p><h1>The React app could not start.</h1><p>One of the React or React Router libraries did not load. Refresh after the page finishes deploying.</p></main>';
+  if (!root || !React || !ReactDOM || !Router || !window.Week13Data || !window.Week13Components) {
+    if (root) root.innerHTML = '<main class="boot-error"><p class="eyebrow">Application startup</p><h1>The React app could not start.</h1><p>A required React library or page module did not load. Refresh after the page finishes deploying.</p></main>';
     return;
   }
   const {useState,useEffect} = React;
@@ -48,7 +48,7 @@
   function Projects(){
     const [params,setParams]=useSearchParams();const {search:routeSearch}=useLocation();
     const filter=technologies.includes(params.get('tech'))?params.get('tech'):'';
-    const query=params.get('q')||'';
+    const query=(params.get('q')||'').trim();
     const visible=projects.filter(p=>(!filter||p.tech.includes(filter))&&(p.name+' '+p.summary+' '+p.type+' '+p.status).toLowerCase().includes(query.toLowerCase()));
     function updateParam(key,value){const next=new URLSearchParams(params);if(value)next.set(key,value);else next.delete(key);setParams(next,{replace:true});}
     function clearFilters(){setParams({}, {replace:true});}
