@@ -1,0 +1,17 @@
+/* Week 13 Friday — portfolio content, kept separate from the UI */
+(function(){
+const projects = [
+    {id:'memory-match',name:'Memory Match',type:'Team game',status:'Live project',mark:'MM',color:'coral',tech:['JavaScript','CSS'],summary:'A timed matching game built around card state, combo scoring and a two-player duel.',role:'Worked on the game experience, interface flow and the way a round starts, progresses and resets.',lesson:'A restart must clear both the deck and any pending reveal. Handling that edge case keeps one round from leaking into the next.',demo:'https://abinaah2004-maker.github.io/WebClass/teamproject/',source:'https://github.com/abinaah2004-maker/WebClass/tree/main/teamproject'},
+    {id:'learn-korean',name:'Learn Korean With Me',type:'In progress',status:'In development',mark:'KR',color:'blue',tech:['React','JavaScript','CSS'],summary:'A scenario-based learning space for useful Korean at work, school, shops and everyday situations.',role:'Designed the chapter flow around short conversations, sentence building, vocabulary and practical speaking prompts.',lesson:'A useful learning interface needs clear progression and examples that learners can reuse outside the app.'},
+    {id:'call-break',name:'Call Break',type:'Game prototype',status:'Prototype',mark:'CB',color:'gold',tech:['JavaScript','CSS'],summary:'A trick-taking card game concept with bidding, player hands and sequential turns.',role:'Planned the table layout, visible hand, bidding phase and turn-by-turn bot play.',lesson:'Players should understand whose turn it is and why a move is valid without having to guess.'},
+    {id:'bookfinder',name:'BookFinder',type:'API exploration',status:'Exploration',mark:'BK',color:'blue',tech:['React','API'],summary:'A catalogue search interface for discovering books and browsing available details.',role:'Explored search states and a clean result layout for records returned by an external API.',lesson:'Network-driven screens need loading, empty and error states as well as successful results.'},
+    {id:'studyhub',name:'StudyHub',type:'Productivity concept',status:'Concept',mark:'SH',color:'coral',tech:['React','CSS'],summary:'A compact student workspace for organizing tasks, notes and study sessions.',role:'Grouped related tools into a consistent workspace with reusable interface patterns.',lesson:'A clear information hierarchy makes a small tool easier to use as features grow.'}
+  ];
+  const technologies = ['API','CSS','JavaScript','React'];
+  const products = [
+    {id:'42',name:'Monitor III headphones',label:'Audio',reviews:[{id:'7',rating:5,title:'Sound for the commute',body:'A sample review about noise cancellation, comfort and everyday listening.'},{id:'12',rating:4,title:'Long editing sessions',body:'A sample review about comfort during long video and coding sessions.'}]},
+    {id:'108',name:'Studio keyboard',label:'Desk gear',reviews:[{id:'3',rating:4,title:'A quieter desk',body:'A sample review about key feel and a quieter workspace.'},{id:'8',rating:5,title:'Shortcut workflow',body:'A sample review about shortcuts while editing and writing code.'}]},
+    {id:'256',name:'Portable SSD',label:'Storage',reviews:[{id:'5',rating:5,title:'Taking projects along',body:'A sample review about keeping project files organized on portable storage.'},{id:'9',rating:4,title:'Backups on the go',body:'A sample review about keeping a second copy of important files.'}]}
+  ];
+  window.Week13Data = { projects, technologies, products };
+})();
