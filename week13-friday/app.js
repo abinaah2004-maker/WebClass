@@ -64,7 +64,7 @@
     if(!p)return h(NotFound,{project:true});
     return h('article',{className:'case-study'},h(Link,{className:'button',to:'/projects'+(location.state&&location.state.returnSearch||'')},'← Back to project results'),
       h(PageHeading,{eyebrow:p.type,title:p.name},p.summary),
-      h('div',{className:'detail-status'},h('span',{className:'project-status'},p.status),h('span',null,p.demo?'Public demo available':'No public demo linked yet'))),h('div',{className:'case-grid'},h('section',{className:'panel'},h('p',{className:'eyebrow'},'MY ROLE'),h('h2',null,'What I worked on'),h('p',null,p.role)),h('section',{className:'panel'},h('p',{className:'eyebrow'},'TAKEAWAY'),h('h2',null,'What I learned'),h('p',null,p.lesson))),
+      h('div',{className:'detail-status'},h('span',{className:'project-status'},p.status),h('span',null,p.demo?'Public demo available':'No public demo linked yet')),h('div',{className:'case-grid'},h('section',{className:'panel'},h('p',{className:'eyebrow'},'MY ROLE'),h('h2',null,'What I worked on'),h('p',null,p.role)),h('section',{className:'panel'},h('p',{className:'eyebrow'},'TAKEAWAY'),h('h2',null,'What I learned'),h('p',null,p.lesson))),
       h('ul',{className:'tags'},p.tech.map(t=>h('li',{key:t},t))),
       h('div',{className:'actions'},p.demo&&h('a',{className:'button primary',href:p.demo,target:'_blank',rel:'noopener noreferrer'},'Open live project ↗'),p.source&&h('a',{className:'button',href:p.source,target:'_blank',rel:'noopener noreferrer'},'View source ↗')),!p.demo&&!p.source&&h('p',{className:'project-availability'},'This project is currently presented as an in-progress concept. A public demo or source link has not been added yet.'));
   }
