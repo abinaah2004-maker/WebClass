@@ -12,19 +12,7 @@
   const {HashRouter,Routes,Route,Link,NavLink,Outlet,useLocation,useNavigate,useParams,useSearchParams,useOutletContext} = Router;
   const h = React.createElement;
 
-  const projects = [
-    {id:'memory-match',name:'Memory Match',type:'Team game',mark:'MM',color:'coral',tech:['JavaScript','CSS'],summary:'A timed matching game built around card state, combo scoring and a two-player duel.',role:'Worked on the game experience, interface flow and the way a round starts, progresses and resets.',lesson:'A restart must clear both the deck and any pending reveal. Handling that edge case keeps one round from leaking into the next.',demo:'https://abinaah2004-maker.github.io/WebClass/teamproject/',source:'https://github.com/abinaah2004-maker/WebClass/tree/main/teamproject'},
-    {id:'learn-korean',name:'Learn Korean With Me',type:'Learning experience',mark:'KR',color:'blue',tech:['React','JavaScript','CSS'],summary:'A scenario-based learning space for useful Korean at work, school, shops and everyday situations.',role:'Designed the chapter flow around short conversations, sentence building, vocabulary and practical speaking prompts.',lesson:'A useful learning interface needs clear progression and examples that learners can reuse outside the app.'},
-    {id:'call-break',name:'Call Break',type:'Card game',mark:'CB',color:'gold',tech:['JavaScript','CSS'],summary:'A trick-taking card game concept with bidding, player hands and sequential turns.',role:'Planned the table layout, visible hand, bidding phase and turn-by-turn bot play.',lesson:'Players should understand whose turn it is and why a move is valid without having to guess.'},
-    {id:'bookfinder',name:'BookFinder',type:'API exploration',mark:'BK',color:'blue',tech:['React','API'],summary:'A catalogue search interface for discovering books and browsing available details.',role:'Explored search states and a clean result layout for records returned by an external API.',lesson:'Network-driven screens need loading, empty and error states as well as successful results.'},
-    {id:'studyhub',name:'StudyHub',type:'Productivity concept',mark:'SH',color:'coral',tech:['React','CSS'],summary:'A compact student workspace for organizing tasks, notes and study sessions.',role:'Grouped related tools into a consistent workspace with reusable interface patterns.',lesson:'A clear information hierarchy makes a small tool easier to use as features grow.'}
-  ];
-  const technologies = ['API','CSS','JavaScript','React'];
-  const products = [
-    {id:'42',name:'Monitor III headphones',label:'Audio',reviews:[{id:'7',rating:5,title:'Sound for the commute',body:'A sample review about noise cancellation, comfort and everyday listening.'},{id:'12',rating:4,title:'Long editing sessions',body:'A sample review about comfort during long video and coding sessions.'}]},
-    {id:'108',name:'Studio keyboard',label:'Desk gear',reviews:[{id:'3',rating:4,title:'A quieter desk',body:'A sample review about key feel and a quieter workspace.'},{id:'8',rating:5,title:'Shortcut workflow',body:'A sample review about shortcuts while editing and writing code.'}]},
-    {id:'256',name:'Portable SSD',label:'Storage',reviews:[{id:'5',rating:5,title:'Taking projects along',body:'A sample review about keeping project files organized on portable storage.'},{id:'9',rating:4,title:'Backups on the go',body:'A sample review about keeping a second copy of important files.'}]}
-  ];
+  const {projects,technologies,products}=window.Week13Data;
   const reviewPath=(productId,reviewId)=>'/products/'+productId+'/reviews/'+reviewId;
   function Shell(){
     const location=useLocation();
@@ -57,23 +45,26 @@
   function About(){return h('section',{className:'about-layout'},h('div',null,h(PageHeading,{eyebrow:'ABOUT ABINASH',title:'Learning by making'},'I’m from Nepal and currently study Computer Engineering at Gachon University in South Korea. I’m building my skills in web development by creating projects that combine practical problems with interactive experiences.')),
     h('section',{className:'panel about-panel'},h('p',{className:'eyebrow'},'EDUCATION & INTERESTS'),h('h2',null,'What I’m exploring'),h('ul',{className:'timeline'},['Computer Engineering · Gachon University','Frontend development · HTML, CSS and JavaScript','React · Components, state and routing','Interactive projects · Games and learning tools'].map((x,i)=>h('li',{key:i},x))),h('h2',null,'Tools and technologies'),h('ul',{className:'tags'},['HTML','CSS','JavaScript','React','Git','C++','Python'].map(x=>h('li',{key:x},x)))));
   }
-  function ProjectCard({project,returnSearch}){const routeState={fromProjects:true,returnSearch};return h('article',{className:'project-card'},h('div',{className:'project-art','data-color':project.color},h('span',null,project.mark),h('small',null,project.type)),h('div',{className:'project-body'},h('h2',null,h(Link,{to:'/projects/'+project.id,state:routeState},project.name)),h('p',null,project.summary),h('ul',{className:'tags'},project.tech.map(t=>h('li',{key:t},t))),h(Link,{className:'text-link',to:'/projects/'+project.id,state:routeState},'Open project details ↗')));}
+  function ProjectCard({project,returnSearch}){const routeState={fromProjects:true,returnSearch};return h('article',{className:'project-card'},h('div',{className:'project-art','data-color':project.color},h('span',null,project.mark),h('small',null,project.type)),h('div',{className:'project-body'},h('div',{className:'project-meta'},h('span',{className:'project-status'},project.status),h('span',{className:'project-kind'},project.type)),h('h2',null,h(Link,{to:'/projects/'+project.id,state:routeState},project.name)),h('p',null,project.summary),h('ul',{className:'tags'},project.tech.map(t=>h('li',{key:t},t))),h(Link,{className:'text-link',to:'/projects/'+project.id,state:routeState},'Explore project ↗')));}
   function Projects(){
-    const [params,setParams]=useSearchParams();const {search:routeSearch}=useLocation();const filter=technologies.includes(params.get('tech'))?params.get('tech'):'';const [query,setQuery]=useState('');
-    const visible=projects.filter(p=>(!filter||p.tech.includes(filter))&&(p.name+' '+p.summary+' '+p.type).toLowerCase().includes(query.toLowerCase()));
-    function change(t){setParams(t?{tech:t}:{},{replace:true});}
-    return h(React.Fragment,null,h(PageHeading,{eyebrow:'SELECTED WORK · PROJECT INDEX',title:'Behind the build'},'Explore a collection of experiments, games and learning tools. Filter by technology or search by name; the selected technology is reflected in the URL.'),
-      h('div',{className:'project-toolbar'},h('div',{className:'filters','role':'group','aria-label':'Filter projects by technology'},['',...technologies].map(t=>h('button',{key:t,type:'button','aria-pressed':filter===t,onClick:()=>change(t)},t||'All work'))),
-        h('input',{className:'search-input',type:'search',placeholder:'Search projects…',value:query,onChange:e=>setQuery(e.target.value),'aria-label':'Search projects'})),
-      h('p',{className:'result-count','role':'status'},visible.length+' '+(visible.length===1?'project':'projects')),
-      visible.length?h('div',{className:'project-grid'},visible.map(p=>h(ProjectCard,{key:p.id,project:p,returnSearch:routeSearch}))):h('div',{className:'empty-state'},'No projects match that search. Try another keyword or technology.'));
+    const [params,setParams]=useSearchParams();const {search:routeSearch}=useLocation();
+    const filter=technologies.includes(params.get('tech'))?params.get('tech'):'';
+    const query=params.get('q')||'';
+    const visible=projects.filter(p=>(!filter||p.tech.includes(filter))&&(p.name+' '+p.summary+' '+p.type+' '+p.status).toLowerCase().includes(query.toLowerCase()));
+    function updateParam(key,value){const next=new URLSearchParams(params);if(value)next.set(key,value);else next.delete(key);setParams(next,{replace:true});}
+    function clearFilters(){setParams({}, {replace:true});}
+    return h(React.Fragment,null,h(PageHeading,{eyebrow:'SELECTED WORK · PROJECT INDEX',title:'Behind the build'},'Explore games, learning tools and experiments. Filter by technology or search by name; your choices are shareable in the URL.'),
+      h('div',{className:'project-toolbar'},h('div',{className:'filters','role':'group','aria-label':'Filter projects by technology'},['',...technologies].map(t=>h('button',{key:t,type:'button','aria-pressed':filter===t,onClick:()=>updateParam('tech',t)},t||'All work'))),
+        h('label',{className:'search-wrap'},h('span',{className:'visually-hidden'},'Search projects'),h('input',{className:'search-input',type:'search',placeholder:'Search projects…',value:query,onChange:e=>updateParam('q',e.target.value),'aria-label':'Search projects'}))),
+      h('div',{className:'results-row'},h('p',{className:'result-count','role':'status'},visible.length+' '+(visible.length===1?'project':'projects')+' found'),(filter||query)&&h('button',{type:'button',className:'clear-filters',onClick:clearFilters},'Clear filters ×')),
+      visible.length?h('div',{className:'project-grid'},visible.map(p=>h(ProjectCard,{key:p.id,project:p,returnSearch:routeSearch}))):h('div',{className:'empty-state'},'No projects match those filters. Try another keyword or clear your filters.'));
   }
   function ProjectDetail(){
     const {id}=useParams();const location=useLocation();const navigate=useNavigate();const p=projects.find(x=>x.id===id);
     if(!p)return h(NotFound,{project:true});
-    return h('article',{className:'case-study'},location.state&&location.state.fromProjects?h('button',{type:'button',className:'button',onClick:()=>navigate(-1)},'← Back to projects'):h(Link,{className:'button',to:'/projects'},'← Back to projects'),
+    return h('article',{className:'case-study'},h(Link,{className:'button',to:'/projects'+(location.state&&location.state.returnSearch||'')},'← Back to project results'),
       h(PageHeading,{eyebrow:p.type,title:p.name},p.summary),
-      h('div',{className:'case-grid'},h('section',{className:'panel'},h('p',{className:'eyebrow'},'MY ROLE'),h('h2',null,'What I worked on'),h('p',null,p.role)),h('section',{className:'panel'},h('p',{className:'eyebrow'},'TAKEAWAY'),h('h2',null,'What I learned'),h('p',null,p.lesson))),
+      h('div',{className:'detail-status'},h('span',{className:'project-status'},p.status),h('span',null,p.demo?'Public demo available':'No public demo linked yet'))),h('div',{className:'case-grid'},h('section',{className:'panel'},h('p',{className:'eyebrow'},'MY ROLE'),h('h2',null,'What I worked on'),h('p',null,p.role)),h('section',{className:'panel'},h('p',{className:'eyebrow'},'TAKEAWAY'),h('h2',null,'What I learned'),h('p',null,p.lesson))),
       h('ul',{className:'tags'},p.tech.map(t=>h('li',{key:t},t))),
       h('div',{className:'actions'},p.demo&&h('a',{className:'button primary',href:p.demo,target:'_blank',rel:'noopener noreferrer'},'Open live project ↗'),p.source&&h('a',{className:'button',href:p.source,target:'_blank',rel:'noopener noreferrer'},'View source ↗')),!p.demo&&!p.source&&h('p',{className:'project-availability'},'This project is currently presented as an in-progress concept. A public demo or source link has not been added yet.'));
   }
