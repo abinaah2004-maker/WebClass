@@ -142,7 +142,7 @@ function ProjectExercise({project:p}){
  4:["fetch() returns a Response containing status and headers.","response.ok tells you whether the HTTP status is successful.","Check Content-Type before parsing JSON; HTML is not JSON.","A 404 response can still resolve as a Fetch promise, so check response.ok."]
  };
  const code={
- 1:'useEffect(() => {\n  fetch(usersUrl)\n    .then(response => response.json())\n    .then(setUsers);\n  return () => controller.abort();\n}, []);',
+ 1:'useEffect(() => {\n  const controller = new AbortController();\n  fetch(usersUrl, { signal: controller.signal })\n    .then(response => response.json())\n    .then(setUsers);\n  return () => controller.abort();\n}, []);',
  2:'useEffect(() => {\n  fetch(postsUrl)\n    .then(response => response.json())\n    .then(setPosts);\n}, []);\n\nsetSelectedPost(post);',
  3:'const value = JSON.parse(jsonText);\nconst formatted = JSON.stringify(value, null, 2);',
  4:'const response = await fetch(url);\nconst type = response.headers.get("content-type");\nif (!response.ok) throw new Error(response.status);\nif (type.includes("application/json")) {\n  const data = await response.json();\n}'
