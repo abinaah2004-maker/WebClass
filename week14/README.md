@@ -15,7 +15,7 @@ These are build tasks, not completed answer sheets. Each assignment is written i
 3. **JSON Data Workshop** — Load sample data with response.json(), validate text with JSON.parse(), format JSON and explain parsing errors.
 4. **API Response Inspector** — Inspect HTTP status and content type before parsing. Test a valid JSON response, a missing resource and an HTML page.
 
-The page includes progress checklists and personal implementation notes for each assignment. It intentionally does not provide completed solutions.
+The page includes progress checklists and personal implementation notes for each assignment. Checklist state and notes persist in the same browser, so work is still there after a refresh. It intentionally does not provide completed solutions.
 
 ## GitHub API portfolio
 
@@ -28,7 +28,9 @@ The page includes progress checklists and personal implementation notes for each
 ## Design and implementation
 
 - Original editorial field-notes visual identity with a warm paper, deep ink, teal and terracotta palette; separate dark theme.
-- Responsive layout, keyboard focus styling and a skip link.
+- Responsive layout, keyboard focus styling, a skip link, a not-found route and shareable hash routes for individual repository details.
+- A reusable fetch hook validates JSON responses, cancels stale requests, caches successful responses in memory and supports manual refresh.
+- Light/dark theme preference, project checklists and implementation notes persist in the same browser.
 - React 18, ReactDOM and Babel Standalone from public CDNs; no build step is required for GitHub Pages.
 - GitHub REST API and JSONPlaceholder are used for live examples. Public unauthenticated GitHub API rate limits apply.
 
