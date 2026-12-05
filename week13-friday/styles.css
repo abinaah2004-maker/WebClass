@@ -30,3 +30,6 @@
 .demo-link{display:inline-flex;align-items:center;gap:.35rem;padding:.48rem .78rem;border:1px solid var(--accent);border-radius:999px;background:#f2a87916;color:var(--accent);font-size:.82rem;font-weight:800;text-decoration:none;transition:background .2s,transform .2s}
 .demo-link:hover{background:#f2a8792b;transform:translateY(-1px)}
 .demo-link:focus-visible,.project-actions .text-link:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* Clearer step-by-step routing tasks and parent-layout persistence probe */
+.lab-steps{margin:0;padding:.15rem 0 .15rem 1.35rem;color:var(--muted);font-size:.84rem;line-height:1.65}.lab-steps li{padding-left:.25rem;margin:.25rem 0}.parent-probe{margin:.65rem 0 0!important;padding:.55rem .7rem;border:1px solid #8ab6d555;border-radius:.45rem;background:#8ab6d510;color:var(--accent2)!important;font-size:.76rem!important;line-height:1.5!important}
