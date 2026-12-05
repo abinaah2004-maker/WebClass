@@ -8,14 +8,14 @@ A hands-on React and REST API lab with four project assignments, a live GitHub-p
 
 ## Four project assignments
 
-These are build tasks, not completed answer sheets. Each assignment is written in English and includes a project brief, goal, suggested API, feature requirements, acceptance checklist and deliverable.
+Each assignment now includes a working in-page interactive lab, a plain-English explanation of what happens, a short example of the React/API idea, and a separate set of requirements so you can practise first and then build your own version.
 
 1. **Live User Search** — Build a searchable user directory. Fetch when the query changes, show request states and cancel outdated requests with AbortController.
 2. **Mini Blog Reader** — Fetch posts on mount, display a post list and detail view, and handle loading, empty, error and retry states.
 3. **JSON Data Workshop** — Load sample data with response.json(), validate text with JSON.parse(), format JSON and explain parsing errors.
 4. **API Response Inspector** — Inspect HTTP status and content type before parsing. Test a valid JSON response, a missing resource and an HTML page.
 
-The page includes progress checklists and personal implementation notes for each assignment. Checklist state and notes persist in the same browser, so work is still there after a refresh. It intentionally does not provide completed solutions.
+The four labs are usable directly on the Week 14 page: search a live sample user directory; load and open sample blog posts; paste, validate and format JSON; and inspect successful JSON, a 404 response and an HTML response. Each lab shows its loading, result or error state. After trying the demo, use the checklist and notes to record your own implementation. Progress is saved in the same browser.
 
 ## GitHub API portfolio
 
