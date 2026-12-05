@@ -82,7 +82,7 @@
   function NavigationExperiment(){
     const [count,setCount]=useState(0);const [draft,setDraft]=useState('');const {search}=useLocation();const via=new URLSearchParams(search).get('via');const stamp=Math.round(performance.timeOrigin).toString();
     return h(Exercise,{number:'01',title:'Navigation cockpit',question:'Link or anchor? Compare what happens to the same component.'},
-      h('p',null,'Add a point and write a short note, then try each navigation method.'),
+      h('ol',{className:'lab-steps'},h('li',null,'Press +1 twice and write a short note.'),h('li',null,'Choose “Use Link”. Check whether the counter and note survive.'),h('li',null,'Return here, repeat the test with “Use anchor”, and compare the result.')),
       h('div',{className:'lab-console'},h('dl',{className:'lab-metrics'},h('div',null,h('dt',null,'State counter'),h('dd',null,count)),h('div',null,h('dt',null,'Document start (ms)'),h('dd',{className:'metric-small'},stamp))),
         h('label',{htmlFor:'route-note'},'Practice note'),h('input',{id:'route-note',value:draft,onChange:e=>setDraft(e.target.value),placeholder:'Something to remember…',maxLength:100}),
         h('button',{type:'button',onClick:()=>setCount(x=>x+1)},'Count: '+count+' · +1')),
@@ -97,7 +97,7 @@
       h('div',{className:'lab-console'},h('label',{htmlFor:'route-product'},'Product'),h('select',{id:'route-product',value:productId,onChange:changeProduct},products.map(p=>h('option',{key:p.id,value:p.id},p.name+' · #'+p.id))),
         h('label',{htmlFor:'route-review'},'Review'),h('select',{id:'route-review',value:reviewId,onChange:e=>setReviewId(e.target.value)},product.reviews.map(r=>h('option',{key:r.id,value:r.id},'#'+r.id+' · '+r.title))),
         h('div',{className:'route-segments'},h('span',null,'/products/'),h('strong',null,productId),h('span',null,'/reviews/'),h('strong',null,reviewId))),
-      h('div',{className:'actions'},h(Link,{className:'button primary',to:reviewPath(productId,reviewId)},'Open selected review ↗'),h(Link,{className:'button',to:reviewPath(productId,'999')},'Test missing review')),
+      h('div',{className:'actions'},h(Link,{className:'button primary',to:reviewPath(productId,reviewId)},'Open selected review ↗'),h(Link,{className:'button',to:reviewPath(productId,'999')},'Test missing review'),h(Link,{className:'button',to:reviewPath('999','7')},'Test missing product')),
       h('p',{className:'lab-observation'},'Both route values are read from the URL as strings and used to find the matching record.'),
       h(CodeSample,null,'const { productId, reviewId } = useParams();'));
   }
@@ -109,7 +109,7 @@
     h(CodeSample,null,"navigate('/success', { replace: true })"));}
   function OutletExperiment(){return h(Exercise,{number:'04',title:'Workspace shell',question:'Keep a parent layout mounted while switching between child routes.'},
     h('div',{className:'lab-console'},h('div',{className:'outlet-model'},h('span',null,'Shared workspace header'),h('span',{className:'outlet-slot'},'Matched child · <Outlet />'),h('span',null,'Shared footer')),
-      h('p',null,'Change the workspace title, then move between its three subpages. Parent state remains available.')),
+      h('p',null,'Rename the workspace and increase the parent state probe. Visit Overview, Activities and Settings. The title, focus mode and probe value should persist because the parent layout stays mounted.')),
     h('div',{className:'actions'},h(Link,{className:'button primary',to:'/practice/layout'},'Open workspace ↗'),h(Link,{className:'button',to:'/practice/layout/settings'},'Open Settings directly')),
     h(CodeSample,null,'<WorkspaceLayout>\n  <WorkspaceNav />\n  <Outlet />\n</WorkspaceLayout>'));}
   function Practice(){return h(React.Fragment,null,h(PageHeading,{eyebrow:'WEEK 13 FRIDAY · REACT ROUTER',title:'Routing lab'},'Four practical experiments: compare navigation methods, decode URL parameters, test browser history and explore a shared nested layout.'),
@@ -139,11 +139,11 @@
         h('div',{className:'actions'},h('button',{className:'button primary',onClick:()=>navigate(-1)},'← Test browser Back'),h(Link,{className:'button',to:'/practice'},'Return to lab'))):
       h(Link,{className:'button primary',to:'/practice/history'},'Start history experiment'));}
   function WorkspaceLayout(){
-    const [title,setTitle]=useState('My coding session');const [focus,setFocus]=useState(false);const [checklist,setChecklist]=useState(['Review route definitions']);
+    const [title,setTitle]=useState('My coding session');const [focus,setFocus]=useState(false);const [checklist,setChecklist]=useState(['Review route definitions']);const [parentProbe,setParentProbe]=useState(0);
     const toggleTask=task=>setChecklist(prev=>prev.includes(task)?prev.filter(x=>x!==task):[...prev,task]);const context={title,focus,checklist,toggleTask};
     return h(React.Fragment,null,h(PageHeading,{eyebrow:'EXPERIMENT 04 · NESTED ROUTES',title:'Workspace'},'This small app has a parent layout and three child routes. Change the parent controls, then move between tabs.'),
-      h('section',{className:'workspace-demo','data-focus':focus},h('header',{className:'workspace-demo-header'},h('div',null,h('p',{className:'eyebrow'},'PARENT LAYOUT'),h('h2',null,title||'Untitled session')),
-        h('div',{className:'workspace-controls'},h('label',{htmlFor:'workspace-title'},'Rename workspace'),h('input',{id:'workspace-title',value:title,maxLength:48,onChange:e=>setTitle(e.target.value)}),h('button',{type:'button','aria-pressed':focus,onClick:()=>setFocus(v=>!v)},focus?'Exit focus mode':'Focus mode'))),
+      h('section',{className:'workspace-demo','data-focus':focus},h('header',{className:'workspace-demo-header'},h('div',null,h('p',{className:'eyebrow'},'PARENT LAYOUT'),h('h2',null,title||'Untitled session'),h('p',{className:'parent-probe','role':'status'},'Parent state probe: '+parentProbe+' · switch tabs; this value should stay the same.')),
+        h('div',{className:'workspace-controls'},h('label',{htmlFor:'workspace-title'},'Rename workspace'),h('input',{id:'workspace-title',value:title,maxLength:48,onChange:e=>setTitle(e.target.value)}),h('button',{type:'button',onClick:()=>setParentProbe(v=>v+1)},'Test parent state · +1'),h('button',{type:'button','aria-pressed':focus,onClick:()=>setFocus(v=>!v)},focus?'Exit focus mode':'Focus mode'))),
         h('nav',{className:'workspace-tabs','aria-label':'Workspace navigation'},h(NavLink,{to:'/practice/layout',end:true},'Overview'),h(NavLink,{to:'/practice/layout/activities'},'Activities'),h(NavLink,{to:'/practice/layout/settings'},'Settings')),
         h('div',{className:'workspace-child'},h('p',{className:'eyebrow'},'CHILD ROUTE · OUTLET'),h(Outlet,{context})),
         h('footer',{className:'workspace-demo-footer'},h('span',null,checklist.length+'/3 tasks completed · shared parent state'),h(Link,{to:'/practice'},'← Back to lab'))));
