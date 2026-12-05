@@ -1,25 +1,35 @@
-# Week 14 — React API Project Assignments
+# Week 14 — React API Studio
 
-A hands-on React lab focused on Fetch, asynchronous effects, JSON parsing and HTTP response validation.
+A hands-on React and REST API lab with four project assignments, a live GitHub-powered portfolio, repository details, commit history and a searchable GitHub Repository Explorer.
 
-## Open the assignments
+## Open the project
 
-[Open Week 14 project assignments](./index.html)
+[Open Week 14 — React API Studio](https://abinaah2004-maker.github.io/WebClass/week14/)
 
-## Four projects to build
+## Four project assignments
 
-1. **Live User Search** — Build a searchable user directory. Fetch data as the query changes, show request states and cancel outdated requests with AbortController.
-2. **Mini Blog Reader** — Fetch posts when the app mounts. Display a post list and detail view, with loading, empty, error and retry states.
-3. **JSON Data Workshop** — Build a JSON utility with sample loading through response.json(), validation through JSON.parse(), readable errors and formatted output.
-4. **API Response Inspector** — Build a diagnostic tool that checks HTTP status and content-type before parsing. Test a valid JSON endpoint, a missing resource and an HTML page.
+These are build tasks, not completed answer sheets. Each assignment is written in English and includes a project brief, goal, suggested API, feature requirements, acceptance checklist and deliverable.
 
-Each assignment is written in English and includes a project brief, feature requirements, an acceptance checklist and a deliverable. The page intentionally does not provide completed solutions or answer code: the student is expected to implement each project.
+1. **Live User Search** — Build a searchable user directory. Fetch when the query changes, show request states and cancel outdated requests with AbortController.
+2. **Mini Blog Reader** — Fetch posts on mount, display a post list and detail view, and handle loading, empty, error and retry states.
+3. **JSON Data Workshop** — Load sample data with response.json(), validate text with JSON.parse(), format JSON and explain parsing errors.
+4. **API Response Inspector** — Inspect HTTP status and content type before parsing. Test a valid JSON response, a missing resource and an HTML page.
 
-## APIs used
+The page includes progress checklists and personal implementation notes for each assignment. It intentionally does not provide completed solutions.
 
-- JSONPlaceholder: https://jsonplaceholder.typicode.com/
-- Example HTML response: https://example.com/
+## GitHub API portfolio
 
-## Implementation context
+- **Overview:** live GitHub profile metrics and recently updated repositories.
+- **Projects:** latest repositories, language filters, repository metadata and topic labels.
+- **Project details:** stars, forks, watchers, issues, default branch, live demo link when available, and recent commit history.
+- **About:** live profile avatar, bio, account statistics and account creation date.
+- **Repository Explorer:** search any public GitHub username, inspect their latest repositories, and filter by language.
 
-The course page uses React 18, ReactDOM and Babel Standalone from public CDNs. An internet connection is required to load the libraries and call the public APIs.
+## Design and implementation
+
+- Original editorial field-notes visual identity with a warm paper, deep ink, teal and terracotta palette; separate dark theme.
+- Responsive layout, keyboard focus styling and a skip link.
+- React 18, ReactDOM and Babel Standalone from public CDNs; no build step is required for GitHub Pages.
+- GitHub REST API and JSONPlaceholder are used for live examples. Public unauthenticated GitHub API rate limits apply.
+
+An internet connection is required for the React libraries and API requests.
