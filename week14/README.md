@@ -1,32 +1,25 @@
-# Week 14 — API Fieldnotes
+# Week 14 — React API Project Assignments
 
-A React practice lab built around Fetch, asynchronous effects, response validation and the GitHub REST API.
+A hands-on React lab focused on Fetch, asynchronous effects, JSON parsing and HTTP response validation.
 
-## Open
+## Open the assignments
 
-- [Open the Week 14 API lab](./index.html)
+[Open Week 14 project assignments](./index.html)
 
-## Practice exercises
+## Four projects to build
 
-1. **Why useEffect cannot be async** — inspect why an async callback returns a Promise instead of a cleanup function.
-2. **Fetch post #1 on mount** — load a JSONPlaceholder post, display loading/error/success states, and cancel requests with AbortController.
-3. **JSON.parse(text) vs response.json()** — compare synchronous parsing of a string with the Fetch response body's Promise-based JSON parser.
-4. **Check status and content-type** — inspect a successful JSON response, a 404 response, and an HTML response before attempting to parse.
+1. **Live User Search** — Build a searchable user directory. Fetch data as the query changes, show request states and cancel outdated requests with AbortController.
+2. **Mini Blog Reader** — Fetch posts when the app mounts. Display a post list and detail view, with loading, empty, error and retry states.
+3. **JSON Data Workshop** — Build a JSON utility with sample loading through response.json(), validation through JSON.parse(), readable errors and formatted output.
+4. **API Response Inspector** — Build a diagnostic tool that checks HTTP status and content-type before parsing. Test a valid JSON endpoint, a missing resource and an HTML page.
 
-Each exercise includes an explanation, a code example and an interactive demonstration.
+Each assignment is written in English and includes a project brief, feature requirements, an acceptance checklist and a deliverable. The page intentionally does not provide completed solutions or answer code: the student is expected to implement each project.
 
-## GitHub API practice
+## APIs used
 
-- Profile overview using the GitHub users endpoint.
-- Recent repositories loaded from the authenticated user's public profile.
-- Language filters using React state and array filtering.
-- Dynamic repository details, metadata and the latest five commits.
-- Repository explorer that accepts any public GitHub username, handles missing users and filters results by language.
+- JSONPlaceholder: https://jsonplaceholder.typicode.com/
+- Example HTML response: https://example.com/
 
-## Implementation notes
+## Implementation context
 
-- React 18, ReactDOM and Babel Standalone load from public CDNs; an internet connection is required.
-- Hash navigation keeps the lab on GitHub Pages without server-side routing.
-- GitHub API requests are unauthenticated public requests and may be rate-limited.
-- Requests are cancelled when a component's requested URL changes or the component unmounts.
-- This is a practice lab; form submissions and API requests do not send private student data to a server.
+The course page uses React 18, ReactDOM and Babel Standalone from public CDNs. An internet connection is required to load the libraries and call the public APIs.
