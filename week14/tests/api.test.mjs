@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "../api-utils.js";
 
-const { isJsonContentType, inspectResponse } = globalThis.Week14ApiUtils;
+const { isJsonContentType, parseJsonText, waitWithAbort, inspectResponse } = globalThis.Week14ApiUtils;
 
 test("recognises standard application/json content types", () => {
   assert.equal(isJsonContentType("application/json"), true);
@@ -64,4 +64,21 @@ test("reports malformed JSON separately from HTTP and content-type failures", as
   assert.equal(report.gate, "invalid JSON");
   assert.ok(report.parseError.length > 0);
   assert.equal(report.parsed, null);
+});
+
+test("parses valid JSON text into JavaScript data", () => {
+  assert.deepEqual(parseJsonText('{"name":"Abinash","active":true}'), { name: "Abinash", active: true });
+});
+test("throws a syntax error for malformed JSON text", () => {
+  assert.throws(() => parseJsonText('{"name":}'), SyntaxError);
+});
+test("an abort signal cancels a pending request-race delay", async () => {
+  const controller = new AbortController();
+  const pending = waitWithAbort(1000, controller.signal);
+  controller.abort();
+  await assert.rejects(pending, error => error.name === "AbortError");
+});
+test("a completed request-race delay resolves normally", async () => {
+  const controller = new AbortController();
+  await waitWithAbort(5, controller.signal);
 });
