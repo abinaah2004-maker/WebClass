@@ -1,6 +1,6 @@
 # Week 14 — API Fieldnotes
 
-A React API practice workspace and live GitHub repository browser for Abinash Lamichhane.
+A React API practice workspace and project archive for Abinash Lamichhane.
 
 ## Open Week 14
 
@@ -10,10 +10,17 @@ A React API practice workspace and live GitHub repository browser for Abinash La
 
 - **Overview:** introduces the four hands-on labs and links to the GitHub tools.
 - **Practice lab:** four interactive exercises with task checklists and locally saved notes.
-- **My projects:** reads the public repositories from the GitHub account `abinaah2004-maker`, ten at a time. Filter by language, search repository names/descriptions, and open a project detail view.
+- **My projects:** a curated list of completed applications and games stored inside this WebClass repository, with working project links and direct source-folder links.
+- **GitHub repositories:** fetches public repositories from `abinaah2004-maker` ten at a time. Filter by language, search names/descriptions, and open a repository detail view.
 - **Project details:** shows repository metadata, stars, forks, open issues, topics, source/live links and the latest five commits.
 - **About me:** displays the developer's own GitHub profile, Gachon University Computer Engineering studies and development interests.
 - **Repository explorer:** searches another public GitHub username using the same paginated browser.
+
+## Completed projects featured
+
+The project archive includes Memory Match, Floodline, Call Break, Teen Patti, Dhumbal, BookFinder, StudyHub, Learn Korean With Me, Idea Mixer, Surround Sound, Expense Tracker, Study Planner, Book Search, React Components & Props, Weather Dashboard, the React Portfolio & Router Lab, the Week 10 Portfolio and the standalone Personal Portfolio.
+
+Every featured project destination was checked against a real `index.html` in the repository.
 
 ## Four interactive exercises
 
@@ -38,6 +45,6 @@ node --test week14/tests/api.test.mjs
 
 - React 18, ReactDOM and Babel Standalone are loaded from public CDNs; no build step is required for GitHub Pages.
 - GitHub data is requested from the public GitHub REST API. Unauthenticated API rate limits apply.
-- The projects page uses the GitHub account's actual repository data rather than a hand-written project catalogue.
+- The projects page distinguishes actual project folders in this monorepo from the account's GitHub repositories.
 - Theme preference, exercise checklists and notes are stored locally in the browser.
 - The workspace uses responsive navigation and reduced-motion support.
