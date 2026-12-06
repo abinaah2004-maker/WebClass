@@ -25,6 +25,18 @@ The labs are usable directly on the Week 14 page. Checklists and notes are saved
 - **About:** live profile avatar, bio and account statistics.
 - **Repository Explorer:** search public GitHub usernames, inspect repositories and filter by language.
 
+## Automated tests
+
+The response-inspector validation logic is shared by the browser demo and the Node test suite, so tests exercise the same code used by the page.
+
+Run the tests from the repository root with Node.js 18 or newer:
+
+```bash
+node --test week14/tests/api.test.mjs
+```
+
+The suite covers JSON media types (including `+json`), valid JSON, HTTP 404 handling, 204 No Content, HTML responses and malformed JSON.
+
 ## Design and implementation
 
 - Original editorial field-notes visual identity with a cool paper, deep ink, teal and terracotta palette; separate dark theme.
