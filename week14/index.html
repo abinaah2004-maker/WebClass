@@ -43,10 +43,10 @@ function Home({go}){
  const required={1:5,2:4,3:6,4:6};
  const completed=[1,2,3,4].filter(n=>{try{return JSON.parse(localStorage.getItem('week14-project-'+n+'-checks')||'[]').length>=required[n]}catch(e){return false}});
  const cards=[
-  {n:'01',title:'Live User Search',desc:'Search a live directory and observe request cancellation.',to:'exercises#exercise-1',icon:'⌕'},
-  {n:'02',title:'Mini Blog Reader',desc:'Fetch posts, open a full article and handle request states.',to:'exercises#exercise-2',icon:'Aa'},
-  {n:'03',title:'JSON Data Workshop',desc:'Edit, validate, format and compare JSON decoding.',to:'exercises#exercise-3',icon:'{ }'},
-  {n:'04',title:'API Response Inspector',desc:'Inspect status codes, content types and response bodies.',to:'exercises#exercise-4',icon:'✓'}
+  {n:'01',title:'Live User Search',desc:'Search a live directory and observe request cancellation.',to:'exercises',icon:'⌕'},
+  {n:'02',title:'Mini Blog Reader',desc:'Fetch posts, open a full article and handle request states.',to:'exercises',icon:'Aa'},
+  {n:'03',title:'JSON Data Workshop',desc:'Edit, validate, format and compare JSON decoding.',to:'exercises',icon:'{ }'},
+  {n:'04',title:'API Response Inspector',desc:'Inspect status codes, content types and response bodies.',to:'exercises',icon:'✓'}
  ];
  return <>
   <section className="workspace-hero">
