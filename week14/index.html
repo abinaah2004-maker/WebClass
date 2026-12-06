@@ -35,7 +35,7 @@ function App(){
    <div className="side-progress"><div className="row"><strong>Practice progress</strong><span>{completed.length}/4</span></div><div className="progress-track"><span style={{width:(completed.length/4*100)+'%'}}/></div><small>Complete the requirements in each lab.</small></div>
    <a className="side-github" href="https://github.com/abinaah2004-maker" target="_blank" rel="noreferrer">GitHub profile ↗</a>
   </aside>
-  <main id="main" tabIndex="-1">{page==='exercises'?<Exercises/>:page==='explorer'?<Explorer go={go}/>:page==='projects'?<Projects go={go}/>:projectName?<RepoDetail name={projectName} go={go}/>:page==='about'?<About/>:page==='home'?<Home go={go}/>:<NotFound go={go}/>}</main>
+  <main id="main" tabIndex="-1">{page==='exercises'?<Exercises/>:page.startsWith('exercises/')?<Exercises focus={page.slice('exercises/'.length)}/>:page==='explorer'?<Explorer go={go}/>:page==='projects'?<Projects go={go}/>:projectName?<RepoDetail name={projectName} go={go}/>:page==='about'?<About/>:page==='home'?<Home go={go}/>:<NotFound go={go}/>}</main>
  </div><footer className="site-footer"><div className="shell"><span>Abinash Lamichhane · Gachon University</span><span>Week 14 / React, Effects & APIs</span></div></footer></>;
 }
 
@@ -44,10 +44,10 @@ function Home({go}){
  const required={1:5,2:4,3:6,4:6};
  const completed=[1,2,3,4].filter(n=>{try{return JSON.parse(localStorage.getItem('week14-project-'+n+'-checks')||'[]').length>=required[n]}catch(e){return false}});
  const cards=[
-  {n:'01',title:'Live User Search',desc:'Search a live directory and observe request cancellation.',to:'exercises',icon:'⌕'},
-  {n:'02',title:'Mini Blog Reader',desc:'Fetch posts, open a full article and handle request states.',to:'exercises',icon:'Aa'},
-  {n:'03',title:'JSON Data Workshop',desc:'Edit, validate, format and compare JSON decoding.',to:'exercises',icon:'{ }'},
-  {n:'04',title:'API Response Inspector',desc:'Inspect status codes, content types and response bodies.',to:'exercises',icon:'✓'}
+  {n:'01',title:'Live User Search',desc:'Search a live directory and observe request cancellation.',to:'exercises/1',icon:'⌕'},
+  {n:'02',title:'Mini Blog Reader',desc:'Fetch posts, open a full article and handle request states.',to:'exercises/2',icon:'Aa'},
+  {n:'03',title:'JSON Data Workshop',desc:'Edit, validate, format and compare JSON decoding.',to:'exercises/3',icon:'{ }'},
+  {n:'04',title:'API Response Inspector',desc:'Inspect status codes, content types and response bodies.',to:'exercises/4',icon:'✓'}
  ];
  return <>
   <section className="workspace-hero">
@@ -175,14 +175,15 @@ function About(){
  </section>;
 }
 
-function Exercises(){
+function Exercises({focus}){
  const projects=[
  {n:1,title:"Live User Search",brief:"Search a live directory of people. Results update as you type, and the app cancels an older request if you start a new one.",tasks:["Wait for the user directory to load.","Search for Leanne, Bret, Samantha or a city such as Gwenborough.","Try a search with no matches.","Run the request race and observe the slow request being cancelled.","Start the slow and fast requests separately, then reset the experiment."]},
  {n:2,title:"Mini Blog Reader",brief:"A mini blog app loads posts automatically. Select a post to read it in full without leaving the page.",tasks:["Wait for the posts to load.","Select Read full post on any card.","Return to the list and select another post.","If the request fails, use Try again."]},
  {n:3,title:"JSON Data Workshop",brief:"Edit, validate and format JSON. Load a real sample user from an API and inspect the data types of its fields.",tasks:["Click Load API sample.","Click Validate JSON and inspect the structure.","Click Format JSON to make it readable.","Compare JSON.parse() and response.json() using the same valid input.","Remove a quotation mark or comma and compare both decoders again.","Repair the JSON and validate it again."]},
  {n:4,title:"API Response Inspector",brief:"Inspect three different HTTP responses. Compare a successful JSON response, a 404 response and a normal HTML page.",tasks:["Click Valid JSON and inspect the status and parsed body.","Click Not found (404) and observe the HTTP error.","Click HTML response and observe the content-type warning.","Click 204 No Content and explain why there is no body to parse.","Click Malformed JSON and identify the parsing error after the HTTP and content-type checks.","Paste another public API URL and click Inspect URL."]}
  ];
- return <><section className="panel"><div className="kicker">05 / Interactive practice lab</div><h2>Four exercises. Four working mini-apps.</h2><p className="muted">Use each live example, then complete the requirements.</p></section>{projects.map(p=><ProjectExercise key={p.n} project={p}/>)}</>
+ const shown=focus?projects.filter(p=>p.n===Number(focus)):projects;
+ return <><section className="panel"><div className="kicker">05 / Interactive practice lab</div><h2>{focus?(shown[0]?.title||"Exercise not found"):"Four exercises. Four working mini-apps."}</h2><p className="muted">{focus?"Complete this exercise, try its live controls and tick the requirements.":"Use each live example, then complete the requirements."}</p>{focus&&<button className="btn" onClick={()=>{location.hash="/exercises"}}>← All exercises</button>}</section>{shown.map(p=><ProjectExercise key={p.n} project={p}/>)}</>
 }
 function usePersistentState(key,initialValue){const [value,setValue]=useState(()=>{try{const saved=localStorage.getItem(key);return saved===null?initialValue:JSON.parse(saved)}catch(e){return initialValue}});useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){};dispatchEvent(new Event('week14-progress'))},[key,value]);return [value,setValue]}
 
