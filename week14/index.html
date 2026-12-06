@@ -191,7 +191,6 @@ function ProjectExercise({project:p}){
   <div className="row" style={{justifyContent:'space-between'}}><div className="kicker">Exercise {String(p.n).padStart(2,'0')} / Week 14</div><span className="badge">{p.level}</span></div>
   <h2>{p.title}</h2><p className="muted">{p.tag}</p>
   <div className="tile"><div className="kicker">What is the task?</div><p>{p.brief}</p><p><strong>Learning goal:</strong> {p.goal}</p></div>
-  <ExerciseGuide title={p.title} description={descriptions[p.n]} steps={steps[p.n]} code={code[p.n]}/>
   <div className="tile" style={{marginTop:14}}><div className="kicker">Try the working example</div><Demo/></div>
   <h3>Now try it yourself</h3><p className="muted">Use the example above to understand the expected behaviour, then complete these steps in your own project.</p>
   <div className="task-list">{p.tasks.map((t,i)=><label key={i} className="task-row"><input type="checkbox" checked={checked.includes(i)} onChange={()=>toggle(i)}/><span>{t}</span></label>)}</div>
