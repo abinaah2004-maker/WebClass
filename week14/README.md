@@ -1,6 +1,6 @@
 # Week 14 — React API Fieldnotes
 
-A hands-on React and REST API lab with four project assignments, working mini-apps, a live GitHub-powered portfolio, repository details, commit history and a searchable GitHub Repository Explorer.
+A personal Week 14 workspace combining a developer profile, live GitHub portfolio, four interactive React/API exercises and a public repository explorer.
 
 ## Open the project
 
@@ -8,7 +8,7 @@ A hands-on React and REST API lab with four project assignments, working mini-ap
 
 ## Four interactive project assignments
 
-Each assignment includes an in-page working example, plain-English instructions, a short React/API explanation, implementation requirements, a checklist and personal notes.
+Each exercise keeps the instructions short: one task summary, a working example, a requirements checklist and an optional saved notes area.
 
 1. **Live User Search** — Search a live sample directory by name, username, email or city. A request-race experiment demonstrates effect cleanup and cancellation when a newer task replaces an older one.
 2. **Mini Blog Reader** — Fetch sample articles on mount, display a list and detail view, and handle loading, empty, error and retry states.
@@ -19,10 +19,10 @@ The labs are usable directly on the Week 14 page. Checklists and notes are saved
 
 ## GitHub API portfolio
 
-- **Overview:** live GitHub profile metrics and recently updated repositories.
-- **Projects:** latest repositories, language filters and repository metadata.
+- **Overview:** personal introduction, profile photo, selected projects, current focus and skills.
+- **Projects:** latest repositories, language filters and repository metadata, with individual detail views.
 - **Project details:** stars, forks, watchers, issues, default branch, live demo link when available, and recent commit history.
-- **About:** live profile avatar, bio and account statistics.
+- **About:** personal introduction, education, development interests and live GitHub account details.
 - **Repository Explorer:** search public GitHub usernames, inspect repositories and filter by language.
 
 ## Automated tests
@@ -39,10 +39,10 @@ The 12 tests cover request-delay cancellation and completion, valid and malforme
 
 ## Design and implementation
 
-- Original editorial field-notes visual identity with a cool paper, deep ink, teal and terracotta palette; separate dark theme.
+- Original warm editorial visual identity with paper, forest-teal and terracotta accents; separate dark theme.
 - Responsive layout, keyboard focus styling, skip link, and shareable hash routes for repository details.
 - Reusable fetch hook validates JSON responses, cancels stale requests, caches successful responses in memory and supports manual refresh.
-- Light/dark theme preference, project checklists and implementation notes persist in the same browser.
+- Light/dark theme preference, exercise checklists and optional lab notes persist in the same browser.
 - React 18, ReactDOM and Babel Standalone from public CDNs; no build step is required for GitHub Pages.
 - GitHub REST API, JSONPlaceholder and DummyJSON are used for live examples. Public unauthenticated GitHub API rate limits apply.
 
