@@ -77,7 +77,7 @@ function App(){
  function go(p){location.hash='/'+p;P(p)}
  const items=[['home','Overview'],['exercises','Practice lab'],['projects','My projects'],['about','About me'],['explorer','GitHub explorer']];
  const current=page.split('/')[0];
- const completed=[1,2,3,4].filter(n=>{try{return JSON.parse(localStorage.getItem('week14-project-'+n+'-checks')||'[]').length>0}catch(e){return false}}).length;
+ const required={1:5,2:4,3:6,4:6};const completed=[1,2,3,4].filter(n=>{try{return JSON.parse(localStorage.getItem('week14-project-'+n+'-checks')||'[]').length>=required[n]}catch(e){return false}}).length;
  return <><header className="bar"><div className="shell barin"><b className="brand">ABINASH / WEB LAB</b><div className="row"><span className="meta">WEEK 14 · REACT & API DEVELOPMENT</span><button className="theme" onClick={()=>D(v=>!v)}>{dark?'Light mode':'Dark mode'}</button></div></div></header>
  <div className="shell layout">
   <aside className="side" aria-label="Week 14 navigation">
@@ -197,7 +197,7 @@ function Exercises(){
  ];
  return <><section className="panel"><div className="kicker">05 / Interactive practice lab</div><h2>Four exercises. Four working mini-apps.</h2><p className="muted">Use each live example, then complete the requirements.</p></section>{projects.map(p=><ProjectExercise key={p.n} project={p}/>)}</>
 }
-function usePersistentState(key,initialValue){const [value,setValue]=useState(()=>{try{const saved=localStorage.getItem(key);return saved===null?initialValue:JSON.parse(saved)}catch(e){return initialValue}});useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}},[key,value]);return [value,setValue]}
+function usePersistentState(key,initialValue){const [value,setValue]=useState(()=>{try{const saved=localStorage.getItem(key);return saved===null?initialValue:JSON.parse(saved)}catch(e){return initialValue}});useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){};dispatchEvent(new Event('week14-progress'))},[key,value]);return [value,setValue]}
 
 function RequestRaceLab(){const [job,J]=useState(null),[lanes,L]=useState([]),[winner,W]=useState(''),[events,E]=useState([]),[clock,C]=useState(0);const next=useRef(0),auto=useRef(null),resetting=useRef(false);useEffect(()=>{if(!job)return;resetting.current=false;const controller=new AbortController();let active=true,finished=false;const started=performance.now();L(old=>[...old.slice(-2),{id:job.id,label:job.label,target:job.delay,state:'running',elapsed:0,started}]);E(old=>[...old.slice(-5),'Request '+job.id+' started · '+job.label]);const tick=setInterval(()=>C(performance.now()),60);Week14ApiUtils.waitWithAbort(job.delay,controller.signal).then(()=>{finished=true;if(active){const ms=Math.round(performance.now()-started);L(old=>old.map(x=>x.id===job.id?{...x,state:'completed',elapsed:ms}:x));W('Request '+job.id+' · '+job.label+' won in '+ms+' ms');E(old=>[...old.slice(-5),'Request '+job.id+' completed and was displayed'])}}).catch(error=>{if(active&&error.name!=='AbortError')E(old=>[...old.slice(-5),error.message])});return()=>{active=false;controller.abort();clearInterval(tick);if(!finished&&!resetting.current)L(old=>old.map(x=>x.id===job.id&&x.state==='running'?{...x,state:'cancelled',elapsed:Math.round(performance.now()-started)}:x))};},[job]);function start(delay,label){clearTimeout(auto.current);W('Waiting for the response…');J({id:++next.current,delay,label})}function race(){clearTimeout(auto.current);W('Waiting for the faster response…');start(2200,'Slow request');auto.current=setTimeout(()=>start(350,'Fast request'),250)}function reset(){clearTimeout(auto.current);resetting.current=true;J(null);L([]);W('');E([])}useEffect(()=>()=>clearTimeout(auto.current),[]);return <section className="tile race-lab"><div className="row" style={{justifyContent:'space-between'}}><div><div className="kicker">Effect cleanup experiment</div><h3>Request race track</h3><p className="meta">A controlled timing demo: the newer request replaces the older one.</p></div><span className="badge">useEffect + AbortController</span></div><div className="row"><button className="btn primary" onClick={race}>Run request race ↗</button><button className="btn" onClick={()=>start(2200,'Slow request')}>Start slow · 2.2s</button><button className="btn" onClick={()=>start(350,'Fast request')}>Start fast · 0.35s</button><button className="btn" onClick={reset}>Reset</button></div>{winner&&<p className="result" role="status">{winner}</p>}<div className="race-lanes">{lanes.map(x=>{const elapsed=x.state==='running'?Math.max(0,Math.round(clock-x.started)):x.elapsed;const pct=Math.min(100,Math.round((x.state==='running'?Math.min(x.target,elapsed):x.elapsed)/x.target*100));return <div className="race-lane" key={x.id}><div className="row" style={{justifyContent:'space-between'}}><strong>#{x.id} · {x.label}</strong><span className="badge">{x.state}</span></div><div className="race-track"><span style={{width:(x.state==='running'?Math.min(94,pct):pct)+'%'}}/></div><small className="meta">Target: {x.target} ms · {x.state==='running'?elapsed+' ms elapsed':x.elapsed+' ms elapsed'}</small></div>})}</div><ol className="race-events" aria-live="polite">{events.map((x,i)=><li key={i}>{x}</li>)}</ol><p className="meta">The fast request starts shortly after the slow one. Cleanup aborts the first task, so it cannot overwrite the newer result.</p></section>}
 function LiveUserSearch(){const [query,Q]=useState('');const [users,U]=useState([]);const [status,S]=useState('loading');const [error,E]=useState('');const [retry,R]=useState(0);useEffect(()=>{const c=new AbortController();S('loading');E('');fetch('https://jsonplaceholder.typicode.com/users',{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('Could not load users (HTTP '+r.status+').');return r.json()}).then(d=>{U(d);S('ready')}).catch(e=>{if(e.name!=='AbortError'){E(e.message);S('error')}});return()=>c.abort()},[retry]);const shown=users.filter(u=>(u.name+' '+u.username+' '+u.email+' '+u.address.city).toLowerCase().includes(query.trim().toLowerCase()));return <><div className="field">Search people by name, username, email or city<input value={query} onChange={e=>Q(e.target.value)} placeholder="Try typing Leanne or London…"/></div>{status==='loading'&&<p className="status">Loading the user directory…</p>}{status==='error'&&<div className="result error" role="alert">{error}<button className="btn" onClick={()=>R(x=>x+1)}>Try again</button></div>}{status==='ready'&&<><p className="meta">Showing {shown.length} of {users.length} people. Try “Leanne”, “Bret” or a city.</p><div className="repo-grid">{shown.map(u=><article className="repo" key={u.id}><div className="kicker">User #{u.id}</div><h3>{u.name}</h3><p><strong>@{u.username}</strong></p><p>{u.email}</p><p>{u.address.city}</p></article>)}</div>{shown.length===0&&<p className="empty-state">No matching people. Try a different search.</p>}</>}<RequestRaceLab/></>}
@@ -237,3 +237,78 @@ function Explorer(){
 }
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script></body></html>
+
+/* Personal workspace redesign — Abinash */
+:root{--bg:#f1f0e9;--paper:#fffefa;--ink:#202d35;--muted:#69767b;--line:#dce2dc;--accent:#246b70;--warm:#c77850;--soft:#e8f0eb}
+body{background:linear-gradient(140deg,#f1f0e9 0%,#edf2ef 48%,#f4eee7 100%);min-height:100vh}
+.shell{width:min(1320px,calc(100% - 36px))}
+.bar{position:relative;background:#f1f0e9eF;backdrop-filter:blur(14px);border-bottom:1px solid #dce2dc}
+.barin{min-height:62px}.brand{color:var(--accent);letter-spacing:.17em}
+.layout{grid-template-columns:230px minmax(0,1fr);gap:22px;padding-top:22px;align-items:start}
+.side{top:18px;display:flex;flex-direction:column;gap:20px;padding:18px 14px;border-radius:18px;background:#fffefa;border:1px solid var(--line);box-shadow:0 12px 30px #233c3b0a}
+.side-brand{display:flex;align-items:center;gap:11px;padding:2px 5px 16px;border-bottom:1px solid var(--line)}
+.side-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#246b70;color:#fff;font-weight:900;font-size:17px}
+.side-brand strong,.side-brand small{display:block}.side-brand strong{font-size:14px}.side-brand small{font-size:10px;color:var(--muted);margin-top:3px}
+.side-group{display:grid;gap:5px}.side-label{font-size:9px;font-weight:900;letter-spacing:.16em;color:#8b9895;padding:0 10px 4px}
+.side-group button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;border-radius:10px;padding:10px;color:#5c6a6d;font-size:12px;font-weight:750}
+.side-group button span{flex:1}.side-group button:hover,.side-group button[aria-current]{background:#e8f0eb;color:#205f64}
+.side-progress{margin-top:auto;padding:13px;border:1px solid #dce7df;border-radius:13px;background:#f3f7f2}
+.side-progress .row{font-size:11px}.side-progress .row span{font-weight:900;color:var(--accent)}
+.progress-track{height:6px;background:#dce5de;border-radius:99px;overflow:hidden;margin:10px 0 7px}.progress-track span{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .25s ease}
+.side-progress small{font-size:10px;color:var(--muted);line-height:1.45}.side-github{font-size:11px;font-weight:800;text-decoration:none;padding:0 8px}
+#main{min-width:0;min-height:70vh}.site-footer{margin-top:36px;border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:10px}.site-footer .shell{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.home-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(230px,.7fr);gap:28px;align-items:center;padding:clamp(24px,4vw,48px);border:1px solid #d7e1d9;border-radius:24px;background:linear-gradient(125deg,#e5efea 0%,#f8f8f0 58%,#f1e9df 100%);overflow:hidden;min-height:390px}
+.home-hero:before{content:"";position:absolute;width:300px;height:300px;border:1px solid #246b7018;border-radius:50%;right:14%;top:-205px;box-shadow:0 0 0 34px #246b7008,0 0 0 68px #246b7005}
+.home-hero-copy{position:relative;z-index:1}.home-greeting{font-size:13px;color:var(--muted);font-weight:750;margin:25px 0 0}
+.home-hero h1{font-size:clamp(42px,6.2vw,76px);line-height:.98;letter-spacing:-.075em;margin:5px 0 16px}.home-hero h1 span{color:var(--accent)}
+.home-lead{max-width:570px;color:#52646a;font-size:14px;line-height:1.8}.home-actions{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}
+.home-focus{display:flex;gap:8px;flex-wrap:wrap}.home-focus span,.skill-pills span{padding:7px 10px;border:1px solid #d2dfd8;border-radius:99px;background:#ffffff9c;font-size:9px;font-weight:900;letter-spacing:.09em;color:#4e6968}
+.home-portrait{position:relative;z-index:1;justify-self:center;width:min(100%,265px);aspect-ratio:4/5;padding:8px;background:#fff;border-radius:18px;box-shadow:12px 14px 0 #c5d4cb;transform:rotate(2deg)}
+.home-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 30%;border-radius:12px;background:#e1e9e5}
+.portrait-caption{position:absolute;left:18px;right:18px;bottom:18px;padding:10px 12px;border-radius:10px;background:#fffefaed;backdrop-filter:blur(8px)}
+.portrait-caption strong,.portrait-caption small{display:block}.portrait-caption strong{font-size:10px}.portrait-caption small{font-size:9px;color:var(--muted);margin-top:3px}
+.hero-index{position:absolute;right:24px;top:18px;font:900 11px ui-monospace,monospace;color:#8da39a}.hero-index span{color:#b4c2ba}
+.home-section{margin:28px 0}.about-strip{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:26px 4px;border-bottom:1px solid var(--line)}
+.about-strip h2,.section-heading h2,.skill-row h2{font-size:clamp(22px,3vw,32px);margin:8px 0;letter-spacing:-.05em}
+.about-strip p{font-size:13px;color:var(--muted);line-height:1.85;margin:0 0 12px}
+.text-link{border:0;background:none;color:var(--accent);padding:4px 0;font-size:12px;font-weight:900;text-decoration:none;cursor:pointer}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:14px}
+.featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.featured-project{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--paper);min-width:0;box-shadow:0 7px 22px #203d3708}
+.project-art{height:125px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#dcebe4,#b8d1ca);color:#205e60}
+.featured-1 .project-art{background:linear-gradient(135deg,#f0e4d8,#ddc4ac);color:#865239}.featured-2 .project-art{background:linear-gradient(135deg,#e3e8ed,#c4d1db);color:#405a6a}
+.project-art:before,.project-art:after{content:"";position:absolute;border:1px solid currentColor;border-radius:50%;width:145px;height:145px;opacity:.18}
+.project-art:after{width:205px;height:205px}.project-art span{position:absolute;top:12px;left:14px;font:800 10px ui-monospace,monospace}
+.project-art b{font-size:42px;letter-spacing:-.08em;opacity:.82}.project-art small{position:absolute;bottom:12px;right:14px;font-size:8px;letter-spacing:.16em;font-weight:900}
+.featured-copy{padding:15px}.featured-copy h3{margin:4px 0 7px;font-size:17px}.featured-copy p{font-size:11px;line-height:1.6;color:var(--muted);min-height:52px}
+.featured-links{display:flex;gap:10px;flex-wrap:wrap;padding-top:8px}.featured-links a,.featured-links button{border:0;background:none;padding:0;color:var(--accent);font-size:10px;font-weight:850;text-decoration:none;cursor:pointer}
+.practice-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 24px;border:1px solid #d4e1d8;border-radius:16px;background:#e8f0eb}.practice-banner h2{font-size:22px;margin:6px 0}.practice-banner p{font-size:12px;color:var(--muted);max-width:560px;margin:0}
+.skill-row{display:grid;grid-template-columns:1fr 1.5fr;gap:20px;align-items:center}.skill-pills{display:flex;gap:8px;flex-wrap:wrap}.skill-pills span{background:#fff}
+.page-intro{padding:18px 2px 23px;border-bottom:1px solid var(--line);margin-bottom:22px}.page-intro h1{font-size:clamp(38px,5vw,58px);margin:8px 0;letter-spacing:-.07em}.page-intro h1 span{color:var(--accent)}.page-intro p{color:var(--muted);font-size:13px}
+.about-profile{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:clamp(20px,4vw,38px);padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--paper);align-items:center}
+.about-photo{width:100%;aspect-ratio:4/5;padding:7px;border:1px solid var(--line);border-radius:15px;background:#edf2ed}.about-photo img{width:100%;height:100%;object-fit:cover;object-position:center 30%;border-radius:10px}
+.about-copy h2{font-size:clamp(27px,4vw,40px);margin:7px 0}.about-copy p{font-size:13px;line-height:1.8;color:var(--muted)}.about-role{font-weight:800;color:var(--accent)!important}
+.about-section{margin:28px 0}.about-section>h2{font-size:24px;margin:8px 0 15px}
+.about-card{display:flex;align-items:center;gap:15px;padding:17px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.about-card-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#e5efea;color:var(--accent);font-size:21px;font-weight:900}
+.about-card h3{margin:0 0 4px}.about-card p{margin:0;color:var(--muted);font-size:12px}.about-card small{color:var(--muted);font-size:10px}.about-card-date{margin-left:auto;font:800 9px ui-monospace,monospace;color:#82928d}
+.about-skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.about-skills article{padding:17px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}.about-skills b{font:800 10px ui-monospace,monospace;color:var(--warm)}.about-skills h3{margin:12px 0 5px}.about-skills p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+.profile-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.profile-extra .tile{padding:13px}
+:root[data-theme="dark"]{--bg:#172127;--paper:#202f35;--ink:#edf2ee;--muted:#afbfba;--line:#394a4c;--accent:#81c7bb;--warm:#e6a17a;--soft:#263c3b;color-scheme:dark}
+:root[data-theme="dark"] body{background:linear-gradient(140deg,#172127,#1d2d31 52%,#292722)}
+:root[data-theme="dark"] .bar{background:#172127ee}.side{background:var(--paper);border-color:var(--line)}
+:root[data-theme="dark"] .side-group button{color:#b9c8c2}:root[data-theme="dark"] .side-group button:hover,:root[data-theme="dark"] .side-group button[aria-current]{background:#2b4543;color:var(--accent)}
+:root[data-theme="dark"] .side-progress{background:#263b39;border-color:var(--line)}:root[data-theme="dark"] .progress-track{background:#40524e}
+:root[data-theme="dark"] .home-hero{background:linear-gradient(125deg,#233d3a,#263638 58%,#3a3028);border-color:var(--line)}
+:root[data-theme="dark"] .home-lead,:root[data-theme="dark"] .about-copy p{color:var(--muted)}
+:root[data-theme="dark"] .home-focus span,:root[data-theme="dark"] .skill-pills span{background:#263b39;border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .home-portrait{background:#314442;box-shadow:12px 14px 0 #40524e}
+:root[data-theme="dark"] .portrait-caption{background:#202f35ed}
+:root[data-theme="dark"] .project-art{filter:saturate(.75) brightness(.8)}
+:root[data-theme="dark"] .practice-banner{background:#263b39;border-color:var(--line)}
+:root[data-theme="dark"] .about-profile,:root[data-theme="dark"] .about-card,:root[data-theme="dark"] .about-skills article{background:var(--paper);border-color:var(--line)}
+:root[data-theme="dark"] .about-photo{background:#2a3b3c;border-color:var(--line)}
+@media(max-width:900px){.layout{grid-template-columns:190px minmax(0,1fr);gap:14px}.featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-hero{gap:15px}}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.side{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}.side-brand{grid-column:1/-1}.side-group{align-content:start}.side-group button{padding:8px}.side-progress,.side-github{grid-column:1/-1}.home-hero{grid-template-columns:1fr}.home-portrait{width:185px;justify-self:start}.about-strip,.skill-row{grid-template-columns:1fr;gap:10px}.about-profile{grid-template-columns:1fr}.about-photo{width:175px}.practice-banner{align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){.featured-grid,.about-skills,.profile-extra{grid-template-columns:1fr}.section-heading{align-items:flex-start;flex-direction:column}.home-hero{padding:22px}.home-hero h1{font-size:44px}.about-card{align-items:flex-start;flex-wrap:wrap}.about-card-date{width:100%;margin-left:61px}.site-footer .shell{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.progress-track span{transition:none}}
