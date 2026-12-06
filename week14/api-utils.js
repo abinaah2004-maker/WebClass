@@ -4,6 +4,18 @@
     return /(?:application\/|\+)json/i.test(contentType || "");
   }
 
+  function parseJsonText(text) { return JSON.parse(text); }
+
+  function waitWithAbort(ms, signal) {
+    return new Promise((resolve, reject) => {
+      if (signal.aborted) { reject(new DOMException("Request aborted", "AbortError")); return; }
+      const finish = () => { signal.removeEventListener("abort", cancel); resolve(); };
+      const timeout = setTimeout(finish, ms);
+      const cancel = () => { clearTimeout(timeout); signal.removeEventListener("abort", cancel); reject(new DOMException("Request aborted", "AbortError")); };
+      signal.addEventListener("abort", cancel, { once: true });
+    });
+  }
+
   async function inspectResponse(response) {
     const type = response.headers.get("content-type") || "(header missing)";
     const body = await response.text();
@@ -19,7 +31,7 @@
       gate = "blocked by content type";
     } else {
       try {
-        parsed = JSON.parse(body);
+        parsed = parseJsonText(body);
         gate = "passed";
       } catch (error) {
         parseError = error.message;
@@ -30,5 +42,5 @@
     return { status: response.status, ok: response.ok, type, body, parsed, parseError, gate };
   }
 
-  root.Week14ApiUtils = { isJsonContentType, inspectResponse };
+  root.Week14ApiUtils = { isJsonContentType, parseJsonText, waitWithAbort, inspectResponse };
 })(typeof globalThis !== "undefined" ? globalThis : window);
