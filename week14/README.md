@@ -35,7 +35,7 @@ Run the tests from the repository root with Node.js 18 or newer:
 node --test week14/tests/api.test.mjs
 ```
 
-The suite covers JSON media types (including `+json`), valid JSON, HTTP 404 handling, 204 No Content, HTML responses and malformed JSON.
+The 12 tests cover request-delay cancellation and completion, valid and malformed JSON parsing, JSON media types (including `+json`), HTTP 404 handling, 204 No Content, HTML responses and malformed JSON responses.
 
 ## Design and implementation
 
