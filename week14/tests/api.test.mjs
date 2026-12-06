@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import "../api-utils.js";
+
+const { isJsonContentType, inspectResponse } = globalThis.Week14ApiUtils;
+
+test("recognises standard application/json content types", () => {
+  assert.equal(isJsonContentType("application/json"), true);
+  assert.equal(isJsonContentType("application/json; charset=utf-8"), true);
+});
+
+test("recognises structured +json media types", () => {
+  assert.equal(isJsonContentType("application/problem+json"), true);
+  assert.equal(isJsonContentType("application/vnd.api+json"), true);
+});
+
+test("rejects HTML and missing content types", () => {
+  assert.equal(isJsonContentType("text/html; charset=utf-8"), false);
+  assert.equal(isJsonContentType(""), false);
+});
+
+test("accepts a successful JSON response and parses its body", async () => {
+  const report = await inspectResponse(new Response('{"id":7,"title":"Hello"}', {
+    status: 200,
+    headers: { "content-type": "application/json" }
+  }));
+  assert.equal(report.gate, "passed");
+  assert.deepEqual(report.parsed, { id: 7, title: "Hello" });
+  assert.equal(report.ok, true);
+});
+
+test("blocks a 404 before attempting JSON parsing", async () => {
+  const report = await inspectResponse(new Response('{"message":"Not found"}', {
+    status: 404,
+    headers: { "content-type": "application/json" }
+  }));
+  assert.equal(report.status, 404);
+  assert.equal(report.gate, "blocked by HTTP status");
+  assert.equal(report.parsed, null);
+});
+
+test("handles 204 No Content without trying to parse an empty body", async () => {
+  const report = await inspectResponse(new Response(null, { status: 204 }));
+  assert.equal(report.status, 204);
+  assert.equal(report.ok, true);
+  assert.equal(report.gate, "no content to decode");
+  assert.equal(report.parsed, null);
+});
+
+test("blocks HTML even when the HTTP status is successful", async () => {
+  const report = await inspectResponse(new Response("<h1>Not JSON</h1>", {
+    status: 200,
+    headers: { "content-type": "text/html" }
+  }));
+  assert.equal(report.gate, "blocked by content type");
+  assert.equal(report.parsed, null);
+});
+
+test("reports malformed JSON separately from HTTP and content-type failures", async () => {
+  const report = await inspectResponse(new Response('{"unfinished":}', {
+    status: 200,
+    headers: { "content-type": "application/json" }
+  }));
+  assert.equal(report.gate, "invalid JSON");
+  assert.ok(report.parseError.length > 0);
+  assert.equal(report.parsed, null);
+});
