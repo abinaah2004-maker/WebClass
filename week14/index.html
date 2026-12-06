@@ -176,34 +176,6 @@ function ProjectShowcaseCard({project,index}){
  </article>;
 }
 
- const {data:u,loading,error}=useFetch(GH+'/users/'+USER);
- const {data:r}=useFetch(GH+'/users/'+USER+'/repos?per_page=100&sort=updated');
- const latest=(r||[]).slice(0,3);
- return <>
-  <section className="home-hero">
-   <div className="home-hero-copy"><div className="eyebrow">WEEK 14 · PERSONAL WORKSPACE</div><p className="home-greeting">Hello, I'm</p><h1>Abinash <span>Lamichhane.</span></h1>
-    <p className="home-lead">Computer Engineering student at Gachon University, learning by building interactive web experiences with React, JavaScript and real-world APIs.</p>
-    <div className="home-actions"><button className="btn primary" onClick={()=>go('projects')}>Explore my projects ↗</button><button className="btn" onClick={()=>go('about')}>About me</button></div>
-    <div className="home-focus"><span>REACT</span><span>JAVASCRIPT</span><span>API INTEGRATION</span></div>
-   </div>
-   <div className="home-portrait"><img src="../week10/portfolio/img/Image/file_0000000011f08209afc1c47906e4c8b1.png" alt="Abinash Lamichhane" onError={e=>{if(u?.avatar_url)e.currentTarget.src=u.avatar_url;else e.currentTarget.style.display='none'}}/><div className="portrait-caption"><strong>Building. Learning. Improving.</strong><small>Web development / 2026</small></div></div>
-   <div className="hero-index">14<span> / 26</span></div>
-  </section>
-  <section className="home-section about-strip">
-   <div><div className="kicker">01 / A little about me</div><h2>Curious about how things work.<br/>Focused on making them work better.</h2></div>
-   <div><p>I’m studying Computer Engineering and developing my skills through practical projects. I enjoy turning concepts into working interfaces—from card games and portfolio pages to React experiments and API-powered tools.</p><button className="text-link" onClick={()=>go('about')}>More about me ↗</button></div>
-  </section>
-  <section className="home-section">
-   <div className="section-heading"><div><div className="kicker">02 / Selected work</div><h2>Projects from my GitHub</h2></div><button className="text-link" onClick={()=>go('projects')}>All projects ↗</button></div>
-   {loading&&<p className="status">Loading GitHub profile…</p>}{error&&<p className="result error">{error.message}</p>}
-   {r&&<div className="featured-grid">{latest.map((x,i)=><article className={'featured-project featured-'+i} key={x.id}><div className="project-art"><span>{String(i+1).padStart(2,'0')}</span><b>{(x.name||'PROJECT').slice(0,2).toUpperCase()}</b><small>{x.language||'WEB PROJECT'}</small></div><div className="featured-copy"><div className="kicker">{x.language||'Development'}</div><h3>{x.name}</h3><p>{x.description||'A project from my public GitHub workspace.'}</p><div className="featured-links"><a href={x.html_url} target="_blank" rel="noreferrer">Source code ↗</a>{x.homepage&&<a href={x.homepage} target="_blank" rel="noreferrer">Live demo ↗</a>}<button onClick={()=>go('projects/'+encodeURIComponent(x.name))}>Details →</button></div></div></article>)}</div>}
-   {r&&latest.length===0&&<p className="empty-state">No public repositories were returned.</p>}
-  </section>
-  <section className="home-section practice-banner"><div><div className="kicker">03 / Current focus</div><h2>React effects & API practice</h2><p>Four interactive labs covering data fetching, request cleanup, JSON parsing and HTTP response handling.</p></div><button className="btn primary" onClick={()=>go('exercises')}>Open practice lab ↗</button></section>
-  <section className="home-section skill-row"><div><div className="kicker">04 / Tools I’m exploring</div><h2>Learning through code</h2></div><div className="skill-pills"><span>HTML & CSS</span><span>JavaScript</span><span>React</span><span>REST APIs</span><span>Git & GitHub</span><span>Responsive UI</span></div></section>
- </>;
-}
-
 function Projects({go}){
  const [category,setCategory]=useState("All");
  const categories=["All","Games","Apps","Course projects","Portfolio"];
