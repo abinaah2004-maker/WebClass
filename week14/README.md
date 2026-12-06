@@ -11,6 +11,7 @@ A React API practice workspace and project archive for Abinash Lamichhane.
 - **Overview:** introduces the four hands-on labs and links to the GitHub tools.
 - **Practice lab:** four interactive React exercises with expanded task instructions, live demos, checklists and locally saved notes.
 - **Mini Blog Reader:** a publication-style feed with live API data, text search, topic filters, a full reading view and request retry states.
+- **Response diagnostic console:** Exercise 04 presents five selectable cases, three visible validation gates, response metadata, elapsed time, raw and parsed payload views, and a safe Fetch sequence.
 - **Navigation and recovery:** a custom 404 experience with direct routes back to the overview, exercises and project archive.
 - **My projects:** a curated list of completed applications and games stored inside this WebClass repository, with working project links and direct source-folder links.
 - **GitHub repositories:** fetches public repositories from `abinaah2004-maker` ten at a time. Filter by language, search names/descriptions, and open a repository detail view.
@@ -29,7 +30,7 @@ Every featured project destination was checked against a real `index.html` in th
 1. **Live User Search** — Search a sample directory and observe request cleanup and cancellation.
 2. **Mini Blog Reader** — Fetch sample posts, open a full article and handle loading, empty, error and retry states.
 3. **JSON Data Workshop** — Edit, validate and format JSON; compare `JSON.parse()` with `response.json()`.
-4. **API Response Inspector** — Inspect successful JSON, 404, HTML, 204 No Content and malformed JSON responses.
+4. **API Response Inspector** — Run five response scenarios through a three-stage diagnostic pipeline: HTTP status, content type and JSON decoding. Compare raw response text with the parsed value, inspect response metrics, and see why a failed or skipped gate matters.
 
 Each exercise contains a working mini-app, a requirements checklist and optional notes saved in the browser.
 
