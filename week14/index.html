@@ -268,4 +268,4 @@ function ProjectExercise({project:p}){
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 
 function NotFound({go}){return <section className="not-found"><div className="not-found-code">404<span> / ROUTE NOT FOUND</span></div><div className="eyebrow">YOU'VE LEFT THE WORKSPACE</div><h1>This page took<br/><em>a wrong turn.</em></h1><p>The address may have changed, the page may have moved, or the link may be incomplete. Your work is still here—choose a destination and continue.</p><div className="not-found-actions"><button className="btn primary" onClick={()=>go('home')}>Back to overview ↗</button><button className="btn" onClick={()=>go('exercises')}>Open the practice lab</button><button className="btn" onClick={()=>go('projects')}>Browse projects</button></div><div className="not-found-map"><span>REQUESTED ROUTE</span><b>404</b><i/><span>AVAILABLE DESTINATIONS</span><div><button onClick={()=>go('home')}>/overview</button><button onClick={()=>go('exercises')}>/exercises</button><button onClick={()=>go('projects')}>/projects</button></div></div></section>}
-</script></body></html></script></body></html>
+</script></body></html>
