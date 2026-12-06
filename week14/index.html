@@ -60,6 +60,42 @@ input,select,textarea{border-color:#cad9de;border-radius:11px;padding:11px 13px}
 .decoder-compare .grid{align-items:start}
 :root[data-theme="dark"] .race-lab{background:linear-gradient(135deg,#1c333c,#17242e);border-color:var(--line)}
 @media(max-width:520px){.race-lab .row{align-items:stretch}.race-lab .row button{flex:1 1 42%}.decoder-compare .grid{grid-template-columns:1fr}}
+
+/* Clean project-first portfolio layout */
+.simple-intro{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:22px;padding:30px 4px 34px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.simple-avatar{width:78px;height:78px;object-fit:cover;object-position:center 30%;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line)}
+.simple-intro h1{font-size:clamp(32px,4.5vw,52px);margin:5px 0 8px;letter-spacing:-.06em}
+.simple-intro h1 span{color:var(--accent)}
+.simple-intro p{max-width:680px;margin:0;color:var(--muted);font-size:14px}
+.simple-intro .home-actions{margin:16px 0 12px}
+.simple-intro .home-focus{display:flex;gap:7px;flex-wrap:wrap}
+.simple-intro .home-focus span{padding:5px 9px;border:1px solid var(--line);border-radius:999px;font-size:9px;font-weight:850;letter-spacing:.08em;color:var(--accent);background:var(--paper)}
+.project-showcase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.showcase-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--paper);display:flex;flex-direction:column;box-shadow:0 5px 18px #1d343008}
+.showcase-art{height:145px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#dcebe4,#b8d1ca);color:#205e60}
+.showcase-art[data-index="1"],.showcase-art[data-index="4"]{background:linear-gradient(135deg,#f0e4d8,#ddc4ac);color:#865239}
+.showcase-art[data-index="2"],.showcase-art[data-index="5"]{background:linear-gradient(135deg,#e3e8ed,#c4d1db);color:#405a6a}
+.showcase-art:before,.showcase-art:after{content:"";position:absolute;width:125px;height:125px;border:1px solid currentColor;border-radius:50%;opacity:.2}
+.showcase-art:after{width:190px;height:190px}
+.showcase-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}
+.showcase-number{position:absolute;z-index:2;left:12px;top:10px;font:800 10px ui-monospace,monospace;color:currentColor}
+.showcase-symbol{position:relative;z-index:1;font-size:52px;font-weight:900}
+.showcase-art small{position:absolute;z-index:1;bottom:10px;right:12px;font-size:8px;letter-spacing:.15em;font-weight:900}
+.showcase-copy{padding:14px;display:flex;flex:1;flex-direction:column}
+.showcase-copy h3{margin:5px 0;font-size:17px}
+.showcase-copy p{font-size:11px;line-height:1.65;color:var(--muted);margin:3px 0 14px;min-height:55px}
+.showcase-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.showcase-links a{font-size:10px;font-weight:850;color:var(--accent)}
+.project-filter{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 10px}
+.project-filter button{border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--muted);padding:8px 13px;font-size:11px;font-weight:800}
+.project-filter button.active{background:var(--accent);border-color:var(--accent);color:white}
+.all-projects-grid{margin-top:12px}
+.about-profile{grid-template-columns:110px minmax(0,1fr);gap:20px}
+.about-photo{width:110px;height:110px;aspect-ratio:1;padding:4px;border-radius:50%;overflow:hidden}
+.about-photo img{border-radius:50%;object-position:center 30%}
+@media(max-width:900px){.project-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.simple-intro{grid-template-columns:64px minmax(0,1fr);gap:13px;padding-top:22px}.simple-avatar{width:62px;height:62px}.simple-intro h1{font-size:30px}.simple-intro .home-actions{gap:6px}.simple-intro .btn{padding:7px 9px;font-size:10px}.project-showcase-grid{grid-template-columns:1fr}.showcase-art{height:155px}.about-profile{grid-template-columns:1fr}.about-photo{width:92px;height:92px}}
+
 </style>
 <script src="./api-utils.js"></script><script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script><script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script><script src="https://unpkg.com/@babel/standalone/babel.min.js"></script></head>
 <body><a href="#main" style="position:absolute;left:-9999px" onfocus="this.style.left='8px'">Skip to main content</a><div id="root" class="shell">Loading Week 14…</div>
@@ -91,7 +127,55 @@ function App(){
   <main id="main" tabIndex="-1">{page==='exercises'?<Exercises/>:page==='explorer'?<Explorer/>:current==='projects'?<Projects initialProject={page.startsWith('projects/')?page.slice(9):''} go={go}/>:page==='about'?<About/>:page==='home'?<Home go={go}/>:<NotFound go={go}/>}</main>
  </div><footer className="site-footer"><div className="shell"><span>Abinash Lamichhane · Gachon University</span><span>Week 14 / React, Effects & APIs</span></div></footer></>;
 }
+
+const MY_PROJECTS = [
+ {name:"Memory Match",type:"Team game",group:"Games",summary:"A neon arcade memory game with multiple modes, timed rounds and scoring.",demo:"../teamproject/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/teamproject",image:"../week13-friday/assets/memory-match.svg",tag:"TEAM PROJECT"},
+ {name:"Floodline",type:"Simulation game",group:"Games",summary:"A flood-response strategy game with missions, simulation and campaign progression.",demo:"../teamproject/floodline/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/teamproject/floodline",tag:"GAME / SIMULATION"},
+ {name:"Call Break",type:"Trick-taking card game",group:"Games",summary:"A four-player card game with bidding, player hands, trick rules and sequential bot turns.",demo:"../personal-portfolio/card-table/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/personal-portfolio/card-table",image:"../week13-friday/assets/call-break.svg",tag:"CARD GAME"},
+ {name:"Teen Patti",type:"Three-card game",group:"Games",summary:"A three-card showdown with bot opponents, betting decisions and fold or stay choices.",demo:"../personal-portfolio/card-table/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/personal-portfolio/card-table",tag:"CARD GAME"},
+ {name:"Dhumbal",type:"Nepali card game",group:"Games",summary:"Draw and discard cards, build valid sets and runs, and aim to finish with a low hand.",demo:"../personal-portfolio/card-table/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/personal-portfolio/card-table",tag:"CARD GAME"},
+ {name:"BookFinder",type:"Book search app",group:"Apps",summary:"Search for books and browse catalogue results in a focused discovery interface.",demo:"../bookfinder/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/bookfinder",image:"../week13-friday/assets/bookfinder.svg",tag:"SEARCH / API"},
+ {name:"StudyHub",type:"Student workspace",group:"Apps",summary:"A student-focused space for organizing study tasks, notes and learning activities.",demo:"../studyhub/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/studyhub",image:"../week13-friday/assets/studyhub.svg",tag:"PRODUCTIVITY"},
+ {name:"Learn Korean With Me",type:"Language learning app",group:"Apps",summary:"Practical Korean learning organized around everyday scenarios and useful expressions.",demo:"../korean-learning/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/korean-learning",image:"../week13-friday/assets/learn-korean.svg",tag:"LEARNING"},
+ {name:"Idea Mixer",type:"Creative tool",group:"Apps",summary:"A small idea-generation tool for combining prompts and exploring project directions.",demo:"../idea-mixer/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/idea-mixer",tag:"CREATIVE TOOL"},
+ {name:"Surround Sound",type:"Audio experience",group:"Apps",summary:"An interactive audio-focused web experience.",demo:"../surround-sound/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/surround-sound",tag:"WEB EXPERIENCE"},
+ {name:"Expense Tracker",type:"Finance tracker",group:"Course projects",summary:"Add income and expenses, review totals and track spending in the browser.",demo:"../week10/projects/expense-tracker/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/week10/projects/expense-tracker",tag:"WEEK 10"},
+ {name:"Study Planner",type:"Task planner",group:"Course projects",summary:"Create study tasks, update their status, filter the list and keep it saved locally.",demo:"../week10/projects/study-planner/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/week10/projects/study-planner",tag:"WEEK 10"},
+ {name:"Book Search",type:"Open Library app",group:"Course projects",summary:"Search books through the Open Library API with loading and error feedback.",demo:"../week10/projects/book-search/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/week10/projects/book-search",tag:"WEEK 10 / API"},
+ {name:"React Components & Props",type:"React practice",group:"Course projects",summary:"Reusable React cards, props, lists, conditional rendering and interactive filters.",demo:"../week11-friday/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/week11-friday",tag:"WEEK 11"},
+ {name:"Weather Dashboard",type:"Weather app",group:"Course projects",summary:"A weather dashboard practice project with location coordinates and API data.",demo:"../week12/friday/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/week12/friday",tag:"WEEK 12"},
+ {name:"React Portfolio & Router Lab",type:"React Router practice",group:"Course projects",summary:"A React portfolio and hands-on routing exercises with interactive project views.",demo:"../week13-friday/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/week13-friday",tag:"WEEK 13"},
+ {name:"Personal Portfolio",type:"Portfolio website",group:"Portfolio",summary:"A standalone portfolio featuring an introduction, skills, project gallery and contact section.",demo:"../personal-portfolio/",source:"https://github.com/abinaah2004-maker/WebClass/tree/main/personal-portfolio",tag:"PERSONAL WEBSITE"}
+];
+
 function Home({go}){
+ const featured=MY_PROJECTS.slice(0,6);
+ return <>
+  <section className="simple-intro">
+   <img className="simple-avatar" src="../week10/portfolio/img/Image/file_0000000011f08209afc1c47906e4c8b1.png" alt="Abinash Lamichhane"/>
+   <div><div className="eyebrow">COMPUTER ENGINEERING · GACHON UNIVERSITY</div><h1>Hi, I'm Abinash <span>Lamichhane.</span></h1>
+    <p>I learn by building. This space brings together my games, web apps, coursework and experiments.</p>
+    <div className="home-actions"><button className="btn primary" onClick={()=>go('projects')}>View all projects ↗</button><button className="btn" onClick={()=>go('about')}>About me</button><a className="btn" href="https://github.com/abinaah2004-maker" target="_blank" rel="noreferrer">GitHub ↗</a></div>
+    <div className="home-focus"><span>JAVASCRIPT</span><span>REACT</span><span>WEB APPS</span><span>GAMES</span></div>
+   </div>
+  </section>
+  <section className="home-section">
+   <div className="section-heading"><div><div className="kicker">MY WORK</div><h2>Projects I've built</h2><p className="muted">A selection from my repository — not sample projects.</p></div><button className="text-link" onClick={()=>go('projects')}>See all {MY_PROJECTS.length} projects ↗</button></div>
+   <div className="project-showcase-grid">{featured.map((p,i)=><ProjectShowcaseCard key={p.name} project={p} index={i}/>)}</div>
+  </section>
+  <section className="home-section practice-banner"><div><div className="kicker">WEEK 14 / CURRENT PRACTICE</div><h2>React effects & API development</h2><p>Four interactive exercises for fetching data, handling requests, parsing JSON and checking HTTP responses.</p></div><button className="btn primary" onClick={()=>go('exercises')}>Open practice lab ↗</button></section>
+ </>;
+}
+function ProjectShowcaseCard({project,index}){
+ return <article className="showcase-card">
+  <div className="showcase-art" data-index={index}>
+   {project.image?<img src={project.image} alt="" loading="lazy"/>:<><span className="showcase-symbol">{project.group==="Games"?"♠":project.group==="Apps"?"✳":"⌘"}</span><small>{project.tag}</small></>}
+   <span className="showcase-number">{String(index+1).padStart(2,"0")}</span>
+  </div>
+  <div className="showcase-copy"><div className="meta">{project.type}</div><h3>{project.name}</h3><p>{project.summary}</p><div className="showcase-links"><a href={project.demo} target="_blank" rel="noreferrer">Live project ↗</a><a href={project.source} target="_blank" rel="noreferrer">Source ↗</a></div></div>
+ </article>;
+}
+
  const {data:u,loading,error}=useFetch(GH+'/users/'+USER);
  const {data:r}=useFetch(GH+'/users/'+USER+'/repos?per_page=100&sort=updated');
  const latest=(r||[]).slice(0,3);
@@ -119,49 +203,19 @@ function Home({go}){
   <section className="home-section skill-row"><div><div className="kicker">04 / Tools I’m exploring</div><h2>Learning through code</h2></div><div className="skill-pills"><span>HTML & CSS</span><span>JavaScript</span><span>React</span><span>REST APIs</span><span>Git & GitHub</span><span>Responsive UI</span></div></section>
  </>;
 }
-function Projects({initialProject='',go}){
- const {data:r,loading,error,reload}=useFetch(GH+'/users/'+USER+'/repos?per_page=100&sort=updated');
- const [f,F]=useState('All'),[selected,S]=useState(initialProject),[showAllCommits,Show]=useState(false);
- useEffect(()=>{S(initialProject||'');Show(false)},[initialProject]);
- const detail=useFetch(selected?GH+'/repos/'+USER+'/'+encodeURIComponent(selected):null);
- const commits=useFetch(selected?GH+'/repos/'+USER+'/'+encodeURIComponent(selected)+'/commits?per_page=5':null);
- const langs=[...new Set((r||[]).slice(0,10).map(x=>x.language||'Other'))];
- const list=(r||[]).slice(0,10).filter(x=>f==='All'||(x.language||'Other')===f);
- if(selected)return <section className="panel">
-  <button className="btn" onClick={()=>{S('');Show(false);go('projects')}}>← All projects</button>
-  {detail.loading&&<p className="status">Loading repository details…</p>}
-  {detail.error&&<p className="result error">{detail.error.status===404?'Repository not found.':detail.error.message}</p>}
-  {detail.data&&<>
-   <div className="detail-head"><div><div className="kicker">Repository / Detail view</div><h2>{detail.data.full_name}</h2><p className="muted">{detail.data.description||'No description provided.'}</p></div><a className="btn primary" href={detail.data.html_url} target="_blank" rel="noreferrer">Open on GitHub ↗</a></div>
-   <div className="grid" style={{marginTop:16}}>
-    <div className="tile"><h3 className="stat-number">{detail.data.stargazers_count}</h3><p>Stars</p></div>
-    <div className="tile"><h3 className="stat-number">{detail.data.forks_count}</h3><p>Forks</p></div>
-    <div className="tile"><h3 className="stat-number">{detail.data.watchers_count}</h3><p>Watchers</p></div>
-    <div className="tile"><h3 className="stat-number">{detail.data.open_issues_count}</h3><p>Open issues</p></div>
-   </div>
-   <p style={{marginTop:14}}><strong>Language:</strong> {detail.data.language||'Not specified'} · <strong>Default branch:</strong> {detail.data.default_branch} · <strong>Updated:</strong> {new Date(detail.data.updated_at).toLocaleDateString()}</p>
-   <p style={{marginTop:8}}><a href={detail.data.html_url+'/issues'} target="_blank" rel="noreferrer">Issues ↗</a> · <a href={detail.data.html_url+'/commits/'+detail.data.default_branch} target="_blank" rel="noreferrer">All commits ↗</a>{detail.data.homepage&&<> · <a href={detail.data.homepage} target="_blank" rel="noreferrer">Live demo ↗</a></>}</p>
-   <div>{(detail.data.topics||[]).map(t=><span className="topic" key={t}>{t}</span>)}</div>
-   <h3 style={{marginTop:22}}>Recent commit history</h3>
-   {commits.loading&&<p className="status">Loading recent commits…</p>}
-   {commits.error&&<p className="result error">{commits.error.message}</p>}
-   {commits.data&&commits.data.length>0&&<><ol className="commit-list">{commits.data.slice(0,showAllCommits?5:3).map(x=><li key={x.sha}><a href={x.html_url} target="_blank" rel="noreferrer">{(x.commit.message||'Commit').split('\n')[0]}</a><div className="meta">{x.commit.author?.name||'Contributor'} · {x.commit.author?.date?new Date(x.commit.author.date).toLocaleString():'Date unavailable'} · {x.sha.slice(0,7)}</div></li>)}</ol>{commits.data.length>3&&<button className="btn" onClick={()=>Show(!showAllCommits)}>{showAllCommits?'Show latest 3':'Show all 5 commits'}</button>}</>}
-   {commits.data&&commits.data.length===0&&<p className="empty-state">No commits are available for this repository.</p>}
-  </>}
- </section>;
- return <section className="panel">
-  <div className="kicker">04 / useState + filter + dynamic detail</div><h2>Recently updated projects</h2>
-  <p className="muted">Browse the ten most recently updated repositories. Filter by language and open any project to inspect its metadata and commit history. Each detail view has its own shareable hash route.</p>
-  <div className="row" style={{justifyContent:'flex-end'}}><button className="btn" onClick={reload} disabled={loading}>{loading?'Refreshing…':'Refresh repositories ↻'}</button></div>
-  {loading&&<p className="status">Loading repositories…</p>}
-  {error&&<p className="result error">{error.status===403?'GitHub API rate limit reached. Wait a little and reload the page.':error.message}</p>}
-  {r&&<><div className="filters"><button aria-pressed={f==='All'} onClick={()=>F('All')}>Show all ({Math.min(r.length,10)})</button>{langs.map(x=><button key={x} aria-pressed={f===x} onClick={()=>F(x)}>{x}</button>)}</div>
-   <p className="meta">Showing {list.length} of {Math.min(r.length,10)} repositories</p>
-   <div className="repo-grid">{list.map(x=><article className="repo" key={x.id}><span className="kicker">{x.language||'Other'}</span><h3><button className="btn" onClick={()=>{S(x.name);Show(false);go('projects/'+encodeURIComponent(x.name))}}>{x.name} →</button></h3><p>{x.description||'No description provided.'}</p><div className="meta">★ {x.stargazers_count} · Forks {x.forks_count} · Updated {new Date(x.updated_at).toLocaleDateString()}</div><div>{(x.topics||[]).slice(0,3).map(t=><span className="topic" key={t}>{t}</span>)}</div><div className="repo-actions"><a href={x.html_url} target="_blank" rel="noreferrer">Source ↗</a>{x.homepage&&<a href={x.homepage} target="_blank" rel="noreferrer">Live demo ↗</a>}</div></article>)}</div>
-   {list.length===0&&<p className="empty-state">No repositories match this language filter.</p>}
-  </>}
+
+function Projects({go}){
+ const [category,setCategory]=useState("All");
+ const categories=["All","Games","Apps","Course projects","Portfolio"];
+ const visible=MY_PROJECTS.filter(p=>category==="All"||p.group===category);
+ return <section className="projects-page">
+  <div className="page-intro"><div className="kicker">PROJECT ARCHIVE / MY WORK</div><h1>Things I've <span>built.</span></h1><p>Real projects from my WebClass repository, with a live page and source link wherever available.</p></div>
+  <div className="project-filter" role="group" aria-label="Filter projects">{categories.map(c=><button key={c} className={category===c?"active":""} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
+  <p className="meta">Showing {visible.length} of {MY_PROJECTS.length} projects</p>
+  <div className="project-showcase-grid all-projects-grid">{visible.map((p,i)=><ProjectShowcaseCard key={p.name} project={p} index={MY_PROJECTS.indexOf(p)}/>)}</div>
  </section>;
 }
+
 function NotFound({go}){return <section className="panel"><div className="kicker">Route / Not found</div><h2>This page is not in the lab.</h2><p className="muted">The address may be incomplete or the repository route may no longer exist.</p><button className="btn primary" onClick={()=>go('home')}>Return to overview</button></section>}
 function ProfileStat({value,label}){return <article className="tile"><h3 className="stat-number">{value??'—'}</h3><p>{label}</p></article>}
 function ProfileDetail({label,value}){return <article className="tile"><div className="kicker">{label}</div><p>{value||'Not provided publicly'}</p></article>}
