@@ -254,78 +254,43 @@ function MiniBlogReader(){
 function JsonWorkshop(){const sample={name:"Abinash",course:"Computer Engineering",university:"Gachon University",skills:["HTML","CSS","JavaScript"],active:true};const [source,S]=useState(JSON.stringify(sample,null,2));const [result,R]=useState(null);const [syncResult,Sync]=useState(null);const [asyncResult,Async]=useState(null);async function load(){R({kind:'info',message:'Loading a sample record from JSONPlaceholder…'});try{const r=await fetch('https://jsonplaceholder.typicode.com/users/1');if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();S(JSON.stringify(data,null,2));Sync(null);Async(null);R({kind:'success',message:'Sample loaded with response.json(). It converted the HTTP response body into a JavaScript value.'})}catch(e){R({kind:'error',message:'Could not load sample: '+e.message})}}function parse(){try{const data=Week14ApiUtils.parseJsonText(source);R({kind:'success',message:'Valid JSON! Parsed successfully.',data,keys:Object.entries(data&&typeof data==='object'?data:{value:data}).map(([k,v])=>({key:k,type:Array.isArray(v)?'array':v===null?'null':typeof v}))})}catch(e){R({kind:'error',message:e.message+'. Check commas, quotation marks and brackets.'})}}function format(){try{S(JSON.stringify(Week14ApiUtils.parseJsonText(source),null,2));R({kind:'success',message:'Formatted successfully with 2-space indentation.'})}catch(e){R({kind:'error',message:'Cannot format invalid JSON: '+e.message})}}async function compare(){Sync(null);Async({state:'loading'});const start=performance.now();try{const value=Week14ApiUtils.parseJsonText(source);Sync({state:'success',value,ms:(performance.now()-start).toFixed(2)})}catch(e){Sync({state:'error',message:e.message})}const asyncStart=performance.now();try{const response=new Response(source,{headers:{'content-type':'application/json'}});const value=await response.json();Async({state:'success',value,ms:(performance.now()-asyncStart).toFixed(2)})}catch(e){Async({state:'error',message:e.message})}}const same=syncResult?.state==='success'&&asyncResult?.state==='success'?JSON.stringify(syncResult.value)===JSON.stringify(asyncResult.value):null;return <><label className="field">Edit or paste JSON here<textarea rows="12" spellCheck="false" value={source} onChange={e=>{S(e.target.value);R(null);Sync(null);Async(null)}} style={{fontFamily:'ui-monospace,monospace'}}/></label><div className="row"><button className="btn" onClick={load}>Load API sample</button><button className="btn primary" onClick={parse}>Validate JSON</button><button className="btn" onClick={format}>Format JSON</button><button className="btn" onClick={compare}>Compare both decoders</button></div>{result&&<div className={'result '+(result.kind==='error'?'error':'')} role="status"><strong>{result.kind==='success'?'✓ ':result.kind==='error'?'! ':''}{result.message}</strong>{result.keys&&<><h3>Top-level structure</h3>{result.keys.map(x=><div className="meta" key={x.key}><strong>{x.key}</strong> — {x.type}</div>)}</>}{result.data&&<details className="answer"><summary>View parsed JavaScript value</summary><pre className="code">{JSON.stringify(result.data,null,2)}</pre></details>}</div>}<section className="tile decoder-compare"><div className="kicker">Same input · two decoding paths</div><div className="grid"><div><h3>JSON.parse(text)</h3><p className="meta">Synchronous · string to JavaScript value</p>{syncResult?.state==='success'?<><span className="badge">Parsed · {syncResult.ms} ms</span><pre className="code">{JSON.stringify(syncResult.value,null,2)}</pre></>:syncResult?.state==='error'?<p className="result error">{syncResult.message}</p>:<p className="empty-state">Run the comparison to parse the text.</p>}</div><div><h3>response.json()</h3><p className="meta">Asynchronous · Response body to Promise</p>{asyncResult?.state==='loading'?<p className="status">Reading response body…</p>:asyncResult?.state==='success'?<><span className="badge">Decoded · {asyncResult.ms} ms</span><pre className="code">{JSON.stringify(asyncResult.value,null,2)}</pre></>:asyncResult?.state==='error'?<p className="result error">{asyncResult.message}</p>:<p className="empty-state">Run the comparison to decode the response.</p>}</div></div>{same!==null&&<p className="result">{same?'Both methods produced the same JavaScript value.':'The decoded values differ.'} The key difference is how the value is obtained: immediately versus through a Promise.</p>}</section><p className="meta">Tip: remove a comma or quotation mark and validate again to see a real parsing error. Then compare both decoders with the same invalid input.</p></>}
 function ApiInspector(){
  const scenarios=[
-  {id:"valid",code:"200",label:"Valid JSON",kind:"LIVE",url:"https://jsonplaceholder.typicode.com/posts/1",description:"A successful JSON response. Follow the status, media-type and parsing checks."},
-  {id:"my-github",code:"200",label:"My GitHub repositories",kind:"LIVE",url:"https://api.github.com/users/abinaah2004-maker/repos?per_page=5&sort=updated",description:"A live response from my own public GitHub account. Inspect my repository list, response headers and JSON body."},
-  {id:"missing",code:"404",label:"Missing resource",kind:"LIVE",url:"https://jsonplaceholder.typicode.com/posts/999999",description:"The server responds, but the requested resource does not exist. Fetch still resolves for HTTP errors."},
-  {id:"html",code:"200",label:"HTML document",kind:"SIMULATED",description:"The status is successful, but the server identifies the body as HTML rather than JSON."},
-  {id:"empty",code:"204",label:"No content",kind:"SIMULATED",description:"The request succeeded and intentionally returned no response body."},
-  {id:"broken",code:"200",label:"Malformed JSON",kind:"SIMULATED",description:"The server says the body is JSON, but the text contains invalid syntax."}
+  {id:"post",label:"JSON response · 200",url:"https://jsonplaceholder.typicode.com/posts/1"},
+  {id:"github",label:"My GitHub repositories · 200",url:"https://api.github.com/users/abinaah2004-maker/repos?per_page=5&sort=updated"},
+  {id:"missing",label:"Missing resource · 404",url:"https://jsonplaceholder.typicode.com/posts/999999"},
+  {id:"html",label:"HTML response · 200",url:"./index.html"}
  ];
- const [choice,setChoice]=useState("valid");
+ const [choice,setChoice]=useState("post");
  const [report,setReport]=useState(null);
  const [busy,setBusy]=useState(false);
- const [run,setRun]=useState(0);
- const [view,setView]=useState("raw");
- const selected=scenarios.find(x=>x.id===choice)||scenarios[0];
- useEffect(()=>{
-  let active=true;const controller=new AbortController();
-  async function inspect(){
-   setBusy(true);setReport(null);
-   const started=performance.now();
-   try{
-    let response;
-    if(selected.id==="html")response=new Response("<!doctype html><html><head><title>Example page</title></head><body><main><h1>Welcome</h1><p>This is an HTML document, not a JSON API response.</p></main></body></html>",{status:200,headers:{"content-type":"text/html; charset=utf-8"}});
-    else if(selected.id==="empty")response=new Response(null,{status:204,statusText:"No Content"});
-    else if(selected.id==="broken")response=new Response('{"message":"unfinished",}',{status:200,headers:{"content-type":"application/json"}});
-    else response=await fetch(selected.url,{signal:controller.signal,headers:{Accept:"application/json"}});
-    const details=await Week14ApiUtils.inspectResponse(response);
-    const elapsed=(performance.now()-started).toFixed(1);
-    if(active)setReport({...details,elapsed,scenario:selected.id});
-   }catch(error){if(active&&error.name!=="AbortError")setReport({networkError:error.message,elapsed:(performance.now()-started).toFixed(1),scenario:selected.id})}
-   finally{if(active)setBusy(false)}
-  }
-  inspect();
-  return()=>{active=false;controller.abort()};
- },[choice,run]);
- const status=report&&!report.networkError?report.status:null;
- const httpState=!report?"waiting":report.networkError?"failed":report.ok?"passed":"failed";
- const mimeState=!report?"waiting":report.networkError||!report.ok||status===204?"skipped":Week14ApiUtils.isJsonContentType(report.type)?"passed":"failed";
- const jsonState=!report?"waiting":report.networkError||!report.ok||status===204||!Week14ApiUtils.isJsonContentType(report.type)?"skipped":report.gate==="passed"?"passed":"failed";
- const gates=[{n:"01",title:"HTTP status",method:"response.ok",state:httpState,detail:!report?"Waiting for response":report.networkError?"Request could not be completed":report.ok?"Server returned a successful status":"HTTP "+report.status+" — stop before decoding"},
-  {n:"02",title:"Content type",method:"headers.get('content-type')",state:mimeState,detail:!report?"Waiting for headers":mimeState==="skipped"?"Not checked after the HTTP/body gate":mimeState==="passed"?"JSON content type confirmed":"Expected JSON, received "+report.type},
-  {n:"03",title:"Decode body",method:"response.json()",state:jsonState,detail:!report?"Waiting for body":jsonState==="skipped"?"Body decoding was correctly skipped":jsonState==="passed"?"JSON parsed into a JavaScript value":"The response body contains invalid JSON"}];
- const stateLabel=x=>x==="passed"?"PASS":x==="failed"?"FAIL":x==="skipped"?"SKIP":"WAIT";
- const raw=report&&!report.networkError?report.body||"(empty response body)":report?.networkError||"The response body will appear here after inspection.";
- const parsed=report?.parsed!==null&&report?.parsed!==undefined?JSON.stringify(report.parsed,null,2):"No parsed value was produced.";
- const verdict= !report?"Waiting for an inspection…":report.networkError?"The request could not reach the endpoint. Check the URL, network connection or CORS policy.":report.ok&&report.status===204?"The server succeeded, but there is no body to decode.":!report.ok?"The HTTP check failed. A 404 is still a completed HTTP response, so fetch() does not automatically reject it.":!Week14ApiUtils.isJsonContentType(report.type)?"The response is HTML or another non-JSON format. Check the content type before calling response.json().":report.gate==="passed"?"All checks passed. The response is safe to use as JSON.":"The response declared JSON, but its body could not be decoded.";
- return <section className="inspector-studio">
-  <div className="inspector-intro"><div><div className="kicker">RESPONSE LAB / DIAGNOSTIC CONSOLE</div><h3>Trace the response.</h3><p>Choose a test case. Watch each validation gate and inspect exactly what the server returned before your app tries to use it.</p></div><div className="inspector-status"><span className={busy?"pulse-dot":report?.networkError?"status-dot bad":"status-dot"}/>{busy?"REQUEST IN FLIGHT":report?"INSPECTION COMPLETE":"READY TO TEST"}</div></div>
-  <div className="scenario-heading"><span>SELECT A RESPONSE SCENARIO</span><small>3 LIVE ENDPOINTS · 3 CONTROLLED CASES</small></div>
-  <div className="inspector-scenarios">{scenarios.map(x=><button type="button" key={x.id} className={"inspector-scenario "+(choice===x.id?"active":"")} aria-pressed={choice===x.id} onClick={()=>{setChoice(x.id);setView("raw")}}><span className="scenario-code">{x.code}</span><span className="scenario-name">{x.label}</span><span className="scenario-kind">{x.kind}</span></button>)}</div>
-  <div className="inspector-selected"><div><span className="kicker">CURRENT TEST / {selected.id.toUpperCase()}</span><p>{selected.description}</p>{selected.url&&<code className="endpoint-url">{selected.url}</code>}</div><button className="btn primary inspector-run" disabled={busy} onClick={()=>setRun(x=>x+1)}>{busy?"Inspecting…":"Run inspection ↻"}</button></div>
-  {busy&&<div className="inspector-loading" role="status"><span className="spinner"/>Sending request, reading headers and validating the body…</div>}
-  {report&&<div className="inspector-results" aria-live="polite">
-   <div className="gate-heading"><div><div className="kicker">VALIDATION PIPELINE</div><h4>Three checks. One response.</h4></div><span className="elapsed-chip">{report.elapsed} ms</span></div>
-   <div className="inspector-gates">{gates.map(g=><article className={"inspector-gate "+g.state} key={g.n}><div className="gate-top"><span>{g.n} / CHECK</span><b>{stateLabel(g.state)}</b></div><div className="gate-symbol">{g.state==="passed"?"✓":g.state==="failed"?"×":g.state==="skipped"?"–":"…"}</div><h4>{g.title}</h4><code>{g.method}</code><p>{g.detail}</p></article>)}</div>
-   <div className={"inspector-verdict "+(httpState==="failed"||mimeState==="failed"||jsonState==="failed"?"warning":"good")}><span>{httpState==="failed"||mimeState==="failed"||jsonState==="failed"?"!":"✓"}</span><div><b>{httpState==="failed"||mimeState==="failed"||jsonState==="failed"?"INSPECTION RESULT":"RESPONSE ACCEPTED"}</b><p>{verdict}</p></div></div>
-   {!report.networkError&&<div className="inspector-metrics"><div><span>HTTP STATUS</span><strong>{report.status} {report.ok?"OK":""}</strong></div><div><span>CONTENT TYPE</span><strong>{report.type}</strong></div><div><span>BODY SIZE</span><strong>{new TextEncoder().encode(report.body||"").length} bytes</strong></div><div><span>FETCH OK</span><strong>{String(report.ok)}</strong></div></div>}
-   <div className="inspector-payload"><div className="payload-heading"><div><div className="kicker">RESPONSE PAYLOAD</div><h4>What came back from the server?</h4></div><div className="payload-tabs"><button className={view==="raw"?"active":""} onClick={()=>setView("raw")}>Raw body</button><button className={view==="parsed"?"active":""} onClick={()=>setView("parsed")}>Parsed JSON</button></div></div><pre className="inspector-code">{view==="raw"?raw:parsed}</pre><div className="payload-foot">{view==="raw"?"Exact response text, before parsing.":"JavaScript value formatted as JSON for inspection."}</div></div>
-   <details className="inspector-explain"><summary>Why does this check matter?</summary><ol><li><b>HTTP:</b> Fetch resolves for statuses such as 404. Check <code>response.ok</code> yourself.</li><li><b>Content type:</b> A successful response can still contain HTML, plain text or an unexpected format.</li><li><b>Decode:</b> Only parse a body after confirming it exists and is JSON. Invalid JSON throws a parsing error.</li></ol></details>
-  </div>}
-  <div className="inspector-code-note"><span className="kicker">THE SAFE FETCH SEQUENCE</span><pre className="inspector-code">{`const response = await fetch(url);
-
-if (!response.ok) {
-  throw new Error("HTTP " + response.status);
-}
-
-if (response.status === 204) return null;
-
-const type = response.headers.get("content-type");
-if (!type?.includes("application/json")) {
-  throw new Error("Expected JSON");
-}
-
-const data = await response.json();`}</pre></div>
+ async function inspect(){
+  setBusy(true);setReport(null);
+  try{
+   const selected=scenarios.find(x=>x.id===choice);
+   const res=await fetch(selected.url,{headers:{Accept:"application/json"}});
+   const type=res.headers.get("content-type")||"(none)";
+   const body=await res.text();
+   let result;
+   if(!res.ok)result="HTTP error: "+res.status;
+   else if(!type.toLowerCase().includes("application/json"))result="Not JSON: "+type;
+   else{try{result=JSON.parse(body)}catch(error){result="JSON parse error: "+error.message}}
+   setReport({status:res.status,statusText:res.statusText,ok:res.ok,type,result});
+  }catch(error){setReport({error:error.message})}
+  finally{setBusy(false)}
+ }
+ return <section className="api-compact">
+  <div className="api-compact-controls">
+   <select aria-label="Choose API response" value={choice} onChange={e=>{setChoice(e.target.value);setReport(null)}}>
+    {scenarios.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}
+   </select>
+   <button className="btn primary" onClick={inspect} disabled={busy}>{busy?"Loading…":"Inspect response"}</button>
+  </div>
+  {report?.error&&<p className="api-compact-error">{report.error}</p>}
+  {report&&!report.error&&<dl className="api-compact-output">
+   <div><dt>res.status</dt><dd>{report.status} {report.statusText}</dd></div>
+   <div><dt>res.ok</dt><dd className={report.ok?"api-ok":"api-bad"}>{String(report.ok)}</dd></div>
+   <div><dt>res.headers</dt><dd>{report.type}</dd></div>
+   <div className="api-result"><dt>res.result</dt><dd><pre>{typeof report.result==="string"?report.result:JSON.stringify(report.result,null,2)}</pre></dd></div>
+  </dl>}
  </section>;
 }
 function ProjectExercise({project:p}){
@@ -348,3 +313,20 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 
 function NotFound({go}){return <section className="not-found"><div className="not-found-code">404<span> / ROUTE NOT FOUND</span></div><div className="eyebrow">YOU'VE LEFT THE WORKSPACE</div><h1>This page took<br/><em>a wrong turn.</em></h1><p>The address may have changed, the page may have moved, or the link may be incomplete. Your work is still here—choose a destination and continue.</p><div className="not-found-actions"><button className="btn primary" onClick={()=>go('home')}>Back to overview ↗</button><button className="btn" onClick={()=>go('exercises')}>Open the practice lab</button><button className="btn" onClick={()=>go('projects')}>Browse projects</button></div><div className="not-found-map"><span>REQUESTED ROUTE</span><b>404</b><i/><span>AVAILABLE DESTINATIONS</span><div><button onClick={()=>go('home')}>/overview</button><button onClick={()=>go('exercises')}>/exercises</button><button onClick={()=>go('projects')}>/projects</button></div></div></section>}
 </script></body></html>
+<style>
+/* Exercise 04: compact response output */
+.api-compact{display:grid;gap:12px}
+.api-compact-controls{display:flex;gap:8px;align-items:center}
+.api-compact-controls select{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--paper);color:var(--ink);font:11px system-ui}
+.api-compact-output{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.api-compact-output>div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:start}
+.api-compact-output>div:last-child{border-bottom:0}
+.api-compact-output dt{font:11px ui-monospace,monospace;color:var(--muted)}
+.api-compact-output dd{margin:0;min-width:0;font:11px ui-monospace,monospace;overflow-wrap:anywhere}
+.api-compact-output .api-ok{color:#23804b}.api-compact-output .api-bad,.api-compact-error{color:#b64737}
+.api-compact-output .api-result{display:block}
+.api-compact-output .api-result dd{margin-top:8px}
+.api-compact-output pre{max-height:300px;overflow:auto;margin:0;padding:12px;border-radius:7px;background:#172333;color:#e9f1fb;font:10px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.api-compact-error{padding:10px;border:1px solid var(--line);border-radius:8px;font-size:11px}
+@media(max-width:520px){.api-compact-controls{align-items:stretch;flex-direction:column}.api-compact-controls select,.api-compact-controls button{width:100%}.api-compact-output>div{grid-template-columns:92px minmax(0,1fr)}}
+</style>
