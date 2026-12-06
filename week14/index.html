@@ -186,15 +186,15 @@ function ProjectExercise({project:p}){
  const [notes,N]=usePersistentState('week14-project-'+p.n+'-notes','');
  const [showNotes,S]=useState(false);
  const descriptions={
- 1:"This is a working search box. It loads a sample user directory and filters people as you type. The list changes without opening another page.",
+ 1:"This is a working search box plus a controlled request-race experiment. Run two tasks at different speeds and observe the older task being cancelled during effect cleanup.",
  2:"This reader requests posts when it opens. Select any card to read the full post, then return to the list. If the request fails, use Try again.",
- 3:"Paste or edit JSON, validate it, format it, or load a real sample from an API. The structure panel shows the type of each top-level field.",
- 4:"Try all three test endpoints. Compare HTTP status, response.ok and Content-Type. The inspector only parses JSON when the response is successful and the header says JSON."
+ 3:"Paste or edit JSON, validate it, format it, load a real API sample, and compare JSON.parse() with response.json() using identical input.",
+ 4:"Try five response scenarios. Compare HTTP status, response.ok and Content-Type, then distinguish empty bodies, non-JSON content and malformed JSON."
  };
  const steps={
- 1:["React stores your search text in state.","useEffect loads the user list when the component appears.","The search filters the downloaded data and React redraws matching cards.","The cleanup function cancels the request if the component unmounts."],
+ 1:["React stores your search text in state.","useEffect loads the user list when the component appears.","The search filters the downloaded data and React redraws matching cards.","The cleanup function cancels the request if the component unmounts.","Changing the active task aborts the older task before it can update the interface."],
  2:["useEffect runs when the blog reader appears.","fetch asks the API for posts; response.json() converts the response body into data.","React stores the posts in state and renders a list.","Selecting a post changes state and displays its full body."],
- 3:["JSON text is not automatically a JavaScript object.","JSON.parse() validates text and converts it into a JavaScript value.","JSON.stringify(value, null, 2) creates readable, indented JSON text.","response.json() reads and parses JSON from an HTTP response."],
+ 3:["JSON text is not automatically a JavaScript object.","JSON.parse() validates text and converts it into a JavaScript value.","JSON.stringify(value, null, 2) creates readable, indented JSON text.","response.json() reads and parses JSON from an HTTP response.","Run both decoders against the same input and compare their values and error states."],
  4:["fetch() returns a Response containing status and headers.","response.ok tells you whether the HTTP status is successful.","Check Content-Type before parsing JSON; HTML is not JSON.","A 404 response can still resolve as a Fetch promise, so check response.ok."]
  };
  const code={
