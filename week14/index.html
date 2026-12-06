@@ -68,38 +68,55 @@ const {useState,useEffect,useRef}=React, GH='https://api.github.com', POSTS='htt
 const API_CACHE=new Map();
 function useFetch(url,refreshKey){const [state,S]=useState({url:null,data:null,error:null,loading:false});const [attempt,A]=useState(0);const reload=()=>A(v=>v+1);useEffect(()=>{if(!url){S({url:null,data:null,error:null,loading:false});return}const cached=API_CACHE.get(url);if(cached!==undefined&&attempt===0&&!refreshKey){S({url,data:cached,error:null,loading:false});return}const c=new AbortController();S({url,data:null,error:null,loading:true});fetch(url,{signal:c.signal,headers:{Accept:'application/vnd.github+json'}}).then(async r=>{const type=r.headers.get('content-type')||'';let body;if(type.toLowerCase().includes('json')){try{body=await r.json()}catch(e){throw new Error('The server returned invalid JSON.')}}else{body=await r.text()}if(!r.ok){const message=body&&typeof body==='object'?body.message||r.statusText:r.statusText;throw Object.assign(new Error(message||'Request failed'),{status:r.status})}if(!type.toLowerCase().includes('json'))throw Object.assign(new Error('The API response was not JSON.'),{status:r.status});return body}).then(data=>{API_CACHE.set(url,data);S({url,data,error:null,loading:false})}).catch(error=>{if(error.name!=='AbortError')S({url,data:null,error,loading:false})});return()=>c.abort()},[url,refreshKey,attempt]);return {...state,reload}}
 function routeFromHash(){try{return decodeURIComponent(location.hash.replace(/^#\/?/,'')||'home')}catch(e){return 'home'}}
-function App(){const [page,P]=useState(routeFromHash),[dark,D]=useState(()=>{try{return localStorage.getItem('week14-theme')==='dark'}catch(e){return false}});useEffect(()=>{const f=()=>P(routeFromHash());addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('week14-theme',dark?'dark':'light')}catch(e){}},[dark]);function go(p){location.hash='/'+p;P(p)}const items=[['home','Overview'],['projects','Projects API'],['about','Profile API'],['exercises','Practice'],['explorer','Repo Explorer']];const current=page.split('/')[0];return <><header className="bar"><div className="shell barin"><b className="brand">ABINASH / WEB LAB 14</b><nav className="nav" aria-label="Week 14 sections">{items.map(x=><button key={x[0]} aria-current={current===x[0]?'page':undefined} onClick={()=>go(x[0])}>{x[1]}</button>)}</nav><div className="row"><a href="../index.html">Course home ↗</a><button className="theme" onClick={()=>D(v=>!v)}>{dark?'Light mode':'Dark mode'}</button></div></div></header><section className="hero"><div><div className="eyebrow">Week 14 · React and REST APIs</div><h1>Build with data.<br/><span style={{color:'var(--accent)'}}>Think in effects.</span></h1><p className="muted">Four hands-on labs for React effects, API requests and JSON.</p></div><aside className="stamp"><small>FIELDNOTE / 014</small><strong>Fetch it.<br/>Check it.<br/>Render it.</strong><p>useEffect · AbortController · GitHub API</p></aside></section><div className="layout"><aside className="side" aria-label="Week 14 section navigation">{items.map(x=><button key={x[0]} aria-current={current===x[0]?'page':undefined} onClick={()=>go(x[0])}>{x[1]}</button>)}</aside><main id="main" tabIndex="-1">{page==='exercises'?<Exercises/>:page==='explorer'?<Explorer/>:current==='projects'?<Projects initialProject={page.startsWith('projects/')?page.slice(9):''} go={go}/>:page==='about'?<About/>:page==='home'?<Home go={go}/>:<NotFound go={go}/>}</main></div><footer>Week 14 · React API Practice · Abinash Lamichhane · Gachon University · Public API demonstrations</footer></>}
+function App(){
+ const [page,P]=useState(routeFromHash),[dark,D]=useState(()=>{try{return localStorage.getItem('week14-theme')==='dark'}catch(e){return false}});
+ const [progressTick,PT]=useState(0);
+ useEffect(()=>{const f=()=>P(routeFromHash());addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
+ useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('week14-theme',dark?'dark':'light')}catch(e){}},[dark]);
+ useEffect(()=>{const f=()=>PT(x=>x+1);addEventListener('week14-progress',f);addEventListener('storage',f);return()=>{removeEventListener('week14-progress',f);removeEventListener('storage',f)}},[]);
+ function go(p){location.hash='/'+p;P(p)}
+ const items=[['home','Overview'],['exercises','Practice lab'],['projects','My projects'],['about','About me'],['explorer','GitHub explorer']];
+ const current=page.split('/')[0];
+ const completed=[1,2,3,4].filter(n=>{try{return JSON.parse(localStorage.getItem('week14-project-'+n+'-checks')||'[]').length>0}catch(e){return false}}).length;
+ return <><header className="bar"><div className="shell barin"><b className="brand">ABINASH / WEB LAB</b><div className="row"><span className="meta">WEEK 14 · REACT & API DEVELOPMENT</span><button className="theme" onClick={()=>D(v=>!v)}>{dark?'Light mode':'Dark mode'}</button></div></div></header>
+ <div className="shell layout">
+  <aside className="side" aria-label="Week 14 navigation">
+   <div className="side-brand"><span className="side-mark">A.</span><div><strong>Abinash</strong><small>Computer Engineering</small></div></div>
+   <div className="side-group"><span className="side-label">WORKSPACE</span>{items.slice(0,2).map(x=><button key={x[0]} aria-current={current===x[0]?'page':undefined} onClick={()=>go(x[0])}>{x[0]==='home'?'⌂':'▤'} <span>{x[1]}</span></button>)}</div>
+   <div className="side-group"><span className="side-label">PORTFOLIO</span>{items.slice(2,4).map(x=><button key={x[0]} aria-current={current===x[0]?'page':undefined} onClick={()=>go(x[0])}>{x[0]==='projects'?'▧':'◉'} <span>{x[1]}</span></button>)}</div>
+   <div className="side-group"><span className="side-label">DEVELOPER TOOLS</span><button aria-current={current==='explorer'?'page':undefined} onClick={()=>go('explorer')}>⌕ <span>Repository explorer</span></button></div>
+   <div className="side-progress"><div className="row"><strong>Practice progress</strong><span>{completed}/4</span></div><div className="progress-track"><span style={{width:(completed/4*100)+'%'}}/></div><small>Try each lab and tick its requirements.</small></div>
+   <a className="side-github" href="https://github.com/abinaah2004-maker" target="_blank" rel="noreferrer">GitHub profile ↗</a>
+  </aside>
+  <main id="main" tabIndex="-1">{page==='exercises'?<Exercises/>:page==='explorer'?<Explorer/>:current==='projects'?<Projects initialProject={page.startsWith('projects/')?page.slice(9):''} go={go}/>:page==='about'?<About/>:page==='home'?<Home go={go}/>:<NotFound go={go}/>}</main>
+ </div><footer className="site-footer"><div className="shell"><span>Abinash Lamichhane · Gachon University</span><span>Week 14 / React, Effects & APIs</span></div></footer></>;
+}
 function Home({go}){
  const {data:u,loading,error}=useFetch(GH+'/users/'+USER);
- const {data:r}=useFetch(GH+'/users/'+USER+'/repos?per_page=10&sort=updated');
+ const {data:r}=useFetch(GH+'/users/'+USER+'/repos?per_page=100&sort=updated');
  const latest=(r||[]).slice(0,3);
  return <>
-  <section className="panel">
-   <div className="kicker">01 / Live API dashboard</div><h2>GitHub at a glance</h2>
-   <p className="muted">A live snapshot of the public GitHub account, requested from the GitHub REST API.</p>
-   {loading&&<p className="status">Loading profile…</p>}
-   {error&&<p className="result error">{error.status===404?'GitHub profile not found.':error.message}</p>}
-   {u&&<>
-    <div className="profile-row"><img className="avatar" src={u.avatar_url} alt="GitHub profile avatar"/><div><h3>{u.name||u.login}</h3><p className="muted">@{u.login}</p><p>{u.bio||'Computer Engineering student and web developer.'}</p></div></div>
-    <div className="grid">
-     <div className="tile"><h3 className="stat-number">{u.public_repos}</h3><p>Public repositories</p></div>
-     <div className="tile"><h3 className="stat-number">{u.followers}</h3><p>Followers</p></div>
-     <div className="tile"><h3 className="stat-number">{u.following}</h3><p>Following</p></div>
-     <div className="tile"><h3 className="stat-number">{r?r.length:'—'}</h3><p>Recent repositories loaded</p></div>
-    </div>
-    <p style={{marginTop:14}}><a href={u.html_url} target="_blank" rel="noreferrer">Open GitHub profile ↗</a></p>
-   </>}
+  <section className="home-hero">
+   <div className="home-hero-copy"><div className="eyebrow">WEEK 14 · PERSONAL WORKSPACE</div><p className="home-greeting">Hello, I'm</p><h1>Abinash <span>Lamichhane.</span></h1>
+    <p className="home-lead">Computer Engineering student at Gachon University, learning by building interactive web experiences with React, JavaScript and real-world APIs.</p>
+    <div className="home-actions"><button className="btn primary" onClick={()=>go('projects')}>Explore my projects ↗</button><button className="btn" onClick={()=>go('about')}>About me</button></div>
+    <div className="home-focus"><span>REACT</span><span>JAVASCRIPT</span><span>API INTEGRATION</span></div>
+   </div>
+   <div className="home-portrait"><img src="../week10/portfolio/img/Image/file_0000000011f08209afc1c47906e4c8b1.png" alt="Abinash Lamichhane" onError={e=>{if(u?.avatar_url)e.currentTarget.src=u.avatar_url;else e.currentTarget.style.display='none'}}/><div className="portrait-caption"><strong>Building. Learning. Improving.</strong><small>Web development / 2026</small></div></div>
+   <div className="hero-index">14<span> / 26</span></div>
   </section>
-  <section className="panel">
-   <div className="row"><div><div className="kicker">02 / Latest work</div><h2>Recently updated repositories</h2></div><button className="btn" onClick={()=>go('projects')}>Explore all projects →</button></div>
-   {!r&&<p className="status">Loading recent repositories…</p>}
-   {r&&<div className="repo-grid">{latest.map(x=><article className="repo" key={x.id}><span className="kicker">{x.language||'Repository'}</span><h3>{x.name}</h3><p>{x.description||'No description provided.'}</p><div className="meta">★ {x.stargazers_count} · Forks {x.forks_count}</div><div className="repo-actions"><a href={x.html_url} target="_blank" rel="noreferrer">Source ↗</a>{x.homepage&&<a href={x.homepage} target="_blank" rel="noreferrer">Live demo ↗</a>}</div></article>)}</div>}
+  <section className="home-section about-strip">
+   <div><div className="kicker">01 / A little about me</div><h2>Curious about how things work.<br/>Focused on making them work better.</h2></div>
+   <div><p>I’m studying Computer Engineering and developing my skills through practical projects. I enjoy turning concepts into working interfaces—from card games and portfolio pages to React experiments and API-powered tools.</p><button className="text-link" onClick={()=>go('about')}>More about me ↗</button></div>
+  </section>
+  <section className="home-section">
+   <div className="section-heading"><div><div className="kicker">02 / Selected work</div><h2>Projects from my GitHub</h2></div><button className="text-link" onClick={()=>go('projects')}>All projects ↗</button></div>
+   {loading&&<p className="status">Loading GitHub profile…</p>}{error&&<p className="result error">{error.message}</p>}
+   {r&&<div className="featured-grid">{latest.map((x,i)=><article className={'featured-project featured-'+i} key={x.id}><div className="project-art"><span>{String(i+1).padStart(2,'0')}</span><b>{(x.name||'PROJECT').slice(0,2).toUpperCase()}</b><small>{x.language||'WEB PROJECT'}</small></div><div className="featured-copy"><div className="kicker">{x.language||'Development'}</div><h3>{x.name}</h3><p>{x.description||'A project from my public GitHub workspace.'}</p><div className="featured-links"><a href={x.html_url} target="_blank" rel="noreferrer">Source code ↗</a>{x.homepage&&<a href={x.homepage} target="_blank" rel="noreferrer">Live demo ↗</a>}<button onClick={()=>go('projects/'+encodeURIComponent(x.name))}>Details →</button></div></div></article>)}</div>}
    {r&&latest.length===0&&<p className="empty-state">No public repositories were returned.</p>}
   </section>
-  <section className="panel"><div className="kicker">03 / Learning path</div><h2>What you will practise</h2>
-   <div className="grid">{[['Async effects','Why effect callbacks cannot return Promises.'],['Fetch lifecycle','Loading, success, errors and cancellation.'],['JSON parsing','response.json() versus JSON.parse(text).'],['HTTP checks','Inspect status, ok and content-type.'],['Custom hook','Reuse request logic with useFetch.'],['GitHub API','Filter repositories, inspect details and explore accounts.']].map(x=><article className="tile" key={x[0]}><h3>{x[0]}</h3><p>{x[1]}</p></article>)}</div>
-   <p style={{marginTop:14}}><button className="btn primary" onClick={()=>go('exercises')}>Open the four project assignments →</button></p>
-  </section>
+  <section className="home-section practice-banner"><div><div className="kicker">03 / Current focus</div><h2>React effects & API practice</h2><p>Four interactive labs covering data fetching, request cleanup, JSON parsing and HTTP response handling.</p></div><button className="btn primary" onClick={()=>go('exercises')}>Open practice lab ↗</button></section>
+  <section className="home-section skill-row"><div><div className="kicker">04 / Tools I’m exploring</div><h2>Learning through code</h2></div><div className="skill-pills"><span>HTML & CSS</span><span>JavaScript</span><span>React</span><span>REST APIs</span><span>Git & GitHub</span><span>Responsive UI</span></div></section>
  </>;
 }
 function Projects({initialProject='',go}){
@@ -151,30 +168,25 @@ function ProfileDetail({label,value}){return <article className="tile"><div clas
 function About(){
  const {data:u,loading,error,reload}=useFetch(GH+'/users/'+USER);
  const joined=u?.created_at?new Date(u.created_at).toLocaleDateString(undefined,{month:'long',year:'numeric'}):'—';
- return <section className="panel profile-page">
-  <div className="kicker">05 / Profile API · Developer profile</div>
-  <div className="row"><div><h2>Meet the developer</h2><p className="muted">A personal introduction powered by live GitHub profile data.</p></div><span className="badge">Live API data</span></div>
-  {loading&&<div className="status" role="status">Loading the profile from GitHub…</div>}
-  {error&&<div className="result error" role="alert">{error.message} <button className="btn" onClick={reload}>Try again</button></div>}
-  {u&&<>
-   <div className="profile-hero">
-    <div className="profile-photo-wrap"><img className="profile-photo" src="../week10/portfolio/img/Image/file_0000000011f08209afc1c47906e4c8b1.png" alt="Portrait of Abinash Lamichhane" onError={e=>{e.currentTarget.src=u.avatar_url;e.currentTarget.alt='GitHub profile photo'}}/></div>
-    <div className="profile-copy">
-     <div className="kicker">Computer Engineering · Gachon University</div>
-     <h2>{u.name||'Abinash Lamichhane'}</h2>
-     <div className="profile-handle">@{u.login}</div>
-     <p className="profile-bio">{u.bio||'Computer Engineering student interested in web development, React and building useful interactive projects.'}</p>
-     <div className="profile-tags"><span className="profile-tag">React & JavaScript</span><span className="profile-tag">Web development</span><span className="profile-tag">Learning by building</span></div>
-     <div className="profile-links"><a href={u.html_url} target="_blank" rel="noreferrer">Visit GitHub profile ↗</a>{u.blog&&<a href={u.blog.startsWith('http')?u.blog:'https://'+u.blog} target="_blank" rel="noreferrer">Website ↗</a>}</div>
-    </div>
+ return <div className="about-page">
+  <section className="page-intro"><div className="kicker">ABOUT / THE PERSON BEHIND THE PROJECTS</div><h1>A little about <span>me.</span></h1><p>A student, a builder and a work in progress.</p></section>
+  {loading&&<div className="status">Loading GitHub profile…</div>}
+  {error&&<div className="result error">{error.message}<button className="btn" onClick={reload}>Try again</button></div>}
+  <section className="about-profile">
+   <div className="about-photo"><img src="../week10/portfolio/img/Image/file_0000000011f08209afc1c47906e4c8b1.png" alt="Portrait of Abinash Lamichhane" onError={e=>{if(u?.avatar_url)e.currentTarget.src=u.avatar_url}}/></div>
+   <div className="about-copy"><div className="kicker">01 / INTRODUCTION</div><h2>I'm Abinash Lamichhane.</h2><p className="about-role">Computer Engineering student · Gachon University · South Korea</p>
+    <p>I’m interested in web development and the process of turning ideas into useful, interactive experiences. I learn best by building, testing, finding what is broken and improving it.</p>
+    <p>My current work includes React interfaces, API-driven applications, responsive layouts and browser-based games. I’m continuing to strengthen the fundamentals while making each project more polished and reliable.</p>
+    <div className="profile-links"><a href="https://github.com/abinaah2004-maker" target="_blank" rel="noreferrer">GitHub profile ↗</a><a href="mailto:Abinaah2004@gmail.com">Email me ↗</a></div>
    </div>
-   <div className="kicker">GitHub activity snapshot</div>
+  </section>
+  <section className="about-section"><div className="kicker">02 / EDUCATION</div><div className="about-card"><div className="about-card-mark">G</div><div><h3>Gachon University</h3><p>Computer Engineering</p><small>South Korea · Current studies</small></div><span className="about-card-date">2026 — PRESENT</span></div></section>
+  <section className="about-section"><div className="kicker">03 / WHAT I'M WORKING WITH</div><h2>Tools and interests</h2><div className="about-skills"><article><b>01</b><h3>Frontend</h3><p>HTML, CSS, JavaScript, responsive layouts and accessible interfaces.</p></article><article><b>02</b><h3>React</h3><p>Components, state, effects, reusable logic and interactive experiences.</p></article><article><b>03</b><h3>APIs & data</h3><p>Fetch, JSON, HTTP responses, loading states and error handling.</p></article><article><b>04</b><h3>Building projects</h3><p>Small experiments, browser games, portfolio work and continuous refinement.</p></article></div></section>
+  {u&&<section className="about-section"><div className="section-heading"><div><div className="kicker">04 / LIVE GITHUB PROFILE</div><h2>My public activity</h2></div><a className="text-link" href={u.html_url} target="_blank" rel="noreferrer">Open GitHub ↗</a></div>
    <div className="grid profile-stats"><ProfileStat value={u.public_repos} label="Public repositories"/><ProfileStat value={u.followers} label="Followers"/><ProfileStat value={u.following} label="Following"/></div>
-   <div className="kicker">Profile details</div>
-   <div className="profile-extra"><ProfileDetail label="Location" value={u.location||'Gachon University · South Korea'}/><ProfileDetail label="GitHub member since" value={joined}/><ProfileDetail label="Public email" value={u.email}/><ProfileDetail label="Company / organisation" value={u.company}/></div>
-   <p className="meta" style={{marginTop:16}}>Repository and account statistics are fetched live from the GitHub Users API. The portrait is your existing portfolio photo.</p>
-  </>}
- </section>;
+   <div className="profile-extra"><ProfileDetail label="GitHub username" value={'@'+u.login}/><ProfileDetail label="Member since" value={joined}/><ProfileDetail label="Location" value={u.location||'South Korea'}/><ProfileDetail label="Public website" value={u.blog||'Not added'}/></div>
+  </section>}
+ </div>;
 }
 function Exercises(){
  const projects=[
