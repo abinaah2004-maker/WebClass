@@ -255,7 +255,7 @@ function JsonWorkshop(){const sample={name:"Abinash",course:"Computer Engineerin
 function ApiInspector(){
  const scenarios=[
   {id:"valid",code:"200",label:"Valid JSON",kind:"LIVE",url:"https://jsonplaceholder.typicode.com/posts/1",description:"A successful JSON response. Follow the status, media-type and parsing checks."},
-  {id:"classmate",code:"200",label:"Public GitHub data",kind:"LIVE",url:"https://api.github.com/users/roziboyahmadaliyev1310-sy/repos?per_page=5&sort=updated",description:"A live response from the public GitHub API for the class exercise account. Inspect the real repository array, response headers and JSON body."},
+  {id:"my-github",code:"200",label:"My GitHub repositories",kind:"LIVE",url:"https://api.github.com/users/abinaah2004-maker/repos?per_page=5&sort=updated",description:"A live response from my own public GitHub account. Inspect my repository list, response headers and JSON body."},
   {id:"missing",code:"404",label:"Missing resource",kind:"LIVE",url:"https://jsonplaceholder.typicode.com/posts/999999",description:"The server responds, but the requested resource does not exist. Fetch still resolves for HTTP errors."},
   {id:"html",code:"200",label:"HTML document",kind:"SIMULATED",description:"The status is successful, but the server identifies the body as HTML rather than JSON."},
   {id:"empty",code:"204",label:"No content",kind:"SIMULATED",description:"The request succeeded and intentionally returned no response body."},
