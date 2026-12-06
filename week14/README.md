@@ -9,7 +9,9 @@ A React API practice workspace and project archive for Abinash Lamichhane.
 ## Workspace structure
 
 - **Overview:** introduces the four hands-on labs and links to the GitHub tools.
-- **Practice lab:** four interactive exercises with task checklists and locally saved notes.
+- **Practice lab:** four interactive React exercises with expanded task instructions, live demos, checklists and locally saved notes.
+- **Mini Blog Reader:** a publication-style feed with live API data, text search, topic filters, a full reading view and request retry states.
+- **Navigation and recovery:** a custom 404 experience with direct routes back to the overview, exercises and project archive.
 - **My projects:** a curated list of completed applications and games stored inside this WebClass repository, with working project links and direct source-folder links.
 - **GitHub repositories:** fetches public repositories from `abinaah2004-maker` ten at a time. Filter by language, search names/descriptions, and open a repository detail view.
 - **Project details:** shows repository metadata, stars, forks, open issues, topics, source/live links and the latest five commits.
@@ -47,4 +49,4 @@ node --test week14/tests/api.test.mjs
 - GitHub data is requested from the public GitHub REST API. Unauthenticated API rate limits apply.
 - The projects page distinguishes actual project folders in this monorepo from the account's GitHub repositories.
 - Theme preference, exercise checklists and notes are stored locally in the browser.
-- The workspace uses responsive navigation and reduced-motion support.
+- The workspace uses an editorial midnight-blue and electric-lime visual system, responsive navigation, accessible focus states and reduced-motion support.
