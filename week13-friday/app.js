@@ -285,13 +285,24 @@
     h('div',{className:'actions'},h(Link,{className:'button primary',to:'/task3/exercise-4'},'Open workspace ↗'),h(Link,{className:'button',to:'/task3/exercise-4/settings'},'Open Settings directly')),
     h(CodeSample,null,'<WorkspaceLayout>\n  <WorkspaceNav />\n  <Outlet />\n</WorkspaceLayout>'));}
   function Practice(){
-    return h(React.Fragment,null,h(PageHeading,{eyebrow:'WEEK 13 · ORIGINAL PRACTICE LABS',title:'React Router workshop'},'These are your original Week 13 exercises. Open each lab below. The additional Task 3 exercises 01–04 are kept separately under Task 3 in the top navigation.'),
-      h('div',{className:'routing-grid'},
-        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'ORIGINAL EXERCISE 01'),h('h2',null,'Navigation cockpit'),h('p',null,'Explore client-side navigation, nested demo pages, and what happens to React state when you navigate.'),h(Link,{className:'button primary',to:'/practice/navigation'},'Open Navigation cockpit →')),
-        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'ORIGINAL EXERCISE 02'),h('h2',null,'Dynamic route parameters'),h('p',null,'Choose a user and post, open its detail route, and inspect userId and postId with useParams().' ),h(Link,{className:'button primary',to:'/practice/parameters'},'Open Dynamic routes →')),
-        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'ORIGINAL EXERCISE 03'),h('h2',null,'History test bench'),h('p',null,'Submit a working form and choose push or replace. Then use Back to test the browser history.'),h(Link,{className:'button primary',to:'/practice/history'},'Open History test bench →')),
-        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'ORIGINAL EXERCISE 04'),h('h2',null,'Workspace shell'),h('p',null,'Rename a shared workspace, change its state, and switch child pages while the parent layout stays mounted.'),h(Link,{className:'button primary',to:'/practice/layout'},'Open Workspace shell →'))
-      ));
+    const [completed,setCompleted]=useState([]);
+    const labs=[
+      {id:'01',title:'Navigation cockpit',tag:'LINK · NAVLINK · STATE',desc:'Compare client-side navigation, nested pages and component state retention.',to:'/practice/navigation',action:'Launch navigation lab'},
+      {id:'02',title:'Dynamic route parameters',tag:'USEPARAMS · URL DATA',desc:'Build a user/post URL, open its detail page and inspect both route parameters.',to:'/practice/parameters',action:'Explore dynamic routes'},
+      {id:'03',title:'History test bench',tag:'PUSH · REPLACE · BACK',desc:'Submit a controlled form, choose a history strategy and test browser Back/Forward.',to:'/practice/history',action:'Open history test bench'},
+      {id:'04',title:'Workspace shell',tag:'NESTED ROUTES · OUTLET',desc:'Keep parent state alive while switching between Overview, Activities and Settings.',to:'/practice/layout',action:'Enter workspace'}
+    ];
+    function toggle(id){setCompleted(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);}
+    return h(React.Fragment,null,
+      h('section',{className:'practice-hub-heading'},
+        h('div',null,h('p',{className:'eyebrow'},'WEEK 13 · PRACTICE SESSION'),h('h1',null,'React Router workshop.'),h('p',{className:'intro'},'A hands-on session for building confidence with routes, URL state, browser history and nested layouts. Open each lab, experiment with the controls and track your progress here.')),
+        h('div',{className:'practice-progress-card'},h('span',null,'SESSION PROGRESS'),h('strong',null,completed.length+'/4'),h('div',{className:'practice-progress-track'},h('span',{style:{width:(completed.length/4*100)+'%'}})),h('small',null,completed.length===4?'All labs completed':(4-completed.length)+' labs remaining'))),
+      h('div',{className:'practice-session-meta'},h('span',null,'01 / EXPLORE'),h('span',null,'02 / EXPERIMENT'),h('span',null,'03 / REFLECT'),h('span',null,'04 / COMPLETE')),
+      h('div',{className:'practice-lab-grid'},labs.map(item=>h('article',{className:'practice-lab-card',key:item.id},
+        h('div',{className:'practice-lab-top'},h('span',null,'LAB '+item.id),h('button',{type:'button','aria-pressed':completed.includes(item.id),className:completed.includes(item.id)?'practice-done is-done':'practice-done',onClick:()=>toggle(item.id)},completed.includes(item.id)?'✓ Completed':'Mark complete')),
+        h('p',{className:'practice-lab-tag'},item.tag),h('h2',null,item.title),h('p',null,item.desc),
+        h(Link,{className:'button primary',to:item.to},item.action+' →')))),
+      h('section',{className:'practice-next-step'},h('div',null,h('p',{className:'eyebrow'},'NEXT CHALLENGE'),h('h2',null,'Ready for the seven-part Task 4 lab?'),h('p',null,'Move beyond the basics with protected routes, search parameters, dynamic URLs and nested layouts.' )),h(Link,{className:'button',to:'/task4'},'Open Task 4 · Advanced Router lab →')));
   }
   function ReviewDetail(){
     const {productId,reviewId}=useParams();const product=products.find(p=>p.id===productId);const review=product&&product.reviews.find(r=>r.id===reviewId);
