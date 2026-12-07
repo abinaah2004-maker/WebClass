@@ -25,7 +25,7 @@
         h(Link,{className:'wordmark',to:'/'},'ABINASH',h('span',null,'.')),
         h('nav',{'aria-label':'Main navigation'},[['/','Home'],['/about','About'],['/projects','Projects'],['/courses','Courses'],['/task3','Task 3'],['/contact','Contact'],['/practice','Practice']].map(([to,label])=>h(NavLink,{key:to,to,end:to==='/'},label))))),
       h('main',{className:'shell main',id:'page-content',tabIndex:-1},h(Outlet)),
-      h('footer',{className:'shell footer'},h('span',null,'ABINASH LAMICHHANE · COMPUTER ENGINEERING'),h(Link,{to:'/practice'},'Week 13 · React Router lab ↗')));
+      h('footer',{className:'shell footer'},h('span',null,'ABINASH LAMICHHANE · COMPUTER ENGINEERING'),h(Link,{to:'/task3'},'Task 3 · React Router exercises ↗')));
   }
   function Home(){
     return h(React.Fragment,null,
@@ -41,7 +41,7 @@
       h('dl',{className:'stats'},[['05','Selected projects'],['04','Routing experiments'],['01','Curious mind']].map(([n,t])=>h('div',{key:t},h('dd',null,n),h('dt',null,t)))),
       h('section',{className:'home-projects'},h('div',{className:'section-heading'},h('div',null,h('p',{className:'eyebrow'},'A FEW THINGS IN PROGRESS'),h('h2',null,'Selected work'))),h(Link,{className:'text-link',to:'/projects'},'View all projects ↗')),
       h('div',{className:'project-grid home-grid'},projects.slice(0,3).map(p=>h(ProjectCard,{key:p.id,project:p}))),
-      h('section',{className:'practice-banner'},h('div',null,h('p',{className:'eyebrow'},'WEEK 13 · FRIDAY'),h('h2',null,'Routes, state and real interactions.'),h('p',null,'Explore the React Router practice area and try each experiment yourself.')),h(Link,{className:'button primary',to:'/practice'},'Open routing lab ↗')));
+      h('section',{className:'practice-banner'},h('div',null,h('p',{className:'eyebrow'},'WEEK 13 · FRIDAY'),h('h2',null,'Routes, state and real interactions.'),h('p',null,'Explore the React Router practice area and try each experiment yourself.')),h(Link,{className:'button primary',to:'/task3'},'Open Task 3 exercises ↗')));
   }
   function About(){return h('section',{className:'about-layout'},h('div',null,h(PageHeading,{eyebrow:'ABOUT ABINASH',title:'Learning by making'},'I’m from Nepal and currently study Computer Engineering at Gachon University in South Korea. I’m building my skills in web development by creating projects that combine practical problems with interactive experiences.')),
     h('section',{className:'panel about-panel'},h('p',{className:'eyebrow'},'EDUCATION & INTERESTS'),h('h2',null,'What I’m exploring'),h('ul',{className:'timeline'},['Computer Engineering · Gachon University','Frontend development · HTML, CSS and JavaScript','React · Components, state and routing','Interactive projects · Games and learning tools'].map((x,i)=>h('li',{key:i},x))),h('h2',null,'Tools and technologies'),h('ul',{className:'tags'},['HTML','CSS','JavaScript','React','Git','C++','Python'].map(x=>h('li',{key:x},x)))));
