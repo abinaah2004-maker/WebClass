@@ -126,6 +126,102 @@
         post?h(React.Fragment,null,h('h2',null,post.title),h('p',null,post.body),h('p',null,'Author: '+(postAuthors[userId]||'Unknown user'))):h('p',null,'No post exists for this ID.'),
         h('div',{className:'actions'},h(Link,{className:'button',to:'/task3/exercise-2'},'← Back to Exercise 2'),h(Link,{className:'button',to:'/users/2/posts/20'},'Open another post'))));
   }
+  function Task3ReviewLocator(){
+    const [productId,setProductId]=useState(products[0].id);
+    const product=products.find(item=>item.id===productId)||products[0];
+    const [reviewId,setReviewId]=useState(product.reviews[0].id);
+    const selectedReview=product.reviews.find(item=>item.id===reviewId)||product.reviews[0];
+    const reviewPath='/task3/exercise-2/products/'+product.id+'/reviews/'+selectedReview.id;
+    function changeProduct(event){
+      const next=products.find(item=>item.id===event.target.value)||products[0];
+      setProductId(next.id);
+      setReviewId(next.reviews[0].id);
+    }
+    return h(Exercise,{number:'02',title:'Review locator',question:'One route, two variable URL segments. Choose a sample product and review.'},
+      h('div',{className:'lab-console'},
+        h('label',{htmlFor:'task3-product'},'Product'),
+        h('select',{id:'task3-product',value:product.id,onChange:changeProduct},
+          products.map(item=>h('option',{key:item.id,value:item.id},item.name+' · #'+item.id))),
+        h('label',{htmlFor:'task3-review'},'Review'),
+        h('select',{id:'task3-review',value:selectedReview.id,onChange:event=>setReviewId(event.target.value)},
+          product.reviews.map(item=>h('option',{key:item.id,value:item.id},'#'+item.id+' · '+item.title))),
+        h('div',{className:'route-segments','aria-label':'Generated URL'},
+          h('span',null,'/products/'),h('strong',null,product.id),h('span',null,'/reviews/'),h('strong',null,selectedReview.id))),
+      h('div',{className:'actions'},
+        h(Link,{className:'button primary',to:reviewPath},'Open selected review ↗'),
+        h(Link,{className:'button',to:'/task3/exercise-2/products/'+product.id+'/reviews/999'},'Test a missing review')),
+      h('p',{className:'lab-observation'},'Both route values are read as strings from the URL. Change the product or review and open the generated route.'),
+      h(CodeSample,null,'const { productId, reviewId } = useParams();'),
+      h(Outlet));
+  }
+  function Task3ReviewDetail(){
+    const {productId,reviewId}=useParams();
+    const product=products.find(item=>item.id===productId);
+    const review=product&&product.reviews.find(item=>item.id===reviewId);
+    return h('section',{className:'panel task3-detail'},
+      h('p',{className:'eyebrow'},'DYNAMIC ROUTE RESULT'),
+      h('div',{className:'route-segments'},
+        h('span',null,'/products/'),h('strong',null,productId),h('span',null,'/reviews/'),h('strong',null,reviewId)),
+      h('dl',{className:'lab-metrics'},
+        h('div',null,h('dt',null,'productId'),h('dd',null,productId)),
+        h('div',null,h('dt',null,'reviewId'),h('dd',null,reviewId))),
+      review?h(React.Fragment,null,
+        h('p',{className:'eyebrow'},product.label+' · '+product.name),
+        h('h2',null,review.title),
+        h('p',{className:'sample-rating','aria-label':review.rating+' out of 5 sample stars'},'★'.repeat(review.rating)+'☆'.repeat(5-review.rating)),
+        h('p',null,review.body),
+        h('div',{className:'actions'},product.reviews.filter(item=>item.id!==reviewId).map(item=>
+          h(Link,{className:'button',key:item.id,to:'/task3/exercise-2/products/'+productId+'/reviews/'+item.id},'Open review '+item.id))))
+      :h(React.Fragment,null,h('h2',null,'No matching review'),h('p',null,product?'This product has no review with that ID.':'There is no sample product with that ID.')),
+      h('div',{className:'actions'},h(Link,{className:'button primary',to:'/task3/exercise-2'},'← Back to review locator')));
+  }
+  function Task3HistoryForm(){
+    const navigate=useNavigate();
+    const {search}=useLocation();
+    const [mode,setMode]=useState(()=>new URLSearchParams(search).get('mode')==='push'?'push':'replace');
+    const [topic,setTopic]=useState('React Router practice');
+    function submit(event){
+      event.preventDefault();
+      if(topic.trim())navigate('/task3/exercise-3/success',{
+        replace:mode==='replace',
+        state:{fromTask3History:true,mode,topic:topic.trim()}
+      });
+    }
+    return h(React.Fragment,null,
+      h(PageHeading,{eyebrow:'TASK 3 · EXERCISE 03',title:'History test bench'},'Submit the form, then use Back to compare push and replace.'),
+      h('form',{className:'panel form history-form',onSubmit:submit},
+        h('label',{htmlFor:'task3-history-topic'},'Practice request'),
+        h('input',{id:'task3-history-topic',value:topic,maxLength:80,onChange:event=>setTopic(event.target.value),required:true}),
+        h('fieldset',{className:'history-modes'},
+          h('legend',null,'After submission'),
+          h('label',null,h('input',{type:'radio',name:'task3-history-mode',checked:mode==='replace',onChange:()=>setMode('replace')}),' Replace this form entry'),
+          h('label',null,h('input',{type:'radio',name:'task3-history-mode',checked:mode==='push',onChange:()=>setMode('push')}),' Push a new history entry')),
+        h('div',{className:'history-track'},
+          h('span',null,'Previous page'),h('b',{'aria-hidden':true},'→'),
+          mode==='push'&&h(React.Fragment,null,h('span',null,'Form'),h('b',{'aria-hidden':true},'→')),
+          h('span',{className:'history-current'},'Success')),
+        h('button',{className:'button primary',type:'submit',disabled:!topic.trim()},'Submit practice request →')),
+      h('div',{className:'actions'},h(Link,{to:'/task3'},'← Back to Task 3')));
+  }
+  function Task3HistorySuccess(){
+    const navigate=useNavigate();
+    const {state}=useLocation();
+    const valid=state&&state.fromTask3History;
+    const pushed=state&&state.mode==='push';
+    return h(React.Fragment,null,
+      h(PageHeading,{eyebrow:'TASK 3 · EXERCISE 03',title:'Practice form complete'},valid?'Your practice request was submitted to this local demonstration.':'Open Exercise 3 and submit the form to compare push with replace.'),
+      valid?h('section',{className:'panel success-panel'},
+        h('p',null,'Request: ',h('strong',null,state.topic)),
+        h('div',{className:'history-track'},
+          h('span',null,'Previous page'),h('b',{'aria-hidden':true},'→'),
+          pushed&&h(React.Fragment,null,h('span',null,'Form'),h('b',{'aria-hidden':true},'→')),
+          h('span',{className:'history-current'},'Success')),
+        h('p',null,pushed?'Push kept the form entry in history. Press Back to return to it.':'Replace removed the form entry from this visit’s history. Press Back to go to the previous page.'),
+        h('div',{className:'actions'},
+          h('button',{className:'button primary',type:'button',onClick:()=>navigate(-1)},'← Test browser Back'),
+          h(Link,{className:'button',to:'/task3'},'Return to Task 3')))
+      :h(Link,{className:'button primary',to:'/task3/exercise-3'},'Start Exercise 3'));
+  }
   function HistoryExperiment(){
     const location=useLocation(),action=useNavigationType();
     const [replace,setReplace]=useState(true),[stack,setStack]=useState({entries:[],index:0});
@@ -214,6 +310,6 @@
   function WorkspaceActivities(){const {checklist,toggleTask}=useOutletContext();return h(React.Fragment,null,h('h3',null,'Activities'),h('p',null,'Mark a task, then switch to Overview. Your progress is shared.'),h('div',{className:'workspace-checklist'},['Review route definitions','Test the navigation','Check dynamic URLs'].map(task=>h('label',{key:task},h('input',{type:'checkbox',checked:checklist.includes(task),onChange:()=>toggleTask(task)}),task))));}
   function WorkspaceSettings(){const {focus}=useOutletContext();return h(React.Fragment,null,h('h3',null,'Settings'),h('p',null,'Current workspace appearance: ',h('strong',null,focus?'Focus mode':'Default mode'),'.'),h('p',null,'Change the appearance in the parent header, then return here. The shared state is still available.'));}
   function NotFound({project=false}){return h(React.Fragment,null,h(PageHeading,{eyebrow:'404 · ROUTE NOT FOUND',title:project?'Project not found':'Page not found'},'The address does not match a page in this project. Head back to the project index or home.'),h(Link,{className:'button primary',to:project?'/projects':'/'},project?'Browse projects':'Return home'));}
-  function App(){return h(HashRouter,null,h(Routes,null,h(Route,{element:h(Shell)},h(Route,{index:true,element:h(Home)}),h(Route,{path:'about',element:h(About)}),h(Route,{path:'projects',element:h(Projects)}),h(Route,{path:'projects/:id',element:h(ProjectDetail)}),h(Route,{path:'contact',element:h(Contact)}),h(Route,{path:'courses',element:h(CourseCatalog)}),h(Route,{path:'courses/:courseId',element:h(CourseDetail)}),h(Route,{path:'router-studio',element:h(RouterStudio)}),h(Route,{path:'task3',element:h(RouterStudio)}),h(Route,{path:'task3/exercise-1',element:h(NavigationExperiment)},h(Route,{index:true,element:h(NavigationHome)}),h(Route,{path:'about',element:h(NavigationAbout)})),h(Route,{path:'task3/exercise-2',element:h(ParameterExperiment)}),h(Route,{path:'task3/exercise-3',element:h(HistoryExperiment)},h(Route,{index:true,element:h(HistoryHome)}),h(Route,{path:'cart',element:h(HistoryCart)}),h(Route,{path:'checkout',element:h(HistoryCheckout)}),h(Route,{path:'success',element:h(HistorySuccess)})),h(Route,{path:'task3/exercise-4',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'practice',element:h(Practice)}),h(Route,{path:'practice/navigation',element:h(NavigationExperiment)}),h(Route,{path:'practice/parameters',element:h(ParameterExperiment)}),h(Route,{path:'practice/history',element:h(HistoryForm)}),h(Route,{path:'practice/layout',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'products/:productId/reviews/:reviewId',element:h(ReviewDetail)}),h(Route,{path:'users/:userId/posts/:postId',element:h(PostDetail)}),h(Route,{path:'success',element:h(Success)}),h(Route,{path:'*',element:h(NotFound)}))));}
+  function App(){return h(HashRouter,null,h(Routes,null,h(Route,{element:h(Shell)},h(Route,{index:true,element:h(Home)}),h(Route,{path:'about',element:h(About)}),h(Route,{path:'projects',element:h(Projects)}),h(Route,{path:'projects/:id',element:h(ProjectDetail)}),h(Route,{path:'contact',element:h(Contact)}),h(Route,{path:'courses',element:h(CourseCatalog)}),h(Route,{path:'courses/:courseId',element:h(CourseDetail)}),h(Route,{path:'router-studio',element:h(RouterStudio)}),h(Route,{path:'task3',element:h(RouterStudio)}),h(Route,{path:'task3/exercise-1',element:h(NavigationExperiment)},h(Route,{index:true,element:h(NavigationHome)}),h(Route,{path:'about',element:h(NavigationAbout)})),h(Route,{path:'task3/exercise-2',element:h(Task3ReviewLocator)},h(Route,{path:'products/:productId/reviews/:reviewId',element:h(Task3ReviewDetail)})),h(Route,{path:'task3/exercise-3',element:h(Task3HistoryForm)},h(Route,{path:'success',element:h(Task3HistorySuccess)})),h(Route,{path:'task3/exercise-4',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'practice',element:h(Practice)}),h(Route,{path:'practice/navigation',element:h(NavigationExperiment)}),h(Route,{path:'practice/parameters',element:h(ParameterExperiment)}),h(Route,{path:'practice/history',element:h(HistoryForm)}),h(Route,{path:'practice/layout',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'products/:productId/reviews/:reviewId',element:h(ReviewDetail)}),h(Route,{path:'users/:userId/posts/:postId',element:h(PostDetail)}),h(Route,{path:'success',element:h(Success)}),h(Route,{path:'*',element:h(NotFound)}))));}
   ReactDOM.createRoot(root).render(h(App));
 })();
