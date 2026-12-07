@@ -67,3 +67,32 @@
 .study-check>p:not(.eyebrow){color:var(--muted);line-height:1.6}
 .study-options{display:flex;gap:.5rem;flex-wrap:wrap}
 @media(max-width:620px){.course-grid,.router-studio-grid{grid-template-columns:1fr}.course-toolbar{align-items:stretch}.course-toolbar input{min-width:100%}}
+
+/* Task 3 — interactive study guide demos */
+.task3-browser,.task3-shop{overflow:hidden;border:1px solid var(--line);border-radius:.7rem;background:#101b1d;min-width:0}
+.task3-browser-bar{display:flex;align-items:center;gap:.35rem;padding:.65rem .8rem;background:#30394f;border-bottom:1px solid var(--line)}
+.task3-browser-bar>span{font-size:.65rem;color:var(--accent)}
+.task3-browser-bar code{margin-left:.5rem;color:var(--muted);font-size:.72rem;overflow-wrap:anywhere}
+.task3-browser-body,.task3-demo-content{display:grid;gap:.8rem;padding:1rem}
+.task3-counter{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.task3-counter span{color:var(--muted);font-size:.8rem}
+.task3-counter strong{font:700 1.7rem var(--heading);color:var(--accent)}
+.task3-field{display:grid;gap:.4rem;color:var(--muted);font-size:.82rem}
+.task3-field input{width:100%;background:#202a3b;color:var(--ink);border:1px solid #505b72;border-radius:.45rem;padding:.7rem .8rem}
+.task3-demo-nav{display:flex;flex-wrap:wrap;gap:.5rem;padding:.65rem;background:#202a3b;border:1px solid var(--line);border-radius:.5rem}
+.task3-demo-nav a{padding:.42rem .6rem;border-radius:.35rem;color:var(--accent2);font-size:.78rem;text-decoration:none}
+.task3-demo-nav a:hover{background:#30394f}
+.task3-demo-content{min-height:105px;border:1px dashed var(--line);border-radius:.5rem}
+.task3-demo-content h3{margin:0;font:700 1.1rem var(--heading)}
+.task3-demo-content p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.55}
+.task3-history-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(210px,.8fr);gap:.8rem;align-items:start}
+.task3-stack{padding:1rem;border:1px solid var(--line);border-radius:.7rem;background:#101b1d;min-width:0}
+.task3-stack .history-stack{margin:.8rem 0}
+.task3-shop .task3-demo-content{border:0;min-height:180px}
+.task3-stack .lab-observation{margin-top:.8rem}
+.task3-detail{padding:1.3rem}
+.task3-detail h2{margin:1rem 0 .4rem}
+.task3-detail p{color:var(--muted);line-height:1.6}
+.sample-post-preview{padding:.7rem;border:1px solid var(--line);border-radius:.45rem;background:#202a3b}
+.sample-post-preview p{margin:.25rem 0 0;color:var(--muted);font-size:.82rem}
+@media(max-width:650px){.task3-history-layout{grid-template-columns:1fr}.task3-browser-body{padding:.75rem}}
