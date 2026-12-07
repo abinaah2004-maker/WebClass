@@ -5,6 +5,7 @@
   const Router = window.ReactRouterDOM;
   if (!React || !Router) { window.Week13Tasks = {}; return; }
   const h = React.createElement;
+  const displayUrl = (location) => 'abinaah2004-maker.github.io/WebClass/week13-friday/#' + displayUrl(location);
   const { useState } = React;
   const { Routes, Route, Link, NavLink, Outlet, useParams, useNavigate, useSearchParams, useLocation } = Router;
   const projects = (window.Week13Data && window.Week13Data.projects) || [];
@@ -18,7 +19,7 @@
         h("nav", { className: "t12-nav", "aria-label": "Task 1 portfolio navigation" },
           [[".", "Home", true], ["about", "About"], ["projects", "Projects"], ["contact", "Contact"]].map(([to, label, end]) =>
             h(NavLink, { key: label, to, end: !!end }, label)))),
-      h("div", { className: "t12-address" }, h("span", null, "LIVE ROUTE"), h("code", null, location.pathname + location.search)),
+      h("div", { className: "t12-address" }, h("span", null, "LIVE ROUTE"), h("code", null, displayUrl(location))),
       h("main", { className: "t12-app-body" }, h(Outlet)),
       h("footer", { className: "t12-app-foot" }, "ABINASH LAMICHHANE · TASK 1 ROUTER DEMO"));
   }
@@ -139,7 +140,7 @@
         h(Link, { className: "t12-brand", to: "." }, "C", h("span", null, "·")),
         h("nav", { className: "t12-nav", "aria-label": "Course catalogue navigation" },
           [[".", "Home", true], ["courses", "Courses"], ["about", "About"]].map(([to, label, end]) => h(NavLink, { key: label, to, end: !!end }, label)))),
-      h("div", { className: "t12-address" }, h("span", null, "CATALOGUE ROUTE"), h("code", null, location.pathname + location.search)),
+      h("div", { className: "t12-address" }, h("span", null, "CATALOGUE ROUTE"), h("code", null, displayUrl(location))),
       h("main", { className: "t12-app-body" }, h(Outlet)),
       h("footer", { className: "t12-app-foot" }, "COURSE CATALOGUE · ROUTE DEMONSTRATION"));
   }
