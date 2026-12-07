@@ -5,7 +5,7 @@
   const Router = window.ReactRouterDOM;
   if (!React || !Router) { window.Week13Tasks = {}; return; }
   const h = React.createElement;
-  const displayUrl = (location) => 'abinaah2004-maker.github.io/WebClass/week13-friday/#' + displayUrl(location);
+  const displayUrl = (location) => 'abinaah2004-maker.github.io/WebClass/week13-friday/#' + location.pathname + location.search;
   const { useState } = React;
   const { Routes, Route, Link, NavLink, Outlet, useParams, useNavigate, useSearchParams, useLocation } = Router;
   const projects = (window.Week13Data && window.Week13Data.projects) || [];
