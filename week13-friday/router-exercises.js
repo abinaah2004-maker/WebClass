@@ -50,6 +50,13 @@
     const navigate=useNavigate(), location=useLocation();
     const [destination,setDestination]=useState("/courses");
     const [replace,setReplace]=useState(false);
+    const [answers,setAnswers]=useState({});
+    const studyQuestions=[
+      {q:"Which hook reads a dynamic route segment such as /courses/:courseId?",options:["useLocation()","useParams()","useNavigate()"],answer:"useParams()",why:"useParams() returns the values matched from dynamic URL segments."},
+      {q:"Which component renders the matched child route inside a parent layout?",options:["<Outlet />","<Link />","<Routes />"],answer:"<Outlet />",why:"Outlet is the placeholder where a matched nested child route is rendered."},
+      {q:"Which hook navigates after an event or form submission?",options:["useSearchParams()","useNavigate()","useParams()"],answer:"useNavigate()",why:"useNavigate() returns a function for programmatic navigation."},
+      {q:"Which hook reads and updates query-string values such as ?topic=router?",options:["useSearchParams()","useLocation()","useOutletContext()"],answer:"useSearchParams()",why:"useSearchParams() reads and updates URL query parameters."}
+    ];
     const examples=["/","/about","/courses","/courses/react-foundations","/unknown"];
     const match=route==="/"?"Home":route==="/about"?"About":route==="/courses"?"Course list":route.startsWith("/courses/")?"Course details": "Not found";
     const q=params.get("topic")||"routing";
@@ -83,10 +90,13 @@
         h("section",{className:"panel router-task"},h("div",{className:"lab-intro"},h("span",{className:"lab-number"},"07"),h("div",null,h("h2",null,"Fallback and not-found routes"),h("p",null,"Test a path that does not exist and return safely to a valid page."))),
           h("div",{className:"actions"},h(Link,{className:"button",to:"/this-route-does-not-exist"},"Open invalid route"),h(Link,{className:"button primary",to:"/"},"Return home")),
           h("p",{className:"lab-observation"},"A wildcard route (*) catches unmatched paths and displays the 404 page."))),
-      h("section",{className:"panel study-check"},h("p",{className:"eyebrow"},"QUICK CHECK"),h("h2",null,"Check your understanding"),
-        h("p",null,"Which hook reads values from a dynamic route segment such as /courses/:courseId?"),
-        h("div",{className:"study-options"},["useLocation()","useParams()","useNavigate()"].map(x=>h("button",{key:x,type:"button",className:"button",onClick:()=>setActive(x)},x))),
-        h("p",{className:"lab-observation","role":"status"},active==="useParams()"?"Correct — useParams() returns the matched route parameters.":active==="useLocation()"||active==="useNavigate()"?"Not quite. Try another answer.":"Choose an answer to check yourself.")));
+      h("section",{className:"panel study-check"},h("p",{className:"eyebrow"},"EXERCISE 03 · ROUTER STUDY GUIDE"),h("h2",null,"Check your understanding"),
+        h("p",null,"Answer all four questions about the React Router tools used in this project."),
+        studyQuestions.map((item,index)=>h("div",{className:"study-question",key:index},
+          h("h3",null,(index+1)+". "+item.q),
+          h("div",{className:"study-options"},item.options.map(option=>h("button",{key:option,type:"button",className:"button","aria-pressed":answers[index]===option,onClick:()=>setAnswers(current=>({...current,[index]:option}))},option))),
+          answers[index]&&h("p",{className:"lab-observation","role":"status"},answers[index]===item.answer?"Correct. "+item.why:"Not quite. Review the route concept and try again."))),
+        h("p",{className:"result-count"},Object.keys(answers).filter(key=>answers[key]===studyQuestions[Number(key)].answer).length+" / 4 correct")));
   }
 
   window.Week13Extras={CourseCatalog,CourseDetail,RouterStudio};
