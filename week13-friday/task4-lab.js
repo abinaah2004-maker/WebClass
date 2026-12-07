@@ -140,14 +140,10 @@
 
   function Task4RouterLab() {
     const navigate=useNavigate(),location=useLocation();
-    const routeLab = labs.find(item => location.pathname === item.start || location.pathname.startsWith(item.start + '/')) || labs[0];
-    const [active,setActive]=useState(routeLab.id),[user,setUser]=useState(null);
-    const lab=labs.find(x=>x.id===active)||labs[0];
-    useEffect(()=>{
-      const match=labs.find(item => location.pathname === item.start || location.pathname.startsWith(item.start + '/'));
-      if(match){if(match.id!==active)setActive(match.id);}
-      else if(location.pathname==='/task4'){setActive('01');navigate('/task4/setup',{replace:true});}
-    },[location.pathname]);
+    const routeLab=labs.find(item=>location.pathname===item.start||location.pathname.startsWith(item.start+"/"))||labs[0];
+    const [user,setUser]=useState(null);
+    const active=routeLab.id;
+    const lab=routeLab;
     const demos={
       '01':h(DemoSetup),
       '02':h(DemoLinks),
@@ -157,17 +153,22 @@
       '06':h(DemoSearch),
       '07':h(DemoProtected,{user,setUser})
     };
-    function openLab(item){setActive(item.id);navigate(item.start,{replace:false});}
+    function openLab(item){navigate(item.start);}
+    const currentIndex=labs.findIndex(item=>item.id===active);
+    const previous=labs[currentIndex-1],next=labs[currentIndex+1];
     return h('section',{className:'t4-lab'},
-      h('header',{className:'t4-heading'},h('p',{className:'eyebrow'},'WEEK 13.2 · TASK 4 · INTERACTIVE LAB'),h('h1',null,'React Router, in action.'),h('p',{className:'intro'},'Seven small experiments. Change the URL, use the controls and see how React Router responds.')),
+      h('header',{className:'t4-heading'},h('p',{className:'eyebrow'},'WEEK 13.2 · TASK 4 · INTERACTIVE LAB'),h('h1',null,'React Router, in action.'),h('p',{className:'intro'},'Seven hands-on experiments. Each activity stays inside this practice studio while its URL demonstrates the route being tested.')),
       h('div',{className:'t4-lab-layout'},
-        h('aside',{className:'t4-index','aria-label':'Task 4 exercises'},h('p',{className:'t4-mini-label'},'EXERCISE INDEX'),labs.map(item=>h('button',{key:item.id,type:'button',className:active===item.id?'t4-index-active':'',onClick:()=>openLab(item)},h('span',null,item.id),h('span',null,item.title),h('small',null,item.short)))),
+        h('aside',{className:'t4-index','aria-label':'Task 4 exercises'},h('p',{className:'t4-mini-label'},'EXERCISE INDEX'),labs.map(item=>h('button',{key:item.id,type:'button',className:active===item.id?'t4-index-active':'','aria-current':active===item.id?'step':undefined,onClick:()=>openLab(item)},h('span',null,item.id),h('span',null,item.title),h('small',null,item.short)))),
         h('div',{className:'t4-main-panel'},
           h('div',{className:'t4-lab-title'},h('div',null,h('p',{className:'t4-mini-label'},'EXERCISE '+lab.id),h('h2',null,lab.title),h('p',null,lab.desc)),h('span',{className:'t4-count'},lab.id+' / 07')),
           h('div',{className:'t4-workspace'},
             h('section',{className:'t4-live'},h('div',{className:'t4-panel-head'},h('span',null,'LIVE DEMO'),h('code',null,displayUrl(location))),demos[active]),
-            h('section',{className:'t4-source'},h('div',{className:'t4-panel-head'},h('span',null,'KEY PATTERN')),h('pre',null,h('code',null,lab.code)))))),
-      h('div',{className:'t4-bottom-nav'},h('span',null,'Task 4 · Seven interactive exercises'),h(Link,{to:'/task3'},'← Back to Task 3')));
+            h('section',{className:'t4-source'},h('div',{className:'t4-panel-head'},h('span',null,'KEY PATTERN')),h('pre',null,h('code',null,lab.code)))),
+          h('nav',{className:'t4-step-nav','aria-label':'Move between Task 4 exercises'},
+            previous?h('button',{type:'button',className:'t4-step-button',onClick:()=>openLab(previous)},'← '+previous.title):h('span',null,'START OF LAB'),
+            next?h('button',{type:'button',className:'t4-step-button t4-step-next',onClick:()=>openLab(next)},next.title+' →'):h('span',null,'END OF LAB')))),
+      h('div',{className:'t4-bottom-nav'},h('span',null,'Task 4 · '+String(currentIndex+1)+' of 7 activities'),h(Link,{to:'/task3'},'← Back to Task 3')));
   }
 
   window.Week13Task4={Task4RouterLab};
