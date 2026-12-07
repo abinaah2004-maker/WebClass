@@ -32,7 +32,7 @@
   }
   function RouterStudio() {
     return h(React.Fragment,null,
-      h("section",{className:"page-heading"},h("p",{className:"eyebrow"},"TASK 3 · EXERCISES 01–04"),h("h1",null,"React Router workshop"),h("p",{className:"intro"},"These are hands-on labs, not reading cards. Open an exercise to interact with a real route, form, URL parameter or nested layout.")),
+      h("section",{className:"page-heading"},h("p",{className:"eyebrow"},"TASK 3 · EXERCISES 01–04"),h("h1",null,"Task 3: Study Guide Exercises (1–4)"),h("p",{className:"intro"},"These are hands-on labs, not reading cards. Open an exercise to interact with a real route, form, URL parameter or nested layout.")),
       h("div",{className:"router-studio-grid"},
         h("section",{className:"panel router-task"},h("p",{className:"eyebrow"},"EXERCISE 01"),h("h2",null,"Link vs anchor"),h("p",null,"Change pages two ways and compare whether component state survives."),h("div",{className:"route-result"},h("span",null,"What you will test"),h("strong",null,"State preservation")),h(Router.Link,{className:"button primary",to:"/task3/exercise-1"},"Start exercise 01 →")),
         h("section",{className:"panel router-task"},h("p",{className:"eyebrow"},"EXERCISE 02"),h("h2",null,"Nested params with useParams"),h("p",null,"Select a user and post, then open /users/:userId/posts/:postId."),h("div",{className:"route-result"},h("span",null,"What you will test"),h("strong",null,"Dynamic route values")),h(Router.Link,{className:"button primary",to:"/task3/exercise-2"},"Start exercise 02 →")),
