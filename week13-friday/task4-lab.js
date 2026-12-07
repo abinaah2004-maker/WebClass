@@ -21,13 +21,13 @@
 
   function DemoSetup() {
     const {pathname}=useLocation();
-    const current = pathname === '/task4/setup' ? 'Home' : pathname === '/task4/setup/about' ? 'About' : null;
     return h('div',{className:'t4-browser'},
       h('div',{className:'t4-browserbar'},h('span',null,'●'),h('span',null,'●'),h('span',null,'●'),h('code',null,pathname)),
       h('nav',{className:'t4-nav'},h(Link,{to:'/task4/setup'},'Home'),h(Link,{to:'/task4/setup/about'},'About'),h(Link,{to:'/task4/setup/missing'},'Broken link')),
-      h('div',{className:'t4-demo-screen'},current
-        ? h(React.Fragment,null,h('h3',null,current),h('p',null,'This page matched a Route. Try the broken link to test the catch-all route.'))
-        : h(React.Fragment,null,h('span',{className:'t4-error-code'},'404'),h('h3',null,'No route matches this path'),h('p',null,'The wildcard route catches unknown URLs and displays this page.'))));
+      h('div',{className:'t4-demo-screen'},h(Routes,null,
+        h(Route,{path:'setup',element:h(React.Fragment,null,h('h3',null,'Home'),h('p',null,'This page matched the home route. Try the broken link to test the catch-all route.'))}),
+        h(Route,{path:'setup/about',element:h(React.Fragment,null,h('h3',null,'About'),h('p',null,'This page matched /about.'))}),
+        h(Route,{path:'*',element:h(React.Fragment,null,h('span',{className:'t4-error-code'},'404'),h('h3',null,'No route matches this path'),h('p',null,'The wildcard path="*" route catches unknown URLs.'))}))));
   }
 
   function DemoLinks() {
