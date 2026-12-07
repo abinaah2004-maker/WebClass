@@ -14,6 +14,7 @@
 
   const {projects,technologies,products}=window.Week13Data;
   const {PageHeading,ProjectCard,CodeSample,LabIntro,Exercise}=window.Week13Components;
+  const {CourseCatalog,CourseDetail,RouterStudio}=window.Week13Extras;
   const reviewPath=(productId,reviewId)=>'/products/'+productId+'/reviews/'+reviewId;
   function Shell(){
     const location=useLocation();
@@ -22,7 +23,7 @@
       h('a',{className:'skip',href:'#page-content'},'Skip to content'),
       h('header',{className:'topbar'},h('div',{className:'shell topbar-inner'},
         h(Link,{className:'wordmark',to:'/'},'ABINASH',h('span',null,'.')),
-        h('nav',{'aria-label':'Main navigation'},[['/','Home'],['/about','About'],['/projects','Projects'],['/contact','Contact'],['/practice','Practice']].map(([to,label])=>h(NavLink,{key:to,to,end:to==='/'},label))))),
+        h('nav',{'aria-label':'Main navigation'},[['/','Home'],['/about','About'],['/projects','Projects'],['/courses','Courses'],['/router-studio','Router Studio'],['/contact','Contact'],['/practice','Practice']].map(([to,label])=>h(NavLink,{key:to,to,end:to==='/'},label))))),
       h('main',{className:'shell main',id:'page-content',tabIndex:-1},h(Outlet)),
       h('footer',{className:'shell footer'},h('span',null,'ABINASH LAMICHHANE · COMPUTER ENGINEERING'),h(Link,{to:'/practice'},'Week 13 · React Router lab ↗')));
   }
@@ -152,6 +153,6 @@
   function WorkspaceActivities(){const {checklist,toggleTask}=useOutletContext();return h(React.Fragment,null,h('h3',null,'Activities'),h('p',null,'Mark a task, then switch to Overview. Your progress is shared.'),h('div',{className:'workspace-checklist'},['Review route definitions','Test the navigation','Check dynamic URLs'].map(task=>h('label',{key:task},h('input',{type:'checkbox',checked:checklist.includes(task),onChange:()=>toggleTask(task)}),task))));}
   function WorkspaceSettings(){const {focus}=useOutletContext();return h(React.Fragment,null,h('h3',null,'Settings'),h('p',null,'Current workspace appearance: ',h('strong',null,focus?'Focus mode':'Default mode'),'.'),h('p',null,'Change the appearance in the parent header, then return here. The shared state is still available.'));}
   function NotFound({project=false}){return h(React.Fragment,null,h(PageHeading,{eyebrow:'404 · ROUTE NOT FOUND',title:project?'Project not found':'Page not found'},'The address does not match a page in this project. Head back to the project index or home.'),h(Link,{className:'button primary',to:project?'/projects':'/'},project?'Browse projects':'Return home'));}
-  function App(){return h(HashRouter,null,h(Routes,null,h(Route,{element:h(Shell)},h(Route,{index:true,element:h(Home)}),h(Route,{path:'about',element:h(About)}),h(Route,{path:'projects',element:h(Projects)}),h(Route,{path:'projects/:id',element:h(ProjectDetail)}),h(Route,{path:'contact',element:h(Contact)}),h(Route,{path:'practice',element:h(Practice)}),h(Route,{path:'practice/history',element:h(HistoryForm)}),h(Route,{path:'practice/layout',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'products/:productId/reviews/:reviewId',element:h(ReviewDetail)}),h(Route,{path:'success',element:h(Success)}),h(Route,{path:'*',element:h(NotFound)}))));}
+  function App(){return h(HashRouter,null,h(Routes,null,h(Route,{element:h(Shell)},h(Route,{index:true,element:h(Home)}),h(Route,{path:'about',element:h(About)}),h(Route,{path:'projects',element:h(Projects)}),h(Route,{path:'projects/:id',element:h(ProjectDetail)}),h(Route,{path:'contact',element:h(Contact)}),h(Route,{path:'courses',element:h(CourseCatalog)}),h(Route,{path:'courses/:courseId',element:h(CourseDetail)}),h(Route,{path:'router-studio',element:h(RouterStudio)}),h(Route,{path:'practice',element:h(Practice)}),h(Route,{path:'practice/history',element:h(HistoryForm)}),h(Route,{path:'practice/layout',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'products/:productId/reviews/:reviewId',element:h(ReviewDetail)}),h(Route,{path:'success',element:h(Success)}),h(Route,{path:'*',element:h(NotFound)}))));}
   ReactDOM.createRoot(root).render(h(App));
 })();
