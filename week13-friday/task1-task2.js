@@ -59,7 +59,7 @@
           h("span", { className: "t12-project-type" }, p.type),
           h("h3", null, p.name),
           h("p", null, p.summary),
-          h(Link, { to: "projects/" + p.id }, "Open project details →")))) :
+          h(Link, { to: p.id }, "Open project details →")))) :
         h("p", { className: "t12-empty" }, "No matching projects. Clear the search or choose All."));
   }
   function T1ProjectDetail() {
@@ -108,7 +108,7 @@
         h("button", { className: "t12-primary", type: "submit" }, "Validate and submit")));
   }
   function T1NotFound() {
-    return h("section", { className: "t12-page" }, h("p", { className: "t12-kicker" }, "404 · TASK 1"), h("h2", null, "This page doesn’t exist."), h("p", null, "The portfolio router could not match this address."), h(Link, { className: "t12-primary", to: "." }, "Return home"));
+    return h("section", { className: "t12-page" }, h("p", { className: "t12-kicker" }, "404 · TASK 1"), h("h2", null, "This page doesn’t exist."), h("p", null, "The portfolio router could not match this address."), h(Link, { className: "t12-primary", to: "/task1" }, "Return home"));
   }
   function Task1PortfolioLab() {
     return h("section", { className: "t12-task" },
@@ -149,7 +149,7 @@
       h("h2", null, "A clearer path to your next skill."),
       h("p", null, "Browse five short courses covering React, routing, APIs, accessibility and UI state."),
       h("div", { className: "t12-actions" }, h(Link, { className: "t12-primary", to: "courses" }, "Browse all courses"), h(Link, { className: "t12-quiet", to: "about" }, "About this catalogue")),
-      h("div", { className: "t12-stat-row" }, [["05", "Courses"], ["03", "Levels"], ["12", "Learning topics"]].map(([n, label]) => h("div", { key: label }, h("strong", null, n), h("span", null, label)))));
+      h("div", { className: "t12-stat-row" }, [["05", "Courses"], ["03", "Levels"], ["16", "Learning topics"]].map(([n, label]) => h("div", { key: label }, h("strong", null, n), h("span", null, label)))));
   }
   function T2Courses() {
     const [level, setLevel] = useState("All");
@@ -184,7 +184,7 @@
     return h("section", { className: "t12-page" }, h("p", { className: "t12-kicker" }, "ABOUT THE CATALOGUE"), h("h2", null, "Small steps, useful skills."), h("p", null, "This mini application demonstrates a multi-page catalogue with nested routes, active navigation, dynamic course IDs and a not-found page. Use the route shortcuts above to explore each screen."));
   }
   function T2NotFound() {
-    return h("section", { className: "t12-page" }, h("p", { className: "t12-kicker" }, "404 · TASK 2"), h("h2", null, "That catalogue page is missing."), h(Link, { className: "t12-primary", to: "." }, "Return to catalogue home"));
+    return h("section", { className: "t12-page" }, h("p", { className: "t12-kicker" }, "404 · TASK 2"), h("h2", null, "That catalogue page is missing."), h(Link, { className: "t12-primary", to: "/task2" }, "Return to catalogue home"));
   }
   function Task2CatalogLab() {
     return h("section", { className: "t12-task" },
