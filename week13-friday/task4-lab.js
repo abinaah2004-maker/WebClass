@@ -32,7 +32,7 @@
   }
 
   function DemoLinks() {
-    const {pathname}=useLocation();
+    const location=useLocation();
     const pages=['home','blog','shop'];
     return h('div',{className:'t4-demo-screen'},
       h('div',{className:'t4-link-compare'},
