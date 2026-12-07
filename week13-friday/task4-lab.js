@@ -3,6 +3,7 @@
   const React = window.React, Router = window.ReactRouterDOM;
   if (!React || !Router) { window.Week13Task4 = {}; return; }
   const h = React.createElement;
+  const displayUrl = (location) => 'abinaah2004-maker.github.io/WebClass/week13-friday/#' + location.pathname + location.search;
   const {useState} = React;
   const {Link,NavLink,Routes,Route,Outlet,useLocation,useNavigate,useParams,useSearchParams,Navigate} = Router;
 
@@ -20,9 +21,9 @@
   ];
 
   function DemoSetup() {
-    const {pathname}=useLocation();
+    const location=useLocation(),{pathname}=location;
     return h('div',{className:'t4-browser'},
-      h('div',{className:'t4-browserbar'},h('span',null,'●'),h('span',null,'●'),h('span',null,'●'),h('code',null,pathname)),
+      h('div',{className:'t4-browserbar'},h('span',null,'●'),h('span',null,'●'),h('span',null,'●'),h('code',null,displayUrl(location))),
       h('nav',{className:'t4-nav'},h(Link,{to:'/task4/setup'},'Home'),h(Link,{to:'/task4/setup/about'},'About'),h(Link,{to:'/task4/setup/missing'},'Broken link')),
       h('div',{className:'t4-demo-screen'},h(Routes,null,
         h(Route,{path:'setup',element:h(React.Fragment,null,h('h3',null,'Home'),h('p',null,'This page matched the home route. Try the broken link to test the catch-all route.'))}),
@@ -39,7 +40,7 @@
           h('small',null,'Client-side navigation without a full reload.')),
         h('section',null,h('p',{className:'t4-mini-label'},'NAVLINK'),h('nav',{className:'t4-nav'},pages.map(p=>h(NavLink,{key:p,to:'/task4/nav/'+p,className:({isActive})=>isActive?'t4-active':''},p[0].toUpperCase()+p.slice(1)))),
           h('small',null,'Adds active styling and aria-current automatically.'))),
-      h('div',{className:'t4-route-readout'},'Current URL: ',h('strong',null,pathname)));
+      h('div',{className:'t4-route-readout'},'Current URL: ',h('strong',null,displayUrl(location))));
   }
 
   function ProductRoute() {
@@ -57,11 +58,11 @@
   }
 
   function DemoNavigate() {
-    const navigate=useNavigate(),{pathname}=useLocation();
+    const navigate=useNavigate(),location=useLocation(),{pathname}=location;
     const [message,setMessage]=useState('Use the buttons to add or replace history entries.');
     function go(path,replace){navigate(path,{replace:!!replace});setMessage(replace?'The current history entry was replaced.':'A new history entry was pushed.');}
     return h('div',{className:'t4-demo-screen'},
-      h('p',null,'Current path: ',h('code',null,pathname)),
+      h('p',null,'Current path: ',h('code',null,displayUrl(location))),
       h('div',{className:'t4-button-row'},
         h('button',{type:'button',onClick:()=>go('/task4/history/step-2')},'Push step 2'),
         h('button',{type:'button',onClick:()=>go('/task4/history/step-3')},'Push step 3'),
@@ -158,7 +159,7 @@
         h('div',{className:'t4-main-panel'},
           h('div',{className:'t4-lab-title'},h('div',null,h('p',{className:'t4-mini-label'},'EXERCISE '+lab.id),h('h2',null,lab.title),h('p',null,lab.desc)),h('span',{className:'t4-count'},lab.id+' / 07')),
           h('div',{className:'t4-workspace'},
-            h('section',{className:'t4-live'},h('div',{className:'t4-panel-head'},h('span',null,'LIVE DEMO'),h('code',null,location.pathname+location.search)),demos[active]),
+            h('section',{className:'t4-live'},h('div',{className:'t4-panel-head'},h('span',null,'LIVE DEMO'),h('code',null,displayUrl(location))),demos[active]),
             h('section',{className:'t4-source'},h('div',{className:'t4-panel-head'},h('span',null,'KEY PATTERN')),h('pre',null,h('code',null,lab.code)))))),
       h('div',{className:'t4-bottom-nav'},h('span',null,'Task 4 · Seven interactive exercises'),h(Link,{to:'/task3'},'← Back to Task 3')));
   }
