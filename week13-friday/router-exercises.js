@@ -31,34 +31,14 @@
     return h("section",{className:"course-detail"},h("p",{className:"eyebrow"},"COURSE DETAILS"),h("h1",null,c.title),h("p",null,"This page reads courseId from the URL using useParams()."),h("ul",{className:"timeline"},c.topics.map(t=>h("li",{key:t},t))),h(Router.Link,{className:"button primary",to:"/courses"},"All courses"));
   }
   function RouterStudio() {
-    const [path,setPath] = useState("/");
-    const [answer,setAnswer] = useState({});
-    const [destination,setDestination] = useState("/courses");
-    const [replace,setReplace] = useState(false);
-    const navigate = Router.useNavigate();
-    const pair = Router.useSearchParams(), params = pair[0], setParams = pair[1];
-    const questions = [
-      ["Which hook reads dynamic route values?",["useLocation()","useParams()","useNavigate()"],"useParams()"],
-      ["Which component displays a nested child route?",["<Outlet />","<Link />","<Routes />"],"<Outlet />"],
-      ["Which hook navigates after an event?",["useSearchParams()","useNavigate()","useParams()"],"useNavigate()"],
-      ["Which hook reads query-string values?",["useSearchParams()","useLocation()","useParams()"],"useSearchParams()"]
-    ];
-    const matched = path==="/"?"Home":path==="/about"?"About":path==="/courses"?"Course list":path.indexOf("/courses/")===0?"Course detail":"404 page";
-    const topic = params.get("topic") || "router";
     return h(React.Fragment,null,
-      h("section",{className:"page-heading"},h("p",{className:"eyebrow"},"EXERCISES 01-04"),h("h1",null,"Router Studio"),h("p",{className:"intro"},"Seven practical React Router activities and a short study guide.")),
+      h("section",{className:"page-heading"},h("p",{className:"eyebrow"},"WEEK 13.2 · EXERCISES 01–04"),h("h1",null,"React Router workshop"),h("p",{className:"intro"},"These are hands-on labs, not reading cards. Open an exercise to interact with a real route, form, URL parameter or nested layout.")),
       h("div",{className:"router-studio-grid"},
-        h("section",{className:"panel router-task"},h("h2",null,"01 / Route matching"),h("select",{value:path,onChange:e=>setPath(e.target.value)},["/","/about","/courses","/courses/react-foundations","/missing"].map(v=>h("option",{key:v,value:v},v))),h("p",{className:"lab-observation"},"Matched page: "+matched),h("pre",{className:"lab-code"},"Route path: /courses/:courseId")),
-        h("section",{className:"panel router-task"},h("h2",null,"02 / Link and NavLink"),h("p",null,"Try active navigation links."),h("nav",{className:"studio-tabs"},h(Router.NavLink,{to:"/",end:true},"Home"),h(Router.NavLink,{to:"/about"},"About"),h(Router.NavLink,{to:"/courses"},"Courses"))),
-        h("section",{className:"panel router-task"},h("h2",null,"03 / Dynamic parameters"),h("p",null,"Open a detail page and read courseId with useParams()."),courses.map(c=>h(Router.Link,{key:c.id,className:"button",to:"/courses/"+c.id},c.title))),
-        h("section",{className:"panel router-task"},h("h2",null,"04 / Search parameters"),h("input",{value:topic,onChange:e=>{const n=new URLSearchParams(params);n.set("topic",e.target.value);setParams(n,{replace:true});}}),h("p",{className:"lab-observation"},"Query value: "+topic)),
-        h("section",{className:"panel router-task"},h("h2",null,"05 / Programmatic navigation"),h("select",{value:destination,onChange:e=>setDestination(e.target.value)},["/","/about","/courses","/router-studio"].map(v=>h("option",{key:v,value:v},v))),h("label",{className:"toggle-line"},h("input",{type:"checkbox",checked:replace,onChange:e=>setReplace(e.target.checked)})," Replace history entry"),h("button",{className:"button primary",onClick:()=>navigate(destination,{replace})},"Navigate")),
-        h("section",{className:"panel router-task"},h("h2",null,"06 / Nested routes"),h("p",null,"The workspace demonstrates a parent layout with child routes."),h(Router.Link,{className:"button",to:"/practice/layout"},"Open workspace")),
-        h("section",{className:"panel router-task"},h("h2",null,"07 / Fallback route"),h("p",null,"Test the wildcard route."),h(Router.Link,{className:"button",to:"/invalid-route"},"Open 404"))
-      ),
-      h("section",{className:"panel study-check"},h("p",{className:"eyebrow"},"EXERCISE 03 / STUDY GUIDE"),h("h2",null,"Check your understanding"),
-        questions.map((item,i)=>h("div",{className:"study-question",key:i},h("h3",null,(i+1)+". "+item[0]),h("div",{className:"study-options"},item[1].map(option=>h("button",{className:"button",type:"button",key:option,"aria-pressed":answer[i]===option,onClick:()=>setAnswer(old=>Object.assign({},old,{[i]:option}))},option))),answer[i]?h("p",{className:"lab-observation"},answer[i]===item[2]?"Correct.":"Not quite. Try again."):null)),
-        h("p",{className:"result-count"},Object.keys(answer).filter(i=>answer[i]===questions[Number(i)][2]).length+" / 4 correct"))
+        h("section",{className:"panel router-task"},h("p",{className:"eyebrow"},"EXERCISE 01"),h("h2",null,"Link vs anchor"),h("p",null,"Change pages two ways and compare whether component state survives."),h("div",{className:"route-result"},h("span",null,"What you will test"),h("strong",null,"State preservation")),h(Router.Link,{className:"button primary",to:"/practice/navigation"},"Start exercise 01 →")),
+        h("section",{className:"panel router-task"},h("p",{className:"eyebrow"},"EXERCISE 02"),h("h2",null,"useParams"),h("p",null,"Select records and navigate to a real URL with productId and reviewId."),h("div",{className:"route-result"},h("span",null,"What you will test"),h("strong",null,"Dynamic route values")),h(Router.Link,{className:"button primary",to:"/practice/parameters"},"Start exercise 02 →")),
+        h("section",{className:"panel router-task"},h("p",{className:"eyebrow"},"EXERCISE 03"),h("h2",null,"useNavigate"),h("p",null,"Submit the form, then compare push and replace using browser Back."),h("div",{className:"route-result"},h("span",null,"What you will test"),h("strong",null,"History stack")),h(Router.Link,{className:"button primary",to:"/practice/history"},"Start exercise 03 →")),
+        h("section",{className:"panel router-task"},h("p",{className:"eyebrow"},"EXERCISE 04"),h("h2",null,"Nested routes + Outlet"),h("p",null,"Edit shared parent state and switch between actual nested child pages."),h("div",{className:"route-result"},h("span",null,"What you will test"),h("strong",null,"Persistent parent layout")),h(Router.Link,{className:"button primary",to:"/practice/layout"},"Start exercise 04 →"))
+      )
     );
   }
   window.Week13Extras = {CourseCatalog:CourseCatalog,CourseDetail:CourseDetail,RouterStudio:RouterStudio};
