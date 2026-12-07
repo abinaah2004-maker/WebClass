@@ -11,6 +11,7 @@
   const {useState,useEffect} = React;
   const {HashRouter,Routes,Route,Link,NavLink,Outlet,useLocation,useNavigate,useParams,useSearchParams,useOutletContext,useNavigationType} = Router;
   const h = React.createElement;
+  const displayUrl = (path, search='') => 'abinaah2004-maker.github.io/WebClass/week13-friday/#' + path + search;
 
   const {projects,technologies,products}=window.Week13Data;
   const {PageHeading,ProjectCard,CodeSample,LabIntro,Exercise}=window.Week13Components;
@@ -88,7 +89,7 @@
     const base='/task3/exercise-1';
     return h(Exercise,{number:'01',title:'Link vs <a href>',question:'Compare client-side navigation with a full document reload.'},
       h('div',{className:'task3-browser'},
-        h('div',{className:'task3-browser-bar'},h('span',null,'●'),h('span',null,'●'),h('span',null,'●'),h('code',null,location.pathname)),
+        h('div',{className:'task3-browser-bar'},h('span',null,'●'),h('span',null,'●'),h('span',null,'●'),h('code',null,displayUrl(location.pathname,location.search))),
         h('div',{className:'task3-browser-body'},
           h('div',{className:'task3-counter'},h('span',null,'Shared React state'),h('strong',null,String(count)),h('button',{type:'button',onClick:()=>setCount(v=>v+1)},'+1')),
           h('label',{className:'task3-field'},'A note to keep while navigating',h('input',{value:note,onChange:e=>setNote(e.target.value),placeholder:'Type something here…'})),
@@ -106,7 +107,7 @@
     const base='/practice/navigation';
     return h(Exercise,{number:'01',title:'Navigation cockpit',question:'Use React Router navigation to move between nested pages while keeping the parent state mounted.'},
       h('div',{className:'task3-browser'},
-        h('div',{className:'task3-browser-bar'},h('span',null,'●'),h('span',null,'●'),h('span',null,'●'),h('code',null,location.pathname)),
+        h('div',{className:'task3-browser-bar'},h('span',null,'●'),h('span',null,'●'),h('span',null,'●'),h('code',null,displayUrl(location.pathname,location.search))),
         h('div',{className:'task3-browser-body'},
           h('div',{className:'task3-counter'},h('span',null,'Parent component state'),h('strong',null,String(count)),h('button',{type:'button',onClick:()=>setCount(v=>v+1)},'+1')),
           h('label',{className:'task3-field'},'Shared navigation note',h('input',{value:note,onChange:e=>setNote(e.target.value),placeholder:'Write a note before switching tabs…'})),
