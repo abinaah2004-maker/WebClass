@@ -1,41 +1,53 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <title> Abinash's - Semantic HTML </title>
-    </head>
-    <body>
-        <header> 
-            <h1> Abinash's Student Website</h1>
-        </header>
-        <nav> 
-            <a href="# "> Home</a>
-            <a href="#"> About</a>
-            <a href= #"> University</a>
-            <a href="#"> Contact</a>
-        </nav>
-        <main> 
-            <section> 
-                <h2> About me</h2>
-                <p> Its me Abinash Lamichhane and I am a computer engineering student at Gachon University.</p>
-            </section>
-            <section>
-                <h2><b> My Interest</b></h2>
-                <article> 
-                    <h3> programming</h3>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Abinash's Student Website</title>
+</head>
+<body>
+    <header id="home">
+        <h1>Abinash's Student Website</h1>
+    </header>
 
-                <p>I love exploring the web development phase and the step while developing a website using different language.</p>
-                </article>
-                <article>
-                <h3> <I> Sports</I></h3>
-                <p> i love to play different kinds of sports like: football and basketball as they help me to be fit and healthy.</p>
+    <nav aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#university">University</a>
+        <a href="#contact">Contact</a>
+    </nav>
 
+    <main>
+        <section id="about">
+            <h2>About Me</h2>
+            <p>I'm Abinash Lamichhane, a Computer Engineering student at Gachon University.</p>
+        </section>
+
+        <section>
+            <h2>My Interests</h2>
+            <article>
+                <h3>Programming</h3>
+                <p>I enjoy learning how websites are built and trying new things with web development.</p>
             </article>
-            <aside> 
-                <h3> <i> Quick Information</i></h3>
-                <p> I am currently staying in South Korea and studying.</p>
-            </aside>
-        </main>
-        <footer> <p> @2026 Abinash Lmaichhane</p></footer>
-    </body>
+            <article>
+                <h3>Sports</h3>
+                <p>I like playing sports such as football and basketball to stay active.</p>
+            </article>
+        </section>
 
+        <aside id="university">
+            <h2>University Life</h2>
+            <p>I currently live in South Korea while studying at Gachon University.</p>
+        </aside>
+
+        <section id="contact">
+            <h2>Contact</h2>
+            <p>My coursework and projects are collected on this website.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Abinash Lamichhane</p>
+    </footer>
+</body>
 </html>
