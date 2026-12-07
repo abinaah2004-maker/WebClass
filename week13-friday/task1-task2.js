@@ -39,29 +39,28 @@
       h("div", { className: "t12-skill-list" }, ["HTML", "CSS", "JavaScript", "React", "React Router", "Git"].map(x => h("span", { key: x }, x))));
   }
   function T1Projects() {
-    const [params, setParams] = useSearchParams();
+    const [params,setParams] = useSearchParams();
     const query = (params.get("q") || "").trim().toLowerCase();
     const tag = params.get("tag") || "All";
-    const tags = ["All", "React", "JavaScript", "API", "CSS"];
-    const visible = projects.filter(p => (tag === "All" || p.tech.includes(tag)) && (p.name + " " + p.summary).toLowerCase().includes(query));
-    function update(key, value) {
-      const next = new URLSearchParams(params);
-      if (value) next.set(key, value); else next.delete(key);
-      setParams(next, { replace: true });
-    }
-    return h("section", { className: "t12-page" },
-      h("p", { className: "t12-kicker" }, "PROJECT INDEX"),
-      h("h2", null, "Selected work."),
-      h("label", { className: "t12-search" }, "Search projects", h("input", { type: "search", value: params.get("q") || "", placeholder: "Try “game” or “API”", onChange: e => update("q", e.target.value) })),
-      h("div", { className: "t12-chips", role: "group", "aria-label": "Filter projects by technology" }, tags.map(t => h("button", { key: t, type: "button", "aria-pressed": tag === t, onClick: () => update("tag", t === "All" ? "" : t) }, t))),
-      h("p", { className: "t12-count", role: "status" }, visible.length + " projects found · filter is stored in the URL"),
-      visible.length ? h("div", { className: "t12-project-grid" }, visible.map(p =>
-        h("article", { className: "t12-project", key: p.id },
-          h("span", { className: "t12-project-type" }, p.type),
-          h("h3", null, p.name),
-          h("p", null, p.summary),
-          h(Link, { to: p.id }, "Open project details →")))) :
-        h("p", { className: "t12-empty" }, "No matching projects. Clear the search or choose All."));
+    const sort = params.get("sort") || "featured";
+    const tags = ["All","React","JavaScript","API","CSS"];
+    const visible = projects.filter(p => (tag === "All" || p.tech.includes(tag)) && (p.name+" "+p.summary+" "+p.type+" "+p.status).toLowerCase().includes(query))
+      .sort((a,b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "status" ? a.status.localeCompare(b.status) : projects.indexOf(a)-projects.indexOf(b));
+    function update(key,value) { const next = new URLSearchParams(params); if(value && !(key==="tag" && value==="All")) next.set(key,value); else next.delete(key); setParams(next,{replace:true}); }
+    return h("section",{className:"t12-page t12-projects-advanced"},
+      h("p",{className:"t12-kicker"},"PROJECT INDEX · ROUTE-AWARE FILTERS"),
+      h("div",{className:"t12-directory-heading"},h("div",null,h("h2",null,"Selected work."),h("p",null,"Search, filter and sort the project collection. Every choice is reflected in the URL, so this view can be shared or restored.")),h("span",{className:"t12-directory-total"},String(visible.length).padStart(2,"0"),h("small",null,"MATCHES"))),
+      h("label",{className:"t12-search"},"Search projects",h("input",{type:"search",value:params.get("q")||"",placeholder:"Search games, React, APIs…",onChange:e=>update("q",e.target.value)})),
+      h("div",{className:"t12-filter-row"},h("div",{className:"t12-chips",role:"group","aria-label":"Filter projects by technology"},tags.map(t=>h("button",{key:t,type:"button","aria-pressed":tag===t,onClick:()=>update("tag",t)},t))),
+        h("label",{className:"t12-sort"},"SORT BY",h("select",{value:sort,onChange:e=>update("sort",e.target.value)},h("option",{value:"featured"},"Featured"),h("option",{value:"name"},"Name A–Z"),h("option",{value:"status"},"Project status")))),
+      h("p",{className:"t12-count","role":"status"},visible.length+" of "+projects.length+" projects · "+(tag==="All"?"all technologies":tag)),
+      visible.length?h("div",{className:"t12-project-grid"},visible.map((p,i)=>h("article",{className:"t12-project t12-project-enhanced",key:p.id},
+        h("div",{className:"t12-project-topline"},h("span",{className:"t12-project-type"},p.type),h("span",{className:"t12-project-number"},"0"+(i+1))),
+        h("h3",null,p.name),h("p",null,p.summary),
+        h("div",{className:"t12-skill-list"},p.tech.map(t=>h("span",{key:t},t))),
+        h("div",{className:"t12-project-bottom"},h("span",{className:"t12-project-status"},p.status),h(Link,{to:p.id},"Explore project ↗"))))):
+        h("p",{className:"t12-empty"},"No projects match these filters. Clear the search or choose All."),
+      h("button",{type:"button",className:"t12-quiet t12-reset",onClick:()=>setParams({})},"Reset all filters ↺"));
   }
   function T1ProjectDetail() {
     const { id } = useParams();
@@ -153,21 +152,29 @@
       h("div", { className: "t12-stat-row" }, [["05", "Courses"], ["03", "Levels"], ["16", "Learning topics"]].map(([n, label]) => h("div", { key: label }, h("strong", null, n), h("span", null, label)))));
   }
   function T2Courses() {
-    const [level, setLevel] = useState("All");
-    const [query, setQuery] = useState("");
-    const shown = courses.filter(c => (level === "All" || c.level === level) && (c.title + " " + c.topics.join(" ") + " " + c.summary).toLowerCase().includes(query.toLowerCase()));
-    return h("section", { className: "t12-page" },
-      h("p", { className: "t12-kicker" }, "COURSE DIRECTORY"),
-      h("h2", null, "Find your next course."),
-      h("div", { className: "t12-course-filters" },
-        h("label", null, "Search", h("input", { value: query, onChange: e => setQuery(e.target.value), placeholder: "Search title or topic" })),
-        h("label", null, "Level", h("select", { value: level, onChange: e => setLevel(e.target.value) }, ["All", "Beginner", "Intermediate", "Advanced"].map(x => h("option", { key: x }, x))))),
-      h("p", { className: "t12-count", role: "status" }, shown.length + " of 5 courses"),
-      h("div", { className: "t12-course-grid" }, shown.map(c => h("article", { className: "t12-course", key: c.id },
-        h("div", { className: "t12-course-top" }, h("span", null, c.code), h("span", null, c.level)),
-        h("h3", null, c.title), h("p", null, c.summary),
-        h("div", { className: "t12-skill-list" }, c.topics.map(t => h("span", { key: t }, t))),
-        h(Link, { className: "t12-course-link", to: c.id }, "View course details →")))));
+    const [params,setParams] = useSearchParams();
+    const level = params.get("level") || "All";
+    const query = (params.get("q") || "").trim().toLowerCase();
+    const sort = params.get("sort") || "title";
+    const shown = courses.filter(c => (level==="All" || c.level===level) && (c.title+" "+c.topics.join(" ")+" "+c.summary).toLowerCase().includes(query))
+      .sort((a,b)=>sort==="duration"?parseInt(a.duration)-parseInt(b.duration):sort==="level"?["Beginner","Intermediate","Advanced"].indexOf(a.level)-["Beginner","Intermediate","Advanced"].indexOf(b.level):a.title.localeCompare(b.title));
+    function update(key,value){const next=new URLSearchParams(params);if(value && !(key==="level"&&value==="All"))next.set(key,value);else next.delete(key);setParams(next,{replace:true});}
+    return h("section",{className:"t12-page t12-courses-advanced"},
+      h("p",{className:"t12-kicker"},"COURSE DIRECTORY · LIVE QUERY STATE"),
+      h("div",{className:"t12-directory-heading"},h("div",null,h("h2",null,"Find your next course."),h("p",null,"Combine keyword search, difficulty and sorting. The URL stores the current catalogue view.")),h("span",{className:"t12-directory-total"},String(shown.length).padStart(2,"0"),h("small",null,"RESULTS"))),
+      h("div",{className:"t12-course-filters"},
+        h("label",null,"Search title or topic",h("input",{type:"search",value:params.get("q")||"",onChange:e=>update("q",e.target.value),placeholder:"Try “state”, “React” or “JSON”"})),
+        h("label",null,"Difficulty",h("select",{value:level,onChange:e=>update("level",e.target.value)},["All","Beginner","Intermediate","Advanced"].map(x=>h("option",{key:x},x)))),
+        h("label",null,"Sort results",h("select",{value:sort,onChange:e=>update("sort",e.target.value)},h("option",{value:"title"},"Title A–Z"),h("option",{value:"level"},"Difficulty"),h("option",{value:"duration"},"Shortest first")))),
+      h("p",{className:"t12-count","role":"status"},shown.length+" of "+courses.length+" courses · filters saved in URL"),
+      shown.length?h("div",{className:"t12-course-grid"},shown.map((c,i)=>h("article",{className:"t12-course t12-course-enhanced",key:c.id},
+        h("div",{className:"t12-course-top"},h("span",null,c.code),h("span",null,c.level)),
+        h("span",{className:"t12-course-index"},"COURSE 0"+(i+1)),
+        h("h3",null,c.title),h("p",null,c.summary),
+        h("div",{className:"t12-skill-list"},c.topics.map(t=>h("span",{key:t},t))),
+        h("div",{className:"t12-course-meta"},h("span",null,"◷ "+c.duration),h(Link,{className:"t12-course-link",to:c.id},"Open syllabus ↗"))))):
+        h("p",{className:"t12-empty"},"No courses match this combination. Try another search or difficulty."),
+      h("button",{type:"button",className:"t12-quiet t12-reset",onClick:()=>setParams({})},"Reset catalogue ↺"));
   }
   function T2CourseDetail() {
     const { id } = useParams();
