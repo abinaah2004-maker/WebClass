@@ -9,7 +9,7 @@
     return;
   }
   const {useState,useEffect} = React;
-  const {HashRouter,Routes,Route,Link,NavLink,Outlet,useLocation,useNavigate,useParams,useSearchParams,useOutletContext} = Router;
+  const {HashRouter,Routes,Route,Link,NavLink,Outlet,useLocation,useNavigate,useParams,useSearchParams,useOutletContext,useNavigationType} = Router;
   const h = React.createElement;
 
   const {projects,technologies,products}=window.Week13Data;
@@ -23,7 +23,7 @@
       h('a',{className:'skip',href:'#page-content'},'Skip to content'),
       h('header',{className:'topbar'},h('div',{className:'shell topbar-inner'},
         h(Link,{className:'wordmark',to:'/'},'ABINASH',h('span',null,'.')),
-        h('nav',{'aria-label':'Main navigation'},[['/','Home'],['/about','About'],['/projects','Projects'],['/courses','Courses'],['/router-studio','Router Studio'],['/contact','Contact'],['/practice','Practice']].map(([to,label])=>h(NavLink,{key:to,to,end:to==='/'},label))))),
+        h('nav',{'aria-label':'Main navigation'},[['/','Home'],['/about','About'],['/projects','Projects'],['/courses','Courses'],['/task3','Task 3'],['/contact','Contact'],['/practice','Practice']].map(([to,label])=>h(NavLink,{key:to,to,end:to==='/'},label))))),
       h('main',{className:'shell main',id:'page-content',tabIndex:-1},h(Outlet)),
       h('footer',{className:'shell footer'},h('span',null,'ABINASH LAMICHHANE · COMPUTER ENGINEERING'),h(Link,{to:'/practice'},'Week 13 · React Router lab ↗')));
   }
@@ -81,67 +81,90 @@
         h('p',{className:'form-status','role':'status'},sent?'Your practice message was submitted in this browser.':'')));
   }
   function NavigationExperiment(){
-    const [count,setCount]=useState(0);const [draft,setDraft]=useState('');const {search}=useLocation();const via=new URLSearchParams(search).get('via');const stamp=Math.round(performance.timeOrigin).toString();
-    return h(Exercise,{number:'01',title:'Navigation cockpit',question:'Link or anchor? Compare what happens to the same component.'},
-      h('ol',{className:'lab-steps'},h('li',null,'Press +1 twice and write a short note.'),h('li',null,'Choose “Use Link”. Check whether the counter and note survive.'),h('li',null,'Return here, repeat the test with “Use anchor”, and compare the result.')),
-      h('div',{className:'lab-console'},h('dl',{className:'lab-metrics'},h('div',null,h('dt',null,'State counter'),h('dd',null,count)),h('div',null,h('dt',null,'Document start (ms)'),h('dd',{className:'metric-small'},stamp))),
-        h('label',{htmlFor:'route-note'},'Practice note'),h('input',{id:'route-note',value:draft,onChange:e=>setDraft(e.target.value),placeholder:'Something to remember…',maxLength:100}),
-        h('button',{type:'button',onClick:()=>setCount(x=>x+1)},'Count: '+count+' · +1')),
-      h('div',{className:'actions'},h(Link,{className:'button primary',to:'/practice/navigation?via=link'},'Use Link'),h('a',{className:'button',href:'./index.html#/practice/navigation?via=anchor'},'Use anchor ↗')),
-      h('p',{className:'lab-observation','role':'status'},via==='link'?'Link changed the route inside the app. The counter and note stay available.':via==='anchor'?'The anchor loaded a fresh document, so this component initialized its state again.':'Try Link first, then compare the result with Anchor.'),
-      h(CodeSample,null,'<Link to="?via=link">…</Link>\n<a href="?via=anchor">…</a>'));
+    const [count,setCount]=useState(0),[note,setNote]=useState('');
+    const location=useLocation();
+    return h(Exercise,{number:'01',title:'Link vs <a href>',question:'Compare client-side navigation with a full document reload.'},
+      h('div',{className:'task3-browser'},
+        h('div',{className:'task3-browser-bar'},h('span',null,'●'),h('span',null,'●'),h('span',null,'●'),h('code',null,location.pathname)),
+        h('div',{className:'task3-browser-body'},
+          h('div',{className:'task3-counter'},h('span',null,'Shared React state'),h('strong',null,String(count)),h('button',{type:'button',onClick:()=>setCount(v=>v+1)},'+1')),
+          h('label',{className:'task3-field'},'A note to keep while navigating',h('input',{value:note,onChange:e=>setNote(e.target.value),placeholder:'Type something here…'})),
+          h('nav',{className:'task3-demo-nav','aria-label':'Demo pages'},
+            h(Link,{to:'/task3/exercise-1'},'Home · Link'),
+            h(Link,{to:'/task3/exercise-1/about'},'About · Link'),
+            h('a',{href:'./index.html#/task3/exercise-1/about'},'About · anchor reload ↗')),
+          h('div',{className:'task3-demo-content'},h(Outlet)))),
+      h('p',{className:'lab-observation'},'Increase the counter and type a note. Link keeps both values; the anchor reloads the app and resets them.'),
+      h(CodeSample,null,'<Link to="/about">About</Link>\\n<a href="/about">About</a>'));
   }
+  function NavigationHome(){return h('div',null,h('h3',null,'Home page'),h('p',null,'This page is rendered inside the shared navigation shell.'));}
+  function NavigationAbout(){return h('div',null,h('h3',null,'About page'),h('p',null,'Use Home · Link to return and check that the counter is still there.'));}
   const postAuthors={1:'Amir',2:'Dilnoza'};
-  const samplePosts={
-    10:{title:'My first React app',body:'A short introduction to building reusable interfaces with React.'},
-    11:{title:'Why I like Router',body:'Routes connect a URL to the screen that should be displayed.'},
-    20:{title:'CSS Grid tips',body:'Grid organizes content into clear rows and columns.'}
-  };
+  const samplePosts={10:{title:'My first React app',body:'A short introduction to reusable React interfaces.'},11:{title:'Why I like Router',body:'Routes connect a URL to the screen that should appear.'},20:{title:'CSS Grid tips',body:'Grid organizes content into clear rows and columns.'}};
   function ParameterExperiment(){
-    const [userId,setUserId]=useState('1');
-    const [postId,setPostId]=useState('10');
+    const [userId,setUserId]=useState('1'),[postId,setPostId]=useState('10');
     const post=samplePosts[postId];
-    return h(Exercise,{number:'02',title:'Nested URL parameters',question:'Use one route with two dynamic segments: /users/:userId/posts/:postId.'},
+    return h(Exercise,{number:'02',title:'Nested params with useParams',question:'Read both userId and postId from /users/:userId/posts/:postId.'},
       h('div',{className:'lab-console'},
         h('label',{htmlFor:'route-user'},'Choose a user'),
-        h('select',{id:'route-user',value:userId,onChange:e=>setUserId(e.target.value)},
-          h('option',{value:'1'},'Amir · user 1'),h('option',{value:'2'},'Dilnoza · user 2')),
+        h('select',{id:'route-user',value:userId,onChange:e=>setUserId(e.target.value)},h('option',{value:'1'},'Amir · user 1'),h('option',{value:'2'},'Dilnoza · user 2')),
         h('label',{htmlFor:'route-post'},'Choose a post'),
-        h('select',{id:'route-post',value:postId,onChange:e=>setPostId(e.target.value)},
-          h('option',{value:'10'},'Post 10 · My first React app'),
-          h('option',{value:'11'},'Post 11 · Why I like Router'),
-          h('option',{value:'20'},'Post 20 · CSS Grid tips')),
+        h('select',{id:'route-post',value:postId,onChange:e=>setPostId(e.target.value)},h('option',{value:'10'},'Post 10 · My first React app'),h('option',{value:'11'},'Post 11 · Why I like Router'),h('option',{value:'20'},'Post 20 · CSS Grid tips')),
         h('div',{className:'route-segments'},h('span',null,'/users/'),h('strong',null,userId),h('span',null,'/posts/'),h('strong',null,postId)),
         h('div',{className:'sample-post-preview'},h('strong',null,post.title),h('p',null,'by '+postAuthors[userId]))),
-      h('div',{className:'actions'},h(Link,{className:'button primary',to:'/users/'+userId+'/posts/'+postId},'Open selected post ↗'),
-        h(Link,{className:'button',to:'/users/1/posts/11'},'Try another URL')),
-      h('p',{className:'lab-observation'},'Change either URL segment. The same Post page reads both values with useParams() and displays the matching author and post.'),
+      h('div',{className:'actions'},h(Link,{className:'button primary',to:'/users/'+userId+'/posts/'+postId},'Open selected post ↗'),h(Link,{className:'button',to:'/users/1/posts/11'},'Try another URL')),
+      h('p',{className:'lab-observation'},'Change either URL segment and open the post to see both useParams() values.'),
       h(CodeSample,null,'<Route path="/users/:userId/posts/:postId" element={<PostPage />} />\\n\\nconst { userId, postId } = useParams();'));
   }
   function PostDetail(){
-    const {userId,postId}=useParams();
-    const post=samplePosts[postId];
+    const {userId,postId}=useParams(),post=samplePosts[postId];
     return h(React.Fragment,null,
-      h(PageHeading,{eyebrow:'EXERCISE 02 · USEPARAMS',title:post?'Post details':'Post not found'},'The route contains two dynamic parameters.'),
-      h('section',{className:'panel'},
-        h('p',{className:'eyebrow'},'DECODED URL'),
+      h(PageHeading,{eyebrow:'EXERCISE 02 · USEPARAMS',title:post?'Post details':'Post not found'},'Both values are read directly from the URL.'),
+      h('section',{className:'panel task3-detail'},
         h('div',{className:'route-segments'},h('span',null,'/users/'),h('strong',null,userId),h('span',null,'/posts/'),h('strong',null,postId)),
         h('dl',{className:'lab-metrics'},h('div',null,h('dt',null,'userId'),h('dd',null,userId)),h('div',null,h('dt',null,'postId'),h('dd',null,postId))),
-        post
-          ? h(React.Fragment,null,h('h2',null,post.title),h('p',null,post.body),h('p',null,'Author: '+(postAuthors[userId]||'Unknown user')))
-          : h('p',null,'No post exists for this ID.'),
-        h('div',{className:'actions'},h(Link,{className:'button',to:'/practice/parameters'},'← Back to parameter lab'),h(Link,{className:'button',to:'/users/2/posts/20'},'Open another post'))));
+        post?h(React.Fragment,null,h('h2',null,post.title),h('p',null,post.body),h('p',null,'Author: '+(postAuthors[userId]||'Unknown user'))):h('p',null,'No post exists for this ID.'),
+        h('div',{className:'actions'},h(Link,{className:'button',to:'/task3/exercise-2'},'← Back to Exercise 2'),h(Link,{className:'button',to:'/users/2/posts/20'},'Open another post'))));
   }
-  function HistoryExperiment(){return h(Exercise,{number:'03',title:'History test bench',question:'Submit a small request, then compare push with replace.'},
-    h('div',{className:'lab-console'},h('div',{className:'history-track'},h('span',null,'Practice'),h('b',null,'→'),h('span',null,'Form'),h('b',null,'→'),h('span',{className:'history-current'},'Success')),
-      h('p',null,'Push adds a new Success entry. Replace takes the Form entry’s place in the browser history.')),
-    h('div',{className:'actions'},h(Link,{className:'button primary',to:'/practice/history?mode=replace'},'Try Replace'),h(Link,{className:'button',to:'/practice/history?mode=push'},'Try Push')),
-    h('p',{className:'lab-observation'},'Submit the form, then use the Back control on the success page to compare the two modes.'),
-    h(CodeSample,null,"navigate('/success', { replace: true })"));}
+  function HistoryExperiment(){
+    const location=useLocation(),action=useNavigationType();
+    const [replace,setReplace]=useState(true),[stack,setStack]=useState({entries:[],index:0});
+    useEffect(()=>{
+      const entry={key:location.key,path:location.pathname.replace('/task3/exercise-3','')||'/'};
+      setStack(prev=>{
+        if(!prev.entries.length)return {entries:[entry],index:0};
+        const found=prev.entries.findIndex(item=>item.key===entry.key);
+        if(action==='POP')return found<0?prev:{...prev,index:found};
+        if(action==='REPLACE'){const entries=[...prev.entries];entries[prev.index]=entry;return {entries,index:prev.index};}
+        const entries=[...prev.entries.slice(0,prev.index+1),entry];return {entries,index:entries.length-1};
+      });
+    },[location.key,location.pathname,action]);
+    return h(Exercise,{number:'03',title:"navigate('/success', { replace: true })",question:'Compare replacing the current history entry with pushing a new one.'},
+      h('div',{className:'task3-history-layout'},
+        h('div',{className:'task3-shop'},
+          h('nav',{className:'task3-demo-nav','aria-label':'Checkout demo'},h(Link,{to:'/task3/exercise-3'},'Home'),h(Link,{to:'/task3/exercise-3/cart'},'Cart'),h(Link,{to:'/task3/exercise-3/checkout'},'Checkout')),
+          h('div',{className:'task3-demo-content'},h(Outlet,{context:{replace}}))),
+        h('aside',{className:'task3-stack'},
+          h('p',{className:'eyebrow'},'BROWSER HISTORY'),
+          h('label',{className:'toggle-line'},h('input',{type:'checkbox',checked:replace,onChange:e=>setReplace(e.target.checked)}),'Use { replace: true }'),
+          h('ol',{className:'history-stack'},stack.entries.map((entry,i)=>h('li',{key:entry.key,className:i===stack.index?'current':''},entry.path+(i===stack.index?' · current':'')))),
+          h('p',{className:'lab-observation'},replace?'Replace overwrites the current history entry. Back skips Checkout.':'Push adds a new entry. Back returns to Checkout.'))),
+      h(CodeSample,null,"navigate('/success', { replace: true });"));
+  }
+  function HistoryHome(){return h('div',null,h('h3',null,'Mini shop'),h('p',null,'Visit Cart and Checkout to build a short history.'),h(Link,{className:'button',to:'/task3/exercise-3/cart'},'Open cart →'));}
+  function HistoryCart(){return h('div',null,h('h3',null,'Your cart'),h('p',null,'Two sample items are ready.'),h(Link,{className:'button',to:'/task3/exercise-3/checkout'},'Continue to checkout →'));}
+  function HistoryCheckout(){
+    const navigate=useNavigate(),context=useOutletContext();
+    return h('div',null,h('h3',null,'Checkout'),h('p',null,'This is a local demo. No payment is made.'),h('button',{type:'button',className:'button primary',onClick:()=>navigate('/task3/exercise-3/success',{replace:context.replace,state:{usedReplace:context.replace}})},'Complete checkout →'));
+  }
+  function HistorySuccess(){
+    const navigate=useNavigate(),{state}=useLocation();
+    return h('div',null,h('h3',null,'Order complete ✓'),h('p',null,'Press Back to see which page remains in browser history.'),h('p',{className:'lab-observation'},state&&state.usedReplace?'Checkout was replaced.':'Success was pushed as a new entry.'),h('div',{className:'actions'},h('button',{type:'button',onClick:()=>navigate(-1)},'← Browser Back'),h(Link,{className:'button',to:'/task3/exercise-3'},'Restart demo')));
+  }
   function OutletExperiment(){return h(Exercise,{number:'04',title:'Workspace shell',question:'Keep a parent layout mounted while switching between child routes.'},
     h('div',{className:'lab-console'},h('div',{className:'outlet-model'},h('span',null,'Shared workspace header'),h('span',{className:'outlet-slot'},'Matched child · <Outlet />'),h('span',null,'Shared footer')),
       h('p',null,'Rename the workspace and increase the parent state probe. Visit Overview, Activities and Settings. The title, focus mode and probe value should persist because the parent layout stays mounted.')),
-    h('div',{className:'actions'},h(Link,{className:'button primary',to:'/practice/layout'},'Open workspace ↗'),h(Link,{className:'button',to:'/practice/layout/settings'},'Open Settings directly')),
+    h('div',{className:'actions'},h(Link,{className:'button primary',to:base},'Open workspace ↗'),h(Link,{className:'button',to:base+'/settings'},'Open Settings directly')),
     h(CodeSample,null,'<WorkspaceLayout>\n  <WorkspaceNav />\n  <Outlet />\n</WorkspaceLayout>'));}
   function Practice(){
     return h(React.Fragment,null,h(PageHeading,{eyebrow:'WEEK 13.2 · HANDS-ON EXERCISES',title:'React Router workshop'},'Choose an exercise to open its working demo. Each one changes the route or state so you can test the React Router feature yourself.'),
@@ -149,7 +172,7 @@
         h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 01'),h('h2',null,'Client-side navigation'),h('p',null,'Compare Link with a normal anchor. Test a counter and note, then see which navigation preserves the React state.'),h(Link,{className:'button primary',to:'/practice/navigation'},'Open navigation lab →')),
         h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 02'),h('h2',null,'Dynamic URL parameters'),h('p',null,'Choose a product and review, open its real detail route, and inspect the two values read by useParams().' ),h(Link,{className:'button primary',to:'/practice/parameters'},'Open parameters lab →')),
         h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 03'),h('h2',null,'Programmatic navigation'),h('p',null,'Submit a working form and choose push or replace. Then use Back to test the browser history.'),h(Link,{className:'button primary',to:'/practice/history'},'Open navigation form →')),
-        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 04'),h('h2',null,'Nested routes and Outlet'),h('p',null,'Rename a shared workspace, change its state, and switch child pages. The parent layout should stay mounted.'),h(Link,{className:'button primary',to:'/practice/layout'},'Open nested workspace →'))
+        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 04'),h('h2',null,'Nested routes and Outlet'),h('p',null,'Rename a shared workspace, change its state, and switch child pages. The parent layout should stay mounted.'),h(Link,{className:'button primary',to:base},'Open nested workspace →'))
       ));
   }
   function ReviewDetail(){
@@ -182,7 +205,7 @@
     return h(React.Fragment,null,h(PageHeading,{eyebrow:'EXPERIMENT 04 · NESTED ROUTES',title:'Workspace'},'This small app has a parent layout and three child routes. Change the parent controls, then move between tabs.'),
       h('section',{className:'workspace-demo','data-focus':focus},h('header',{className:'workspace-demo-header'},h('div',null,h('p',{className:'eyebrow'},'PARENT LAYOUT'),h('h2',null,title||'Untitled session'),h('p',{className:'parent-probe','role':'status'},'Parent state probe: '+parentProbe+' · switch tabs; this value should stay the same.')),
         h('div',{className:'workspace-controls'},h('label',{htmlFor:'workspace-title'},'Rename workspace'),h('input',{id:'workspace-title',value:title,maxLength:48,onChange:e=>setTitle(e.target.value)}),h('button',{type:'button',onClick:()=>setParentProbe(v=>v+1)},'Test parent state · +1'),h('button',{type:'button','aria-pressed':focus,onClick:()=>setFocus(v=>!v)},focus?'Exit focus mode':'Focus mode'))),
-        h('nav',{className:'workspace-tabs','aria-label':'Workspace navigation'},h(NavLink,{to:'/practice/layout',end:true},'Overview'),h(NavLink,{to:'/practice/layout/activities'},'Activities'),h(NavLink,{to:'/practice/layout/settings'},'Settings')),
+        h('nav',{className:'workspace-tabs','aria-label':'Workspace navigation'},h(NavLink,{to:base,end:true},'Overview'),h(NavLink,{to:base+'/activities'},'Activities'),h(NavLink,{to:base+'/settings'},'Settings')),
         h('div',{className:'workspace-child'},h('p',{className:'eyebrow'},'CHILD ROUTE · OUTLET'),h(Outlet,{context})),
         h('footer',{className:'workspace-demo-footer'},h('span',null,checklist.length+'/3 tasks completed · shared parent state'),h(Link,{to:'/practice'},'← Back to lab'))));
   }
@@ -190,6 +213,6 @@
   function WorkspaceActivities(){const {checklist,toggleTask}=useOutletContext();return h(React.Fragment,null,h('h3',null,'Activities'),h('p',null,'Mark a task, then switch to Overview. Your progress is shared.'),h('div',{className:'workspace-checklist'},['Review route definitions','Test the navigation','Check dynamic URLs'].map(task=>h('label',{key:task},h('input',{type:'checkbox',checked:checklist.includes(task),onChange:()=>toggleTask(task)}),task))));}
   function WorkspaceSettings(){const {focus}=useOutletContext();return h(React.Fragment,null,h('h3',null,'Settings'),h('p',null,'Current workspace appearance: ',h('strong',null,focus?'Focus mode':'Default mode'),'.'),h('p',null,'Change the appearance in the parent header, then return here. The shared state is still available.'));}
   function NotFound({project=false}){return h(React.Fragment,null,h(PageHeading,{eyebrow:'404 · ROUTE NOT FOUND',title:project?'Project not found':'Page not found'},'The address does not match a page in this project. Head back to the project index or home.'),h(Link,{className:'button primary',to:project?'/projects':'/'},project?'Browse projects':'Return home'));}
-  function App(){return h(HashRouter,null,h(Routes,null,h(Route,{element:h(Shell)},h(Route,{index:true,element:h(Home)}),h(Route,{path:'about',element:h(About)}),h(Route,{path:'projects',element:h(Projects)}),h(Route,{path:'projects/:id',element:h(ProjectDetail)}),h(Route,{path:'contact',element:h(Contact)}),h(Route,{path:'courses',element:h(CourseCatalog)}),h(Route,{path:'courses/:courseId',element:h(CourseDetail)}),h(Route,{path:'router-studio',element:h(RouterStudio)}),h(Route,{path:'practice',element:h(Practice)}),h(Route,{path:'practice/navigation',element:h(NavigationExperiment)}),h(Route,{path:'practice/parameters',element:h(ParameterExperiment)}),h(Route,{path:'practice/history',element:h(HistoryForm)}),h(Route,{path:'practice/layout',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'products/:productId/reviews/:reviewId',element:h(ReviewDetail)}),h(Route,{path:'users/:userId/posts/:postId',element:h(PostDetail)}),h(Route,{path:'success',element:h(Success)}),h(Route,{path:'*',element:h(NotFound)}))));}
+  function App(){return h(HashRouter,null,h(Routes,null,h(Route,{element:h(Shell)},h(Route,{index:true,element:h(Home)}),h(Route,{path:'about',element:h(About)}),h(Route,{path:'projects',element:h(Projects)}),h(Route,{path:'projects/:id',element:h(ProjectDetail)}),h(Route,{path:'contact',element:h(Contact)}),h(Route,{path:'courses',element:h(CourseCatalog)}),h(Route,{path:'courses/:courseId',element:h(CourseDetail)}),h(Route,{path:'router-studio',element:h(RouterStudio)}),h(Route,{path:'task3',element:h(RouterStudio)}),h(Route,{path:'task3/exercise-1',element:h(NavigationExperiment)},h(Route,{index:true,element:h(NavigationHome)}),h(Route,{path:'about',element:h(NavigationAbout)})),h(Route,{path:'task3/exercise-2',element:h(ParameterExperiment)}),h(Route,{path:'task3/exercise-3',element:h(HistoryExperiment)},h(Route,{index:true,element:h(HistoryHome)}),h(Route,{path:'cart',element:h(HistoryCart)}),h(Route,{path:'checkout',element:h(HistoryCheckout)}),h(Route,{path:'success',element:h(HistorySuccess)})),h(Route,{path:'task3/exercise-4',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'practice',element:h(Practice)}),h(Route,{path:'practice/navigation',element:h(NavigationExperiment)}),h(Route,{path:'practice/parameters',element:h(ParameterExperiment)}),h(Route,{path:'practice/history',element:h(HistoryForm)}),h(Route,{path:'practice/layout',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'products/:productId/reviews/:reviewId',element:h(ReviewDetail)}),h(Route,{path:'users/:userId/posts/:postId',element:h(PostDetail)}),h(Route,{path:'success',element:h(Success)}),h(Route,{path:'*',element:h(NotFound)}))));}
   ReactDOM.createRoot(root).render(h(App));
 })();
