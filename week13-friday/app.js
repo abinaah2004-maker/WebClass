@@ -169,9 +169,9 @@
   function Practice(){
     return h(React.Fragment,null,h(PageHeading,{eyebrow:'WEEK 13.2 · HANDS-ON EXERCISES',title:'React Router workshop'},'Choose an exercise to open its working demo. Each one changes the route or state so you can test the React Router feature yourself.'),
       h('div',{className:'routing-grid'},
-        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 01'),h('h2',null,'Client-side navigation'),h('p',null,'Compare Link with a normal anchor. Test a counter and note, then see which navigation preserves the React state.'),h(Link,{className:'button primary',to:'/practice/navigation'},'Open navigation lab →')),
-        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 02'),h('h2',null,'Dynamic URL parameters'),h('p',null,'Choose a product and review, open its real detail route, and inspect the two values read by useParams().' ),h(Link,{className:'button primary',to:'/practice/parameters'},'Open parameters lab →')),
-        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 03'),h('h2',null,'Programmatic navigation'),h('p',null,'Submit a working form and choose push or replace. Then use Back to test the browser history.'),h(Link,{className:'button primary',to:'/practice/history'},'Open navigation form →')),
+        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 01'),h('h2',null,'Client-side navigation'),h('p',null,'Compare Link with a normal anchor. Test a counter and note, then see which navigation preserves the React state.'),h(Link,{className:'button primary',to:'/task3/exercise-1'},'Open navigation lab →')),
+        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 02'),h('h2',null,'Dynamic URL parameters'),h('p',null,'Choose a product and review, open its real detail route, and inspect the two values read by useParams().' ),h(Link,{className:'button primary',to:'/task3/exercise-2'},'Open parameters lab →')),
+        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 03'),h('h2',null,'Programmatic navigation'),h('p',null,'Submit a working form and choose push or replace. Then use Back to test the browser history.'),h(Link,{className:'button primary',to:'/task3/exercise-3'},'Open navigation form →')),
         h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 04'),h('h2',null,'Nested routes and Outlet'),h('p',null,'Rename a shared workspace, change its state, and switch child pages. The parent layout should stay mounted.'),h(Link,{className:'button primary',to:base},'Open nested workspace →'))
       ));
   }
@@ -198,7 +198,7 @@
       valid?h('section',{className:'panel success-panel'},h('p',null,'Request: ',h('strong',null,state.topic)),h('div',{className:'history-track'},h('span',null,'Previous page'),h('b',null,'→'),pushed&&h(React.Fragment,null,h('span',null,'Form'),h('b',null,'→')),h('span',{className:'history-current'},'Success')),
         h('p',null,pushed?'Push kept the form entry in history. Press Back to return to it.':'Replace removed the form entry from this visit’s history. Press Back to go to the previous page.'),
         h('div',{className:'actions'},h('button',{className:'button primary',onClick:()=>navigate(-1)},'← Test browser Back'),h(Link,{className:'button',to:'/practice'},'Return to lab'))):
-      h(Link,{className:'button primary',to:'/practice/history'},'Start history experiment'));}
+      h(Link,{className:'button primary',to:'/task3/exercise-3'},'Start history experiment'));}
   function WorkspaceLayout(){
     const location=useLocation();const base=location.pathname.startsWith('/task3/')?'/task3/exercise-4':'/practice/layout';
     const [title,setTitle]=useState('My coding session');const [focus,setFocus]=useState(false);const [checklist,setChecklist]=useState(['Review route definitions']);const [parentProbe,setParentProbe]=useState(0);
