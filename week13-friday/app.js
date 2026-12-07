@@ -200,6 +200,7 @@
         h('div',{className:'actions'},h('button',{className:'button primary',onClick:()=>navigate(-1)},'← Test browser Back'),h(Link,{className:'button',to:'/practice'},'Return to lab'))):
       h(Link,{className:'button primary',to:'/practice/history'},'Start history experiment'));}
   function WorkspaceLayout(){
+    const location=useLocation();const base=location.pathname.startsWith('/task3/')?'/task3/exercise-4':'/practice/layout';
     const [title,setTitle]=useState('My coding session');const [focus,setFocus]=useState(false);const [checklist,setChecklist]=useState(['Review route definitions']);const [parentProbe,setParentProbe]=useState(0);
     const toggleTask=task=>setChecklist(prev=>prev.includes(task)?prev.filter(x=>x!==task):[...prev,task]);const context={title,focus,checklist,toggleTask};
     return h(React.Fragment,null,h(PageHeading,{eyebrow:'EXPERIMENT 04 · NESTED ROUTES',title:'Workspace'},'This small app has a parent layout and three child routes. Change the parent controls, then move between tabs.'),
