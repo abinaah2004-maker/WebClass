@@ -4,7 +4,7 @@
   if (!React || !Router) { window.Week13Task4 = {}; return; }
   const h = React.createElement;
   const displayUrl = (location) => 'abinaah2004-maker.github.io/WebClass/week13-friday/#' + location.pathname + location.search;
-  const {useState} = React;
+  const {useState,useEffect} = React;
   const {Link,NavLink,Routes,Route,Outlet,useLocation,useNavigate,useParams,useSearchParams,Navigate} = Router;
 
   const products = [
@@ -139,9 +139,15 @@
   ];
 
   function Task4RouterLab() {
-    const [active,setActive]=useState('01'),[user,setUser]=useState(null);
-    const lab=labs.find(x=>x.id===active)||labs[0];
     const navigate=useNavigate(),location=useLocation();
+    const routeLab = labs.find(item => location.pathname === item.start || location.pathname.startsWith(item.start + '/')) || labs[0];
+    const [active,setActive]=useState(routeLab.id),[user,setUser]=useState(null);
+    const lab=labs.find(x=>x.id===active)||labs[0];
+    useEffect(()=>{
+      const match=labs.find(item => location.pathname === item.start || location.pathname.startsWith(item.start + '/'));
+      if(match){if(match.id!==active)setActive(match.id);}
+      else if(location.pathname==='/task4'){setActive('01');navigate('/task4/setup',{replace:true});}
+    },[location.pathname]);
     const demos={
       '01':h(DemoSetup),
       '02':h(DemoLinks),
