@@ -164,7 +164,7 @@
   function OutletExperiment(){return h(Exercise,{number:'04',title:'Workspace shell',question:'Keep a parent layout mounted while switching between child routes.'},
     h('div',{className:'lab-console'},h('div',{className:'outlet-model'},h('span',null,'Shared workspace header'),h('span',{className:'outlet-slot'},'Matched child · <Outlet />'),h('span',null,'Shared footer')),
       h('p',null,'Rename the workspace and increase the parent state probe. Visit Overview, Activities and Settings. The title, focus mode and probe value should persist because the parent layout stays mounted.')),
-    h('div',{className:'actions'},h(Link,{className:'button primary',to:base},'Open workspace ↗'),h(Link,{className:'button',to:base+'/settings'},'Open Settings directly')),
+    h('div',{className:'actions'},h(Link,{className:'button primary',to:'/task3/exercise-4'},'Open workspace ↗'),h(Link,{className:'button',to:'/task3/exercise-4/settings'},'Open Settings directly')),
     h(CodeSample,null,'<WorkspaceLayout>\n  <WorkspaceNav />\n  <Outlet />\n</WorkspaceLayout>'));}
   function Practice(){
     return h(React.Fragment,null,h(PageHeading,{eyebrow:'WEEK 13.2 · HANDS-ON EXERCISES',title:'React Router workshop'},'Choose an exercise to open its working demo. Each one changes the route or state so you can test the React Router feature yourself.'),
@@ -172,7 +172,7 @@
         h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 01'),h('h2',null,'Client-side navigation'),h('p',null,'Compare Link with a normal anchor. Test a counter and note, then see which navigation preserves the React state.'),h(Link,{className:'button primary',to:'/task3/exercise-1'},'Open navigation lab →')),
         h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 02'),h('h2',null,'Dynamic URL parameters'),h('p',null,'Choose a product and review, open its real detail route, and inspect the two values read by useParams().' ),h(Link,{className:'button primary',to:'/task3/exercise-2'},'Open parameters lab →')),
         h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 03'),h('h2',null,'Programmatic navigation'),h('p',null,'Submit a working form and choose push or replace. Then use Back to test the browser history.'),h(Link,{className:'button primary',to:'/task3/exercise-3'},'Open navigation form →')),
-        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 04'),h('h2',null,'Nested routes and Outlet'),h('p',null,'Rename a shared workspace, change its state, and switch child pages. The parent layout should stay mounted.'),h(Link,{className:'button primary',to:base},'Open nested workspace →'))
+        h('section',{className:'panel routing-panel'},h('p',{className:'eyebrow'},'EXERCISE 04'),h('h2',null,'Nested routes and Outlet'),h('p',null,'Rename a shared workspace, change its state, and switch child pages. The parent layout should stay mounted.'),h(Link,{className:'button primary',to:'/task3/exercise-4'},'Open nested workspace →'))
       ));
   }
   function ReviewDetail(){
