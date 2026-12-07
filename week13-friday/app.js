@@ -83,9 +83,8 @@
   function NavigationExperiment(){
     const [count,setCount]=useState(0),[note,setNote]=useState('');
     const location=useLocation();
-    const base=location.pathname.startsWith('/practice/')?'/practice/navigation':'/task3/exercise-1';
-    const original=location.pathname.startsWith('/practice/');
-    return h(Exercise,{number:'01',title:original?'Navigation cockpit':'Link vs <a href>',question:original?'Use the navigation links to move between nested pages and compare client-side navigation with a full document reload.':'Compare client-side navigation with a full document reload.'},
+    const base='/task3/exercise-1';
+    return h(Exercise,{number:'01',title:'Link vs <a href>',question:'Compare client-side navigation with a full document reload.'},
       h('div',{className:'task3-browser'},
         h('div',{className:'task3-browser-bar'},h('span',null,'●'),h('span',null,'●'),h('span',null,'●'),h('code',null,location.pathname)),
         h('div',{className:'task3-browser-body'},
@@ -98,6 +97,23 @@
           h('div',{className:'task3-demo-content'},h(Outlet)))),
       h('p',{className:'lab-observation'},'Increase the counter and type a note. Link keeps both values; the anchor reloads the app and resets them.'),
       h(CodeSample,null,'<Link to="/about">About</Link>\\n<a href="/about">About</a>'));
+  }
+  function NavigationCockpit(){
+    const [count,setCount]=useState(0),[note,setNote]=useState('');
+    const location=useLocation();
+    const base='/practice/navigation';
+    return h(Exercise,{number:'01',title:'Navigation cockpit',question:'Use React Router navigation to move between nested pages while keeping the parent state mounted.'},
+      h('div',{className:'task3-browser'},
+        h('div',{className:'task3-browser-bar'},h('span',null,'●'),h('span',null,'●'),h('span',null,'●'),h('code',null,location.pathname)),
+        h('div',{className:'task3-browser-body'},
+          h('div',{className:'task3-counter'},h('span',null,'Parent component state'),h('strong',null,String(count)),h('button',{type:'button',onClick:()=>setCount(v=>v+1)},'+1')),
+          h('label',{className:'task3-field'},'Shared navigation note',h('input',{value:note,onChange:e=>setNote(e.target.value),placeholder:'Write a note before switching tabs…'})),
+          h('nav',{className:'task3-demo-nav','aria-label':'Navigation cockpit tabs'},
+            h(NavLink,{to:base,end:true},'Overview'),
+            h(NavLink,{to:base+'/about'},'About')),
+          h('div',{className:'task3-demo-content'},h(Outlet)))),
+      h('p',{className:'lab-observation'},'Change the counter and note, then switch between Overview and About. Both values should remain because only the child route changes.'),
+      h(CodeSample,null,'<NavLink to="about">About</NavLink>\\n<Outlet />'));
   }
   function NavigationHome(){return h('div',null,h('h3',null,'Home page'),h('p',null,'This page is rendered inside the shared navigation shell.'));}
   function NavigationAbout(){return h('div',null,h('h3',null,'About page'),h('p',null,'Use Home · Link to return and check that the counter is still there.'));}
@@ -309,10 +325,21 @@
         h('div',{className:'workspace-child'},h('p',{className:'eyebrow'},'CHILD ROUTE · OUTLET'),h(Outlet,{context})),
         h('footer',{className:'workspace-demo-footer'},h('span',null,checklist.length+'/3 tasks completed · shared parent state'),h(Link,{to:'/practice'},'← Back to lab'))));
   }
+  function PracticeWorkspaceLayout(){
+    const location=useLocation();const base='/practice/layout';
+    const [title,setTitle]=useState('My coding session');const [focus,setFocus]=useState(false);const [checklist,setChecklist]=useState(['Review route definitions']);const [parentProbe,setParentProbe]=useState(0);
+    const toggleTask=task=>setChecklist(prev=>prev.includes(task)?prev.filter(x=>x!==task):[...prev,task]);const context={title,focus,checklist,toggleTask};
+    return h(React.Fragment,null,h(PageHeading,{eyebrow:'EXPERIMENT 04 · NESTED ROUTES',title:'Workspace shell'},'This small app has a parent layout and three child routes. Change the parent controls, then move between tabs.'),
+      h('section',{className:'workspace-demo','data-focus':focus},h('header',{className:'workspace-demo-header'},h('div',null,h('p',{className:'eyebrow'},'PARENT LAYOUT'),h('h2',null,title||'Untitled session'),h('p',{className:'parent-probe','role':'status'},'Parent state probe: '+parentProbe+' · switch tabs; this value should stay the same.')),
+        h('div',{className:'workspace-controls'},h('label',{htmlFor:'workspace-title'},'Rename workspace'),h('input',{id:'workspace-title',value:title,maxLength:48,onChange:e=>setTitle(e.target.value)}),h('button',{type:'button',onClick:()=>setParentProbe(v=>v+1)},'Test parent state · +1'),h('button',{type:'button','aria-pressed':focus,onClick:()=>setFocus(v=>!v)},focus?'Exit focus mode':'Focus mode'))),
+        h('nav',{className:'workspace-tabs','aria-label':'Workspace navigation'},h(NavLink,{to:base,end:true},'Overview'),h(NavLink,{to:base+'/activities'},'Activities'),h(NavLink,{to:base+'/settings'},'Settings')),
+        h('div',{className:'workspace-child'},h('p',{className:'eyebrow'},'CHILD ROUTE · OUTLET'),h(Outlet,{context})),
+        h('footer',{className:'workspace-demo-footer'},h('span',null,checklist.length+'/3 tasks completed · shared parent state'),h(Link,{to:'/practice'},'← Back to lab'))));
+  }
   function WorkspaceOverview(){const {title,checklist}=useOutletContext();return h(React.Fragment,null,h('h3',null,'Overview'),h('p',null,'Working in ',title||'Untitled session','. The parent state is shared with this child.'),h('progress',{max:3,value:checklist.length,'aria-label':'Workspace tasks completed'}),h('p',null,checklist.length+' of 3 activities completed.'));}
   function WorkspaceActivities(){const {checklist,toggleTask}=useOutletContext();return h(React.Fragment,null,h('h3',null,'Activities'),h('p',null,'Mark a task, then switch to Overview. Your progress is shared.'),h('div',{className:'workspace-checklist'},['Review route definitions','Test the navigation','Check dynamic URLs'].map(task=>h('label',{key:task},h('input',{type:'checkbox',checked:checklist.includes(task),onChange:()=>toggleTask(task)}),task))));}
   function WorkspaceSettings(){const {focus}=useOutletContext();return h(React.Fragment,null,h('h3',null,'Settings'),h('p',null,'Current workspace appearance: ',h('strong',null,focus?'Focus mode':'Default mode'),'.'),h('p',null,'Change the appearance in the parent header, then return here. The shared state is still available.'));}
   function NotFound({project=false}){return h(React.Fragment,null,h(PageHeading,{eyebrow:'404 · ROUTE NOT FOUND',title:project?'Project not found':'Page not found'},'The address does not match a page in this project. Head back to the project index or home.'),h(Link,{className:'button primary',to:project?'/projects':'/'},project?'Browse projects':'Return home'));}
-  function App(){return h(HashRouter,null,h(Routes,null,h(Route,{element:h(Shell)},h(Route,{index:true,element:h(Home)}),h(Route,{path:'about',element:h(About)}),h(Route,{path:'projects',element:h(Projects)}),h(Route,{path:'projects/:id',element:h(ProjectDetail)}),h(Route,{path:'contact',element:h(Contact)}),h(Route,{path:'courses',element:h(CourseCatalog)}),h(Route,{path:'courses/:courseId',element:h(CourseDetail)}),h(Route,{path:'router-studio',element:h(RouterStudio)}),h(Route,{path:'task3',element:h(RouterStudio)}),h(Route,{path:'task3/exercise-1',element:h(NavigationExperiment)},h(Route,{index:true,element:h(NavigationHome)}),h(Route,{path:'about',element:h(NavigationAbout)})),h(Route,{path:'task3/exercise-2',element:h(Task3ReviewLocator)},h(Route,{path:'products/:productId/reviews/:reviewId',element:h(Task3ReviewDetail)})),h(Route,{path:'task3/exercise-3',element:h(Task3HistoryShell)},h(Route,{index:true,element:h(Task3HistoryForm)}),h(Route,{path:'success',element:h(Task3HistorySuccess)})),h(Route,{path:'task3/exercise-4',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'practice',element:h(Practice)}),h(Route,{path:'practice/navigation',element:h(NavigationExperiment)},h(Route,{index:true,element:h(NavigationHome)}),h(Route,{path:'about',element:h(NavigationAbout)})),h(Route,{path:'practice/parameters',element:h(ParameterExperiment)}),h(Route,{path:'practice/history',element:h(HistoryForm)}),h(Route,{path:'practice/layout',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'products/:productId/reviews/:reviewId',element:h(ReviewDetail)}),h(Route,{path:'users/:userId/posts/:postId',element:h(PostDetail)}),h(Route,{path:'success',element:h(Success)}),h(Route,{path:'*',element:h(NotFound)}))));}
+  function App(){return h(HashRouter,null,h(Routes,null,h(Route,{element:h(Shell)},h(Route,{index:true,element:h(Home)}),h(Route,{path:'about',element:h(About)}),h(Route,{path:'projects',element:h(Projects)}),h(Route,{path:'projects/:id',element:h(ProjectDetail)}),h(Route,{path:'contact',element:h(Contact)}),h(Route,{path:'courses',element:h(CourseCatalog)}),h(Route,{path:'courses/:courseId',element:h(CourseDetail)}),h(Route,{path:'router-studio',element:h(RouterStudio)}),h(Route,{path:'task3',element:h(RouterStudio)}),h(Route,{path:'task3/exercise-1',element:h(NavigationExperiment)},h(Route,{index:true,element:h(NavigationHome)}),h(Route,{path:'about',element:h(NavigationAbout)})),h(Route,{path:'task3/exercise-2',element:h(Task3ReviewLocator)},h(Route,{path:'products/:productId/reviews/:reviewId',element:h(Task3ReviewDetail)})),h(Route,{path:'task3/exercise-3',element:h(Task3HistoryShell)},h(Route,{index:true,element:h(Task3HistoryForm)}),h(Route,{path:'success',element:h(Task3HistorySuccess)})),h(Route,{path:'task3/exercise-4',element:h(WorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'practice',element:h(Practice)}),h(Route,{path:'practice/navigation',element:h(NavigationCockpit)},h(Route,{index:true,element:h(NavigationHome)}),h(Route,{path:'about',element:h(NavigationAbout)})),h(Route,{path:'practice/parameters',element:h(ParameterExperiment)}),h(Route,{path:'practice/history',element:h(HistoryForm)}),h(Route,{path:'practice/layout',element:h(PracticeWorkspaceLayout)},h(Route,{index:true,element:h(WorkspaceOverview)}),h(Route,{path:'activities',element:h(WorkspaceActivities)}),h(Route,{path:'settings',element:h(WorkspaceSettings)})),h(Route,{path:'products/:productId/reviews/:reviewId',element:h(ReviewDetail)}),h(Route,{path:'users/:userId/posts/:postId',element:h(PostDetail)}),h(Route,{path:'success',element:h(Success)}),h(Route,{path:'*',element:h(NotFound)}))));}
   ReactDOM.createRoot(root).render(h(App));
 })();
