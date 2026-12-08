@@ -95,7 +95,7 @@
         h('button',{type:'button',className:'t4-secondary',onClick:forward},'Forward (+1)')),
       h('p',{className:'t4-status','role':'status'},message),
       h('p',{className:'t4-hint'},'Tip: push step 2, push step 3, then press Back. Compare that with Replace.'),
-      h('p',{className:'t4-hint'},'Demo history: ',entries.map((entry,i)=>(i?' → ':'')+(i===index?'['+entry.split('/').pop()+']':entry.split('/').pop())).join(''))));
+      h('p',{className:'t4-hint'},'Demo history: ',entries.map((entry,i)=>(i?' → ':'')+(i===index?'['+entry.split('/').pop()+']':entry.split('/').pop())).join('')));
   }
 
   function SettingsLayout() {
