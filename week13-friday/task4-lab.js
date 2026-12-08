@@ -58,19 +58,44 @@
   }
 
   function DemoNavigate() {
-    const navigate=useNavigate(),location=useLocation(),{pathname}=location;
+    const navigate=useNavigate(),location=useLocation();
+    // Keep this teaching demo's history inside Task 4. Using navigate(-1)
+    // would leave the lab and could land on Task 1 or another unrelated page.
+    const [entries,setEntries]=useState([location.pathname]);
+    const [index,setIndex]=useState(0);
     const [message,setMessage]=useState('Use the buttons to add or replace history entries.');
-    function go(path,replace){navigate(path,{replace:!!replace});setMessage(replace?'The current history entry was replaced.':'A new history entry was pushed.');}
+    function go(path,replace){
+      if(replace){
+        setEntries(previous=>{const next=previous.slice(0,index+1);next[index]=path;return next;});
+        setMessage('The current Task 4 history entry was replaced.');
+      }else{
+        setEntries(previous=>[...previous.slice(0,index+1),path]);
+        setIndex(previous=>previous+1);
+        setMessage('A new Task 4 history entry was pushed.');
+      }
+      navigate(path,{replace:!!replace});
+    }
+    function back(){
+      if(index<=0){setMessage('You are already at the first step in this Task 4 history demo.');return;}
+      const nextIndex=index-1;setIndex(nextIndex);navigate(entries[nextIndex]);
+      setMessage('Moved back one step inside the Task 4 demo.');
+    }
+    function forward(){
+      if(index>=entries.length-1){setMessage('There is no next step in this Task 4 history demo.');return;}
+      const nextIndex=index+1;setIndex(nextIndex);navigate(entries[nextIndex]);
+      setMessage('Moved forward one step inside the Task 4 demo.');
+    }
     return h('div',{className:'t4-demo-screen'},
       h('p',null,'Current path: ',h('code',null,displayUrl(location))),
       h('div',{className:'t4-button-row'},
         h('button',{type:'button',onClick:()=>go('/task4/history/step-2')},'Push step 2'),
         h('button',{type:'button',onClick:()=>go('/task4/history/step-3')},'Push step 3'),
         h('button',{type:'button',onClick:()=>go('/task4/history/done',true)},'Replace with done'),
-        h('button',{type:'button',className:'t4-secondary',onClick:()=>{navigate(-1);setMessage('Moved one entry back in browser history.');}},'Back (−1)'),
-        h('button',{type:'button',className:'t4-secondary',onClick:()=>{navigate(1);setMessage('Moved one entry forward in browser history.');}},'Forward (+1)')),
+        h('button',{type:'button',className:'t4-secondary',onClick:back},'Back (−1)'),
+        h('button',{type:'button',className:'t4-secondary',onClick:forward},'Forward (+1)')),
       h('p',{className:'t4-status','role':'status'},message),
-      h('p',{className:'t4-hint'},'Tip: push step 2, push step 3, then press Back. Compare that with Replace.'));
+      h('p',{className:'t4-hint'},'Tip: push step 2, push step 3, then press Back. Compare that with Replace.'),
+      h('p',{className:'t4-hint'},'Demo history: ',entries.map((entry,i)=>(i?' → ':'')+(i===index?'['+entry.split('/').pop()+']':entry.split('/').pop())).join(''))));
   }
 
   function SettingsLayout() {
