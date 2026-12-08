@@ -21,7 +21,7 @@
   const reviewPath=(productId,reviewId)=>'/products/'+productId+'/reviews/'+reviewId;
   function Shell(){
     const location=useLocation();
-    useEffect(()=>{window.scrollTo({top:0,behavior:'smooth'});const main=document.getElementById('page-content');if(main)main.focus({preventScroll:true});},[location.pathname]);
+    useEffect(()=>{\n      // Task 4 is a single interactive studio: its demo links change the URL\n      // to demonstrate routing, so keep the reader at the live exercise panel.\n      const inTask4=location.pathname==='/task4'||location.pathname.startsWith('/task4/');\n      if(inTask4)return;\n      window.scrollTo({top:0,behavior:'smooth'});\n      const main=document.getElementById('page-content');\n      if(main)main.focus({preventScroll:true});\n    },[location.pathname]);
     return h(React.Fragment,null,
       h('a',{className:'skip',href:'#page-content'},'Skip to content'),
       h('header',{className:'topbar'},h('div',{className:'shell topbar-inner'},
