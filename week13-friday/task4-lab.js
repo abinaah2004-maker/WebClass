@@ -141,7 +141,7 @@
   }
   function PrivateRoutes({user,setUser}) {
     const location=useLocation();
-    const path=location.pathname.replace(/\\/+$/,'');
+    const path=location.pathname.replace(/\/+$/,'');
     if(path.endsWith('/login'))return h(LoginPage,{user,setUser});
     if(path.endsWith('/dashboard')||path.endsWith('/grades'))return h(ProtectedPage,{user});
     return h('p',{className:'t4-hint'},'Choose Dashboard or Grades. Protected pages redirect to login when signed out.');
