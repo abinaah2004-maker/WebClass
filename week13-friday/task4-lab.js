@@ -140,11 +140,11 @@
       h('button',{type:'button',onClick:()=>{setUser('Abinash');navigate(from,{replace:true});}},'Log in as demo user'));
   }
   function PrivateRoutes({user,setUser}) {
-    return h(Routes,null,
-      h(Route,{path:'private/login',element:h(LoginPage,{user,setUser})}),
-      h(Route,{path:'private/dashboard',element:h(ProtectedPage,{user})}),
-      h(Route,{path:'private/grades',element:h(ProtectedPage,{user})}),
-      h(Route,{path:'*',element:h('p',{className:'t4-hint'},'Choose Dashboard or Grades. Protected pages redirect to login when signed out.')}));
+    const location=useLocation();
+    const path=location.pathname.replace(/\\/+$/,'');
+    if(path.endsWith('/login'))return h(LoginPage,{user,setUser});
+    if(path.endsWith('/dashboard')||path.endsWith('/grades'))return h(ProtectedPage,{user});
+    return h('p',{className:'t4-hint'},'Choose Dashboard or Grades. Protected pages redirect to login when signed out.');
   }
   function DemoProtected({user,setUser}) {
     return h('div',{className:'t4-demo-screen'},
