@@ -38,7 +38,9 @@
       h('header',{className:'topbar'},h('div',{className:'shell topbar-inner'},
         h(Link,{className:'wordmark',to:'/'},'ABINASH',h('span',null,'.')),
         h('nav',{'aria-label':'Main navigation'},[['/','Home'],['/about','About'],['/projects','Projects'],['/courses','Courses'],['/task1','Task 1'],['/task2','Task 2'],['/task3','Task 3'],['/task4','Task 4'],['/contact','Contact'],['/practice','Practice']].map(([to,label])=>h(NavLink,{key:to,to,end:to==='/'},label))))),
-      h('main',{className:'shell main',id:'page-content',tabIndex:-1},h(Outlet)),
+      h('main',{className:'shell main',id:'page-content',tabIndex:-1},
+        location.pathname.startsWith('/task3/exercise-')&&h('div',{className:'actions task3-return'},h(Link,{className:'button',to:'/task3'},'← Back to Task 3 exercises')),
+        h(Outlet)),
       h('footer',{className:'shell footer'},h('span',null,'ABINASH LAMICHHANE · COMPUTER ENGINEERING'),h(Link,{to:'/task3'},'Task 3 · React Router exercises ↗')));
   }
   function Home(){
