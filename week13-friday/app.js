@@ -4,7 +4,7 @@
   const React = window.React;
   const ReactDOM = window.ReactDOM;
   const Router = window.ReactRouterDOM;
-  if (!root || !React || !ReactDOM || !Router || !window.Week13Data || !window.Week13Components) {
+  if (!root || !React || !ReactDOM || !Router || !window.Week13Data || !window.Week13Components || !window.Week13Extras || !window.Week13Task4 || !window.Week13Tasks) {
     if (root) root.innerHTML = '<main class="boot-error"><p class="eyebrow">Application startup</p><h1>The React app could not start.</h1><p>A required React library or page module did not load. Refresh after the page finishes deploying.</p></main>';
     return;
   }
