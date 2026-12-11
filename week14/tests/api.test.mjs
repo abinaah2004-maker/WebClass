@@ -4,18 +4,20 @@ import "../api-utils.js";
 
 const { isJsonContentType, parseJsonText, waitWithAbort, inspectResponse } = globalThis.Week14ApiUtils;
 
-test("recognises standard application/json content types", () => {
+test("recognises application/json with optional parameters", () => {
   assert.equal(isJsonContentType("application/json"), true);
   assert.equal(isJsonContentType("application/json; charset=utf-8"), true);
 });
 
-test("recognises structured +json media types", () => {
+test("recognises structured JSON media types", () => {
   assert.equal(isJsonContentType("application/problem+json"), true);
   assert.equal(isJsonContentType("application/vnd.api+json"), true);
 });
 
-test("rejects HTML and missing content types", () => {
+test("rejects non-JSON and missing content types", () => {
   assert.equal(isJsonContentType("text/html; charset=utf-8"), false);
+  assert.equal(isJsonContentType("application/xml"), false);
+  assert.equal(isJsonContentType("text/json"), false);
   assert.equal(isJsonContentType(""), false);
 });
 
@@ -39,7 +41,7 @@ test("blocks a 404 before attempting JSON parsing", async () => {
   assert.equal(report.parsed, null);
 });
 
-test("handles 204 No Content without trying to parse an empty body", async () => {
+test("handles 204 No Content without parsing an empty body", async () => {
   const report = await inspectResponse(new Response(null, { status: 204 }));
   assert.equal(report.status, 204);
   assert.equal(report.ok, true);
@@ -47,7 +49,7 @@ test("handles 204 No Content without trying to parse an empty body", async () =>
   assert.equal(report.parsed, null);
 });
 
-test("blocks HTML even when the HTTP status is successful", async () => {
+test("blocks HTML when the HTTP status is successful", async () => {
   const report = await inspectResponse(new Response("<h1>Not JSON</h1>", {
     status: 200,
     headers: { "content-type": "text/html" }
@@ -56,7 +58,7 @@ test("blocks HTML even when the HTTP status is successful", async () => {
   assert.equal(report.parsed, null);
 });
 
-test("reports malformed JSON separately from HTTP and content-type failures", async () => {
+test("reports malformed JSON separately from response failures", async () => {
   const report = await inspectResponse(new Response('{"unfinished":}', {
     status: 200,
     headers: { "content-type": "application/json" }
@@ -66,19 +68,26 @@ test("reports malformed JSON separately from HTTP and content-type failures", as
   assert.equal(report.parsed, null);
 });
 
-test("parses valid JSON text into JavaScript data", () => {
+test("parses valid JSON text", () => {
   assert.deepEqual(parseJsonText('{"name":"Abinash","active":true}'), { name: "Abinash", active: true });
 });
+
 test("throws a syntax error for malformed JSON text", () => {
   assert.throws(() => parseJsonText('{"name":}'), SyntaxError);
 });
-test("an abort signal cancels a pending request-race delay", async () => {
+
+test("an abort signal cancels a pending delay", async () => {
   const controller = new AbortController();
   const pending = waitWithAbort(1000, controller.signal);
   controller.abort();
   await assert.rejects(pending, error => error.name === "AbortError");
 });
-test("a completed request-race delay resolves normally", async () => {
+
+test("a completed delay resolves normally", async () => {
   const controller = new AbortController();
   await waitWithAbort(5, controller.signal);
+});
+
+test("requires an AbortSignal for a cancellable delay", async () => {
+  await assert.rejects(waitWithAbort(5), TypeError);
 });

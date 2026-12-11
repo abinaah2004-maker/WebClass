@@ -6,7 +6,7 @@
 **Major:** Computer Engineering  
 **Course:** Web Programming K0126_002
 
-This repository contains my weekly web-programming exercises, practical projects and learning notes. The published site is arranged in chronological order so each week can be opened from one place.
+This repository contains my weekly web-programming exercises, practical projects and learning notes. The published site is arranged in chronological order so each week's work can be opened from one place. The repository currently starts at Week 2; there is no Week 1 folder.
 
 - **Live coursework:** https://abinaah2004-maker.github.io/WebClass/
 - **GitHub repository:** https://github.com/abinaah2004-maker/WebClass
@@ -30,7 +30,8 @@ This repository contains my weekly web-programming exercises, practical projects
 | 11 Friday | React components, props, lists and composition | [Week 11 Friday](week11-friday/index.html) |
 | 12 Monday | React state, useState, tech desk builder and interactive state exercises | [Week 12 Monday](week12/index.html) |
 | 12 Friday | React effects, data fetching, timers, browser events and cleanup | [Week 12 Friday](week12/friday/index.html) |
-| 13 Monday | Seven React form exercises, validation, skills integration, profile studio and downloadable profile cards | [Week 13 Monday](week13/index.html) |
+| 13 Monday | React forms, validation and profile editing | [Week 13 Monday](week13/index.html) |
+| 13 Friday | React Router practice: portfolio routes, course catalogue and exercises 1–4 | [Week 13 Friday](week13-friday/index.html) |
 | 14 | React effects, async Fetch, JSON parsing, HTTP response checks, custom request hook and GitHub REST API explorer | [Week 14 API practice](week14/index.html) |
 
 For the full set of links, use the [published coursework homepage](https://abinaah2004-maker.github.io/WebClass/).

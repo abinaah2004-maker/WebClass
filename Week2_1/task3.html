@@ -1,21 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Navigation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Navigation</title>
 </head>
 <body>
-    <nav> 
+    <header id="home">
+        <h1>My Student Page</h1>
+    </header>
 
+    <nav aria-label="Main navigation">
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About me</a></li>
+            <li><a href="#projects">My projects</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
     </nav>
-    <ul> 
-        <li> <a href=#> Home </a></li>
-        <li> <a href=#> About me </a></li>
-        <li> <a href =#> My projects</a></li>
-        <li> <a href= #> skills </a></li>
-        <li> <a href= #> contacts</a></li>
-    </ul>
-    
+
+    <main>
+        <section id="about">
+            <h2>About me</h2>
+            <p>I am a Computer Engineering student at Gachon University.</p>
+        </section>
+        <section id="projects">
+            <h2>My projects</h2>
+            <p>I am practising HTML, CSS and JavaScript through small projects.</p>
+        </section>
+        <section id="skills">
+            <h2>Skills</h2>
+            <p>HTML, CSS and JavaScript.</p>
+        </section>
+        <section id="contact">
+            <h2>Contact</h2>
+            <p>Use the links on my coursework homepage to find my projects.</p>
+        </section>
+    </main>
 </body>
 </html>
