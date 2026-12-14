@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Week 14 Friday Node.js workshop by Abinash Lamichhane.">
+<title>Week 14 Friday · Node.js Workshop</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142238;--panel2:#192b43;--line:#30445e;--ink:#edf4fc;--muted:#a8b8cc;--cyan:#78d9e8;--lime:#b9e4a1;--pink:#e6add0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#18364a 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--cyan)}button{font:inherit;cursor:pointer}.skip{position:absolute;left:-9999px;top:0;background:white;color:#111;padding:10px}.skip:focus{left:10px;z-index:9}
+header,main{width:min(1080px,calc(100% - 32px));margin:auto}header{padding:25px 0 20px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.back,.tag{border:1px solid var(--line);border-radius:999px;padding:7px 12px;text-decoration:none;color:var(--ink);background:#111e30}.kicker{color:var(--cyan);font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:32px 0 8px}h1{font-size:clamp(2.25rem,6vw,4.3rem);letter-spacing:-.055em;line-height:1.04;margin:0;max-width:820px}.lead{max-width:760px;color:var(--muted);font-size:1.05rem;margin:17px 0 20px}.tags{display:flex;gap:8px;flex-wrap:wrap}.tag{font-size:.78rem;color:#d0dced}
+main{padding-bottom:65px}.intro,.module,.terminal,.quiz{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(25,43,67,.97),rgba(16,29,47,.97));padding:clamp(17px,3vw,26px);margin:15px 0}.intro{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}.intro h2,.module h2{margin:0 0 8px;font-size:1.35rem}.muted{color:var(--muted)}.outcomes{padding-left:20px;margin:8px 0}.outcomes li{margin:4px 0}.section-head{margin:38px 0 12px}.section-head small{color:var(--cyan);font-weight:800;letter-spacing:.13em;text-transform:uppercase}.section-head h2{font-size:1.7rem;margin:5px 0}.module{scroll-margin-top:18px}.module-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.number{color:var(--lime);font-size:.78rem;font-weight:800;letter-spacing:.12em}.module p{color:#c4d1e0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini{background:rgba(8,17,29,.42);border:1px solid var(--line);border-radius:13px;padding:14px}.mini h3{font-size:1rem;margin:0 0 5px}.mini p{margin:4px 0}.code-wrap{position:relative;margin:12px 0}.code-label{color:var(--lime);font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08111e;border:1px solid #263b54;border-radius:12px;padding:15px;color:#dceafb;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;margin:7px 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#c5e9ef}.copy{border:1px solid var(--line);background:#20344d;color:var(--ink);border-radius:8px;padding:6px 10px;font-size:.78rem}.task{border-left:3px solid var(--pink);padding:10px 13px;background:rgba(230,173,208,.07);border-radius:0 10px 10px 0;margin:13px 0}.task strong{color:#f3c9e2}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.primary{background:var(--cyan);color:#07131d;border:0;border-radius:9px;padding:9px 14px;font-weight:800}.secondary{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 14px}.feedback{min-height:24px;color:var(--lime);font-size:.9rem}.quiz label{display:block;padding:8px 0;color:#d6e1ef}.quiz input{accent-color:var(--cyan);margin-right:8px}.quiz fieldset{border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:12px}.quiz legend{font-weight:700}.checklist label{display:block;padding:6px 0}.checklist input{accent-color:var(--lime);margin-right:8px}footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.85rem}
+@media(max-width:700px){.intro,.grid{grid-template-columns:1fr}.module-head{display:block}}:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+</style>
+</head>
+<body><a class="skip" href="#main">Skip to workshop</a>
+<header><div class="top"><a class="back" href="../index.html">← Back to coursework</a><span class="tag">Week 14 · Friday lab</span></div>
+<p class="kicker">Backend foundations · Node.js</p><h1>JavaScript beyond the browser.</h1>
+<p class="lead">A hands-on workshop for understanding how Node.js runs JavaScript, serves HTTP requests, works with files, and organizes code into reusable modules.</p>
+<div class="tags"><span class="tag">6 guided labs</span><span class="tag">Beginner-friendly</span><span class="tag">Run locally with Node.js</span></div></header>
+<main id="main">
+<section class="intro"><div><h2>What you will build</h2><p class="muted">Move from small scripts to a tiny command-line toolkit. Each lab introduces one idea, shows a working example, and gives you a task to complete.</p><p><strong>Before you start:</strong> install Node.js, open this folder in VS Code, then run <code>node --version</code> in the terminal.</p></div><div><h2>Learning outcomes</h2><ul class="outcomes"><li>Explain Node.js and its runtime.</li><li>Create an HTTP server and basic routes.</li><li>Read and write files safely.</li><li>Use callbacks, promises and async/await.</li><li>Split programs into CommonJS modules.</li><li>Build a small CLI utility.</li></ul></div></section>
+
+<div class="section-head"><small>Guided practice</small><h2>Six focused labs</h2><p class="muted">Follow the order. Copy each example into the matching file in the <code>exercises</code> folder and run it with Node.</p></div>
+<section class="module" id="lab1"><div class="module-head"><div><span class="number">LAB 01 · RUNTIME</span><h2>Meet the Node.js runtime</h2></div><span class="tag">10–15 min</span></div><p>Node.js lets JavaScript run outside a web browser. It provides APIs for files, networking, processes and the operating system.</p><div class="grid"><div class="mini"><h3>Browser JavaScript</h3><p>Works with the page: DOM, events, forms and browser storage.</p></div><div class="mini"><h3>Node.js JavaScript</h3><p>Works with the runtime: files, servers, terminal input and processes.</p></div></div><div class="code-wrap"><span class="code-label">Try it · exercises/01-runtime.js</span><button class="copy" data-copy="c1">Copy</button><pre id="c1">console.log("Hello from Node.js!");
+
+console.log("Node version:", process.version);
+console.log("Platform:", process.platform);
+console.log("Current folder:", process.cwd());</pre></div><div class="task"><strong>Your task:</strong> Add your name and print the current process ID using <code>process.pid</code>. Run <code>node exercises/01-runtime.js</code>.</div></section>
+
+<section class="module" id="lab2"><div class="module-head"><div><span class="number">LAB 02 · HTTP</span><h2>Create a small HTTP server</h2></div><span class="tag">20 min</span></div><p>The built-in <code>http</code> module can create a server. A request handler receives the request and response objects; use the URL and method to decide what to send back.</p><div class="code-wrap"><span class="code-label">Example · exercises/02-server.js</span><button class="copy" data-copy="c2">Copy</button><pre id="c2">const http = require("node:http");
+
+const server = http.createServer((req, res) => {
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+
+  if (req.url === "/" && req.method === "GET") {
+    res.writeHead(200);
+    res.end(JSON.stringify({ message: "Welcome to my Node server" }));
+    return;
+  }
+
+  if (req.url === "/health" && req.method === "GET") {
+    res.writeHead(200);
+    res.end(JSON.stringify({ status: "ok" }));
+    return;
+  }
+
+  res.writeHead(404);
+  res.end(JSON.stringify({ error: "Route not found" }));
+});
+
+server.listen(3000, () => {
+  console.log("Server ready at http://localhost:3000");
+});</pre></div><div class="task"><strong>Your task:</strong> Add a <code>/about</code> route that returns your name and course. Start it with <code>node exercises/02-server.js</code>, then open <code>http://localhost:3000/health</code>.</div><p class="muted">Stop a running server with Ctrl+C. If port 3000 is busy, change the port number.</p></section>
+
+<section class="module" id="lab3"><div class="module-head"><div><span class="number">LAB 03 · FILE SYSTEM</span><h2>Read and write files</h2></div><span class="tag">20 min</span></div><p>The <code>node:fs</code> module has synchronous and asynchronous APIs. Synchronous work blocks the event loop until it finishes; asynchronous APIs let Node continue handling other work while waiting.</p><div class="grid"><div class="mini"><h3>Synchronous</h3><p>Simple flow, but blocks execution during the file operation.</p></div><div class="mini"><h3>Asynchronous</h3><p>Prefer promise-based or callback APIs for normal application work.</p></div></div><div class="code-wrap"><span class="code-label">Example · exercises/03-files.js</span><button class="copy" data-copy="c3">Copy</button><pre id="c3">const fs = require("node:fs");
+const fsp = require("node:fs/promises");
+
+async function main() {
+  const note = "Node.js can work with local files.\n";
+
+  // Promise-based file write and read
+  await fsp.writeFile("notes.txt", note, "utf8");
+  const content = await fsp.readFile("notes.txt", "utf8");
+  console.log("Async result:", content);
+
+  // Synchronous read (useful for tiny startup scripts)
+  const syncContent = fs.readFileSync("notes.txt", "utf8");
+  console.log("Sync result:", syncContent);
+}
+
+main().catch((error) => {
+  console.error("File operation failed:", error.message);
+});</pre></div><div class="task"><strong>Your task:</strong> Write a second file called <code>todo.txt</code>, then read it asynchronously. Add a <code>try/catch</code> and test what happens when you read a file that does not exist.</div></section>
+
+<section class="module" id="lab4"><div class="module-head"><div><span class="number">LAB 04 · MODULES</span><h2>Split code into reusable modules</h2></div><span class="tag">15 min</span></div><p>CommonJS uses <code>require()</code> to load modules and <code>module.exports</code> to share functions or values with other files.</p><div class="grid"><div class="mini"><h3>exercises/grade-tools.js</h3><pre>function getGrade(score) {
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  return "F";
+}
+
+module.exports = { getGrade };</pre></div><div class="mini"><h3>exercises/04-modules.js</h3><pre>const { getGrade } = require("./grade-tools");
+
+const scores = [95, 84, 73, 61, 48];
+scores.forEach((score) => {
+  console.log(score, "→", getGrade(score));
+});</pre></div></div><div class="task"><strong>Your task:</strong> Add a function called <code>getAverage(numbers)</code> to <code>grade-tools.js</code>, export it, and use it from the main file. Decide what should happen if the array is empty.</div></section>
+
+<section class="module" id="lab5"><div class="module-head"><div><span class="number">LAB 05 · CLI TOOL</span><h2>Build a directory scanner</h2></div><span class="tag">20–25 min</span></div><p>Node programs can accept command-line arguments through <code>process.argv</code>. Use <code>readdir</code> to list the files in a folder.</p><div class="code-wrap"><span class="code-label">Example · exercises/05-directory.js</span><button class="copy" data-copy="c5">Copy</button><pre id="c5">const fs = require("node:fs/promises");
+const path = require("node:path");
+
+async function scanDirectory() {
+  const target = process.argv[2] || ".";
+  const fullPath = path.resolve(target);
+
+  try {
+    const entries = await fs.readdir(fullPath, { withFileTypes: true });
+    console.log("Directory:", fullPath);
+    console.log("Total entries:", entries.length);
+
+    for (const entry of entries) {
+      console.log(entry.isDirectory() ? "[DIR] " : "[FILE]", entry.name);
+    }
+  } catch (error) {
+    console.error("Cannot scan folder:", error.message);
+    process.exitCode = 1;
+  }
+}
+
+scanDirectory();</pre></div><p>Run <code>node exercises/05-directory.js .</code> to scan the current folder, or replace <code>.</code> with another folder path.</p><div class="task"><strong>Your task:</strong> Count files and folders separately. Add a filter that only displays files ending in <code>.js</code>.</div></section>
+
+<section class="module" id="lab6"><div class="module-head"><div><span class="number">LAB 06 · ERROR HANDLING</span><h2>Handle failures and test your code</h2></div><span class="tag">15–20 min</span></div><p>Reliable Node programs validate input, handle rejected promises and return useful messages. Do not hide errors with empty catch blocks.</p><div class="code-wrap"><span class="code-label">Example · exercises/06-safe-average.js</span><button class="copy" data-copy="c6">Copy</button><pre id="c6">function average(values) {
+  if (!Array.isArray(values) || values.length === 0) {
+    throw new Error("Provide a non-empty array of numbers");
+  }
+
+  if (!values.every(Number.isFinite)) {
+    throw new Error("Every value must be a finite number");
+  }
+
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+try {
+  console.log("Average:", average([70, 80, 90]));
+  console.log("Average:", average([]));
+} catch (error) {
+  console.error("Input error:", error.message);
+}</pre></div><div class="task"><strong>Your task:</strong> Test a valid list, an empty list, a string in the list, and a missing argument. Record the expected output for each case.</div></section>
+
+<section class="quiz" id="quick-check"><span class="number">KNOWLEDGE CHECK</span><h2>Check your understanding</h2><p class="muted">Choose one answer for each question, then check your score.</p>
+<form id="quizForm">
+<fieldset><legend>1. What is Node.js?</legend><label><input type="radio" name="q1" value="a">A JavaScript framework for styling pages</label><label><input type="radio" name="q1" value="b">A JavaScript runtime that runs outside the browser</label><label><input type="radio" name="q1" value="c">A database language</label></fieldset>
+<fieldset><legend>2. Which built-in module can create an HTTP server?</legend><label><input type="radio" name="q2" value="a">node:http</label><label><input type="radio" name="q2" value="b">node:color</label><label><input type="radio" name="q2" value="c">node:page</label></fieldset>
+<fieldset><legend>3. What does await do inside an async function?</legend><label><input type="radio" name="q3" value="a">Stops the entire computer</label><label><input type="radio" name="q3" value="b">Converts JavaScript into HTML</label><label><input type="radio" name="q3" value="c">Waits for a promise to settle before continuing that function</label></fieldset>
+<fieldset><legend>4. How does a CommonJS file expose a function?</legend><label><input type="radio" name="q4" value="a">document.export</label><label><input type="radio" name="q4" value="b">module.exports</label><label><input type="radio" name="q4" value="c">window.share</label></fieldset>
+<fieldset><legend>5. Which property contains command-line arguments?</legend><label><input type="radio" name="q5" value="a">process.argv</label><label><input type="radio" name="q5" value="b">process.files</label><label><input type="radio" name="q5" value="c">http.params</label></fieldset>
+<button class="primary" type="submit">Check answers</button><button class="secondary" type="reset">Reset</button><p class="feedback" id="quizFeedback" aria-live="polite"></p></form></section>
+
+<section class="terminal"><span class="number">SUBMISSION CHECK</span><h2>Before you finish</h2><div class="checklist"><label><input type="checkbox">I ran <code>node --version</code> successfully.</label><label><input type="checkbox">I created and tested an HTTP server with at least three routes.</label><label><input type="checkbox">I compared synchronous and asynchronous file reading.</label><label><input type="checkbox">I exported and imported a function using CommonJS.</label><label><input type="checkbox">I built a directory scanner with error handling.</label><label><input type="checkbox">I completed the knowledge check and reviewed incorrect answers.</label></div><p class="muted">Suggested folder structure: <code>week14-friday/exercises/</code> for your JavaScript files, plus a short README with the commands you used and screenshots of your terminal output.</p></section>
+<footer>Web Development Coursework · Week 14 Friday · Abinash Lamichhane</footer>
+</main>
+<script>
+document.querySelectorAll("[data-copy]").forEach((button)=>button.addEventListener("click",async()=>{const code=document.getElementById(button.dataset.copy).textContent;try{await navigator.clipboard.writeText(code);button.textContent="Copied";setTimeout(()=>button.textContent="Copy",1300)}catch{button.textContent="Select code to copy"}}));
+document.getElementById("quizForm").addEventListener("submit",(event)=>{event.preventDefault();const answers={q1:"b",q2:"a",q3:"c",q4:"b",q5:"a"};let score=0;for(const [key,value] of Object.entries(answers)){if(new FormData(event.currentTarget).get(key)===value)score++}const message=document.getElementById("quizFeedback");message.textContent="You scored "+score+" / 5. "+(score===5?"Excellent work!":score>=3?"Good progress—review the topics you missed.":"Review the labs and try again.");});
+</script></body></html>
