@@ -30,7 +30,7 @@ function gradeFor(score) {
 }
 
 async function main() {
-  const inputPath = path.resolve(process.argv[2] || "students.json");
+  const inputPath = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, "students.json");
   const outputPath = path.resolve(process.argv[3] || "grades-report.json");
 
   try {
